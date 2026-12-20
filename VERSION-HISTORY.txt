@@ -1,0 +1,148 @@
+BRIMLY VERSION HISTORY
+Newest first. "App" is index.html; "Function" is food-search.ts in Supabase;
+"SQL" is a setup script to run once.
+
+Note: version numbers were added to the app partway through the project
+(build 2026.12.20-8 is the first one you saw on screen). Everything before
+that is listed as milestones, in the order it was built. Builds -13 to -15
+are exact. Builds -8 to -12 were reconstructed afterwards from the project
+notes, so a change may sit one build earlier or later than it actually
+shipped.
+
+==============================================================================
+App 2026.12.20-15
+  - Desktop Today is now two columns: search, quick picks and meals on the
+    left; summary on the right, staying in place while you scroll.
+  - Calorie ring at the top of the desktop summary (turns coral when over).
+    The duplicate thin macro bar was removed there.
+  - Visual polish across the app: sharper font rendering, tighter
+    headings, half the film grain, glass cards with a top highlight and
+    deeper blur, gradient buttons with a soft glow and press effect,
+    gradient bars that slide to new values, focus rings on text boxes,
+    hover lift on desktop cards, slim desktop scrollbars. Motion is
+    turned off when the phone is set to reduce motion.
+
+App 2026.12.20-14   |   Function 2026.12.20-12   |   setup8.sql updated
+  - Fix: Invite page stuck on "One-time setup".
+    Why: newer Supabase projects don't automatically let the server read
+    new tables, and a project can have two kinds of admin key with one
+    switched off.
+    setup8.sql now grants the server access and reloads the API; the
+    function tries each admin key and keeps the one Supabase accepts.
+  - The setup screen and Check connections now show the exact database
+    message if something is still missing.
+
+App 2026.12.20-13   |   Function 2026.12.20-11   |   SQL setup8.sql (new)
+  - Invite family and friends: one-time invite links (7 days), a sign-up
+    page for invited people (email, password, confirm), people list with a
+    daily AI limit per person, Remove access / Restore, open links with
+    Share, Copy and Cancel, and a privacy note.
+  - Owner-only: members don't see the Invite menu item; the function
+    refuses owner actions from anyone else.
+  - Daily AI limit enforced on the server for members (default 20,
+    resets at midnight Central). The owner has no limit.
+  - Sign-in page: "Create account" removed (sign-ups are off); it says to
+    ask the owner for an invite link.
+  - Check connections: new "Invites and members" row.
+  - Today: lifting card has an X to shrink it to a small pill for the rest
+    of the day; tap the pill to bring it back.
+  - Insights: new Training card built automatically from finished
+    workouts (sets, pounds moved, change since last time, strength trend
+    per exercise). The weight card is now "Body weight" and no longer asks
+    you to log a weight.
+
+App 2026.12.20-12
+  - Themes cut down to Snowy and Beach (light) and Midnight (dark).
+    Sea Glass, Christmas, Halloween and the seasonal rotation removed.
+  - Sun/moon button next to "Today" switches light and dark.
+  - Appearance: Mode (Light, Dark, Match my phone) and Light look (Snowy
+    or Beach).
+
+App 2026.12.20-11
+  - Themes redesigned to look modern and mature: glass cards, film grain,
+    refined scene art (ridges, pines, snowman, sliding sled, breathing
+    sun, umbrella, palms, gulls, waves, Midnight aurora and stars).
+
+App 2026.12.20-10   |   Function 2026.12.20-10
+  - Typing "Estimate:", "Est:" or "e:" before a dish asks the AI right
+    away instead of searching databases.
+  - Fix: "Couldn't estimate". AI replies can start with a thinking section;
+    the function now reads only the answer part, and was given more room
+    to answer.
+
+App 2026.12.20-9   |   Function 2026.12.20-9
+  - Menu > Check connections: shows app version, function version and a
+    yes/no for USDA, AI and FatSecret keys; spots secrets saved under the
+    wrong name.
+  - Fix: "USDA returned 400". Portions are only requested for real USDA
+    foods, search retries with plain words, and other sources still show.
+  - FatSecret search prepared (restaurants and brands), waiting on keys.
+  - "Estimate with AI" and "Add from label" at the end of every search.
+
+App 2026.12.20-8
+  - Water goal can be changed right on the Today water card.
+  - Lift tab cleaned up for daily use; setup and plan editing moved to
+    Menu > Lifting plan.
+  - Workout clock, % complete, tap-to-log sets, Add cardio, average
+    workout time.
+
+==============================================================================
+MILESTONES BEFORE VERSION NUMBERS (oldest at the bottom)
+
+Lifting, stage 1                                    SQL setup7.sql
+  - Setup walkthrough (goal, split, days, exercises) with your PPL + Abs
+    plan and machine list; no fixed calendar (pick the day at the gym).
+  - Gym mode with rest timer (150 s presses/pulls, 100 s raises/curls),
+    records, offline logging. Today card shows the day's workout.
+
+Clear logged data and Insights
+  - Insights replaces "Progress" as the tab name.
+  - Clear logged data by period (1 day to all time).
+  - Fix: clearing always said "Couldn't count". The days table has no id
+    column; counting now uses each table's date column.
+
+Desktop layout
+  - Sidebar, multi-column Today, two-column sign-in page, keyboard
+    shortcuts; phone layout locked from pinch-zoom with 16 px inputs.
+
+Smart features                                      SQL setup5.sql, setup6.sql
+  - Vitamins and minerals (Daily Values, male/female), water tracking, day
+    notes, saved meals, favorites, week in review, smart calorie target.
+  - Say a whole meal: AI splits a sentence into foods for review.
+  - Microphone shows a red pulsing "listening" state.
+  - Offline: changes are queued on the device and synced later; the app
+    opens without signal.
+
+Search quality
+  - Open Food Facts added for store brands (Good & Gather, Nurri, Sola,
+    Artesano); ranking by all words typed; 5 results plus "Show more";
+    per-item servings instead of per gram.
+
+Version label and update bar
+  - Version shown on sign-in, Today and Menu, and an update bar when a
+    newer build is live (so testing after an upload is never guesswork).
+
+Six meals and a tidier log                          SQL setup3.sql, setup4.sql
+  - AM Snack, Breakfast, Lunch, PM Snack, Dinner, Late Night Snack, each
+    can be shown or hidden; collapsible meal cards; red quick-delete.
+
+Portions for plain foods
+  - USDA household portions (small/medium/large, cup, slice), so whole
+    foods like tomatoes are logged by count.
+
+Branding and look
+  - Name Brimly, Pulse-ring logo, Outfit font; Meadow then Sea Glass theme;
+    Menu with Targets, Weight check, My foods, Recipes, Backup and more.
+  - Address moved to brimlyapp.github.io.
+
+Barcode scanning
+  - Camera scan, typed barcode lookup, photo fallback, messages next to the
+    camera, camera light switched off after scanning.
+
+Food search working                                 SQL setup2.sql
+  - Supabase Edge Function food-search with the USDA key kept on the
+    server; smarter matching, minimum letters before searching.
+
+First build                                         SQL setup.sql
+  - Sign-in with Supabase, food log with calories and macros, targets,
+    weight, sync between iPhone and PC, hosted on GitHub Pages.
