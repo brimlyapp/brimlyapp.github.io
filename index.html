@@ -10,10 +10,9 @@
 // Theme: picked by hand, or by the calendar (October Halloween, December Christmas or Snowy, January-February Snowy, June-August Beach).
 function brimlyTheme() {
   let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.theme")) || {}; } catch (e) {}
-  const m = new Date().getMonth() + 1;
-  const base = p.base || "sea", everyday = base === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "sea") : base;
-  const season = m === 10 ? "halloween" : m === 12 ? (p.dec || "christmas") : m <= 2 ? "snowy" : m >= 6 && m <= 8 ? "beach" : everyday;
-  return { auto: p.auto !== false, dec: p.dec || "christmas", pick: p.pick || everyday, snow: p.snow !== false, base, everyday, season, theme: p.auto !== false ? season : (p.pick || everyday) };
+  const mode = ["light", "dark", "system"].includes(p.mode) ? p.mode : "system", light = p.light === "beach" ? "beach" : "snowy";
+  const dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  return { mode, light, dark, snow: p.snow !== false, theme: dark ? "midnight" : light };
 }
 document.documentElement.dataset.theme = brimlyTheme().theme;
 // Layout: Auto uses the desktop layout on wide screens (laptops, desktops); phones always get the app layout.
@@ -52,7 +51,7 @@ b,.msum,.nv,.lwclock,.lstats b,.wkgrid b,#rbTime{font-variant-numeric:tabular-nu
 .panel{background:var(--bg)}
 input,select,textarea{background:var(--solid)!important}
 .dtitle{display:inline-flex;align-items:center;gap:6px}
-#seasonBtn{font-size:24px;line-height:1;width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s}
+#seasonBtn{color:var(--ink);background:var(--card);border:1px solid var(--hair);font-size:24px;line-height:1;width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s}
 #seasonBtn:active{transform:scale(.9)}
 #seasonBtn.off{opacity:.4;filter:grayscale(.6)}
 #scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--k:1}
@@ -718,19 +717,13 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="s-theme" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Appearance</h1></div>
   <section class="card">
-    <label class="switch">Match the season<input type="checkbox" id="thAuto"><span class="tog" aria-hidden="true"></span></label>
-    <p class="mute" style="margin:0" id="thAutoTxt"></p>
-    <div id="thDecWrap" class="stack" style="gap:8px"><b style="font-size:14px">December theme</b>
-      <div class="seg" role="group" aria-label="December theme"><button type="button" id="thDecX" aria-pressed="true">Christmas</button><button type="button" id="thDecS" aria-pressed="false">Snowy</button></div></div>
+    <h2 style="font-size:19px">Mode</h2>
+    <div class="seg" role="group" aria-label="Light or dark"><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button><button type="button" data-mode="system">Match my phone</button></div>
+    <p class="mute" style="margin:0" id="thModeTxt"></p>
   </section>
   <section class="card">
-    <h2 style="font-size:19px">Everyday theme</h2>
-    <p class="mute" style="margin:0">Used outside the seasons. Match my phone switches between Sea Glass and Midnight with your phone’s light and dark mode.</p>
-    <div class="seg" role="group" aria-label="Everyday theme"><button type="button" data-base="sea">Sea Glass</button><button type="button" data-base="midnight">Midnight</button><button type="button" data-base="system">Match my phone</button></div>
-  </section>
-  <section class="card">
-    <h2 style="font-size:19px">Theme</h2>
-    <p class="mute" style="margin:0">Pick one to use all year. This turns off Match the season.</p>
+    <h2 style="font-size:19px">Light look</h2>
+    <p class="mute" style="margin:0">Dark mode always uses Midnight.</p>
     <div class="themes" id="thList"></div>
   </section>
   <section class="card">
@@ -739,7 +732,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
     <p class="mute" style="margin:0" id="layTxt"></p>
   </section>
   <section class="card"><label class="switch">Theme animations<input type="checkbox" id="thSnow"><span class="tog" aria-hidden="true"></span></label>
-    <p class="mute" style="margin:0">Snow, twinkling lights, waves, bubbles, bats. Turned off automatically if your phone is set to reduce motion.</p></section>
+    <p class="mute" style="margin:0">Falling snow, the sled, waves, the aurora and stars. Turned off automatically if your phone is set to reduce motion.</p></section>
 </section>
 <section id="s-liftplan" class="screen" data-screen hidden>
   <div id="lpHead" class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Lifting plan</h1></div>
@@ -926,8 +919,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-11";
-const APP_VERSION_NOTE = "Refreshed themes, new Midnight dark theme";
+const APP_VERSION = "2026.12.20-12";
+const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -938,16 +931,13 @@ async function checkUpdate() {
 }
 /* ---------- themes ---------- */
 const THEMES = [
-  ["sea", "Sea Glass", "#E4F1EE", ["#177F7A", "#EE7660", "#EDBE4F", "#1F9A94"], "#11343A"],
-  ["christmas", "Christmas", "#0D241F", ["#C23B45", "#6CC58A", "#D9B45A", "#F6F1E7"], "#F6F1E7"],
   ["snowy", "Snowy", "#DCE6F0", ["#34598F", "#5C8FC9", "#D9707A", "#FFFFFF"], "#18253A"],
-  ["halloween", "Halloween", "#140F1C", ["#E07A2E", "#9A7BE0", "#7CC78A", "#E5B54F"], "#F3E9DA"],
   ["beach", "Beach", "#F6EADB", ["#0F6E78", "#E5745C", "#E5AA45", "#2F9ED2"], "#22353D"],
   ["midnight", "Midnight", "#0B121B", ["#35C2AE", "#5EB2FF", "#E9C25A", "#FF8A73"], "#E7EDF4"],
 ];
-const SEASON_NAME = { sea: "Sea Glass", midnight: "Midnight", christmas: "Christmas", snowy: "Snowy", halloween: "Halloween", beach: "Beach" };
-function saveThemePrefs(p) { try { localStorage.setItem("brimly.theme", JSON.stringify(p)); } catch {} applyTheme(); if (!document.getElementById("s-theme").hidden) renderTheme(); }
+const SEASON_NAME = { snowy: "Snowy", beach: "Beach", midnight: "Midnight" };
 function themePrefs() { let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.theme")) || {}; } catch {} return p; }
+function saveThemePrefs(p) { try { localStorage.setItem("brimly.theme", JSON.stringify(p)); } catch {} applyTheme(); if (!document.getElementById("s-theme").hidden) renderTheme(); }
 /* ---------- theme scenes: illustrated backgrounds with gentle motion ---------- */
 const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const SV = (w, h, body, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
@@ -1105,24 +1095,13 @@ const GULL2 = SV(40, 14, `<path d="M2 11 Q10 3 20 9 Q30 3 38 11" fill="none" str
 const NOISE = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`;
 // Scene definitions: sky = background, top/bottom = placed art (x as % of width, size in px, cls = animation)
 const SCENES = {
-  sea: {
-    sky: "radial-gradient(70% 45% at 18% 6%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #EEF7F5 0%, #DDEFEB 40%, #C7E4E0 75%, #B2D6D3 100%)",
-    glow: true, shards: 9, bubbles: 6, fineBubbles: true,
-    swimmers: [{ svg: SHARK_SIL, top: 52, w: 240, cls: "swim shark" }],
-    ground: SANDLINE, groundH: 40,
-    bottom: [{ svg: GRASS("#5E8F86"), x: 4, w: 90 }, { svg: GRASS("#6E9C93"), x: 80, w: 100 }],
-  },
+
   midnight: {
     sky: "linear-gradient(180deg, #0A1119 0%, #0C1520 55%, #0E1A26 100%)",
     glow: true, aurora: true, stars: 46,
     ground: RIDGES("#0E1824", "#0C141E", "#0A1119", 110), groundH: 80,
   },
-  christmas: {
-    sky: "radial-gradient(80% 45% at 50% 0%, #1A4A3D 0%, rgba(26,74,61,0) 70%), linear-gradient(180deg, #0D241F 0%, #0A1D19 100%)",
-    glow: true, stars: 18, bokeh: 10, snow: { n: 32, min: 4, max: 10, glyphs: 6 },
-    ground: RIDGES("#1B3A32", "#D9E4E1", "#F2F6F5", 110), groundH: 80,
-    bottom: [{ svg: PINE2("#081A15", "#E8F0EE"), x: 3, w: 34 }, { svg: PINE2("#0B211B", "#E8F0EE"), x: 11, w: 24, y: 4 }, { svg: CABIN2, x: 64, w: 104, smoke: true }, { svg: PINE2("#081A15", "#E8F0EE"), x: 90, w: 30 }],
-  },
+
   snowy: {
     sky: "radial-gradient(60% 40% at 80% 8%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #C9D8EA 0%, #DCE6F0 45%, #EDF2F8 100%)",
     snow: { n: 30, min: 3, max: 8, glyphs: 4, shadow: true }, glow: true,
@@ -1136,18 +1115,11 @@ const SCENES = {
     waves: true, ground: GROUND("#EBD3B0", 60, "#F2E0C4"), groundH: 56,
     bottom: [{ svg: PALM2, x: 1, w: 86 }, { svg: UMBRELLA2, x: 70, w: 112 }],
   },
-  halloween: {
-    sky: "radial-gradient(60% 40% at 82% 8%, #33264A 0%, rgba(51,38,74,0) 70%), linear-gradient(180deg, #140F1C 0%, #110C18 100%)",
-    stars: 30, glow: true,
-    top: [{ svg: MOON2, x: 68, y: -6, w: 150 }, { svg: WEB, x: 0, y: 0, w: 96, corner: true }, { svg: BAT2, x: 40, y: 70, w: 32, cls: "flit" }, { svg: BAT2, x: 62, y: 130, w: 22, cls: "flit slow" }],
-    ground: RIDGES("#1E1729", "#18121F", "#120D18", 100), groundH: 76,
-    bottom: [{ svg: TREE_BARE, x: 2, w: 120 }, { svg: PUMPKIN2(true), x: 40, w: 48 }, { svg: PUMPKIN2(), x: 54, w: 32 }, { svg: PUMPKIN2(true), x: 84, w: 44 }],
-    fog: true,
-  },
+
 };
 
 function buildScene(theme, anim) {
-  const S0 = SCENES[theme] || SCENES.sea;
+  const S0 = SCENES[theme] || SCENES.snowy;
   let el = document.getElementById("scene");
   if (!el) { el = document.createElement("div"); el.id = "scene"; el.setAttribute("aria-hidden", "true"); document.body.prepend(el); }
   el.replaceChildren(); el.style.background = S0.sky;
@@ -1214,55 +1186,32 @@ function applyTheme() {
   buildScene(t.theme, t.snow && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (typeof renderSeasonBtn === "function") renderSeasonBtn();
 }
-const EMO = { christmas: "🎄", snowy: "❄️", halloween: "🎃", beach: "🌊" };
-// One-tap switch next to "Today": seasonal theme off (back to Sea Glass) and on again.
-function prevThemePrefs() { try { return JSON.parse(localStorage.getItem("brimly.themePrev")); } catch { return null; } }
+// Sun/moon button next to "Today": one tap between your light look and Midnight
+const ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
 function renderSeasonBtn() {
   const b = document.getElementById("seasonBtn"); if (!b) return;
-  const t = brimlyTheme(), active = !!EMO[t.theme], prev = prevThemePrefs();
-  const back = prev ? (prev.auto !== false ? (t.season === "christmas" && prev.dec === "snowy" ? "snowy" : t.season) : prev.pick) : t.season;
-  const show = active ? t.theme : (back && EMO[back] ? back : null);
-  if (!show || !EMO[show]) { b.hidden = true; return; }
-  b.hidden = false; b.textContent = EMO[show]; b.classList.toggle("off", !active);
-  const label = active ? `Switch to your everyday ${SEASON_NAME[t.everyday]} theme` : `Turn the ${SEASON_NAME[show]} theme back on`;
+  const t = brimlyTheme(); b.hidden = false; b.innerHTML = t.dark ? ICON_SUN : ICON_MOON;
+  const label = t.dark ? `Switch to light (${SEASON_NAME[t.light]})` : "Switch to dark (Midnight)";
   b.setAttribute("aria-label", label); b.title = label;
 }
-document.getElementById("seasonBtn").onclick = () => {
-  const t = brimlyTheme(), cur = themePrefs();
-  if (EMO[t.theme]) {
-    try { localStorage.setItem("brimly.themePrev", JSON.stringify(cur)); } catch {}
-    saveThemePrefs({ ...cur, auto: false, pick: t.everyday });
-    toast(`${SEASON_NAME[t.theme]} theme off. Tap the faded ${EMO[t.theme]} to bring it back.`, () => { saveThemePrefs(cur); });
-  } else {
-    const prev = prevThemePrefs() || { ...cur, auto: true };
-    saveThemePrefs(prev.auto === false && !EMO[prev.pick] ? { ...prev, auto: true } : prev);
-  }
-};
+document.getElementById("seasonBtn").onclick = () => { const t = brimlyTheme(); saveThemePrefs({ ...themePrefs(), mode: t.dark ? "light" : "dark" }); };
 function renderTheme() {
   const t = brimlyTheme();
-  document.getElementById("thAuto").checked = t.auto;
   document.getElementById("thSnow").checked = t.snow;
-  document.getElementById("thDecWrap").hidden = !t.auto;
-  document.getElementById("thDecX").setAttribute("aria-pressed", t.dec === "christmas");
-  document.getElementById("thDecS").setAttribute("aria-pressed", t.dec === "snowy");
-  document.querySelectorAll("[data-base]").forEach(b => b.setAttribute("aria-pressed", b.dataset.base === t.base));
-  document.getElementById("thAutoTxt").textContent = t.auto
-    ? `Now showing ${SEASON_NAME[t.season]}. October is Halloween, December is Christmas or Snowy, January and February are Snowy, June to August is Beach, and your everyday theme the rest of the year.`
-    : "Off. Your chosen theme stays all year.";
-  document.getElementById("thList").replaceChildren(...THEMES.map(([id, name, bg, sw, ink]) => {
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === t.mode));
+  document.getElementById("thModeTxt").textContent = t.mode === "system" ? `Follows your device: now ${t.dark ? "dark (Midnight)" : `light (${SEASON_NAME[t.light]})`}. The sun/moon button next to Today switches it by hand.` : `Always ${t.dark ? "dark (Midnight)" : `light (${SEASON_NAME[t.light]})`}. The sun/moon button next to Today switches it.`;
+  document.getElementById("thList").replaceChildren(...THEMES.filter(x => x[0] !== "midnight").map(([id, name, bg, sw, ink]) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "tcard";
-    b.setAttribute("aria-pressed", t.theme === id); b.style.cssText = `background:${bg};color:${ink}`;
+    b.setAttribute("aria-pressed", t.light === id); b.style.cssText = `background:${bg};color:${ink}`;
     b.innerHTML = `<span>${name}</span><span class="sw">${sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
-    b.onclick = () => { saveThemePrefs({ ...themePrefs(), auto: false, pick: id, ...(EMO[id] ? {} : { base: id }) }); renderTheme(); };
+    b.onclick = () => { saveThemePrefs({ ...themePrefs(), light: id, ...(brimlyTheme().dark ? { mode: "light" } : {}) }); };
     return b;
   }));
 }
-document.querySelectorAll("[data-base]").forEach(b => b.onclick = () => { const cur = themePrefs(); saveThemePrefs({ ...cur, base: b.dataset.base, pick: EMO[cur.pick] ? cur.pick : undefined }); renderTheme(); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (brimlyTheme().base === "system") applyTheme(); });
-document.getElementById("thAuto").onchange = e => { saveThemePrefs({ ...themePrefs(), auto: e.target.checked }); renderTheme(); };
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => saveThemePrefs({ ...themePrefs(), mode: b.dataset.mode }));
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (brimlyTheme().mode === "system") applyTheme(); });
 document.getElementById("thSnow").onchange = e => { saveThemePrefs({ ...themePrefs(), snow: e.target.checked }); };
-document.getElementById("thDecX").onclick = () => { saveThemePrefs({ ...themePrefs(), dec: "christmas" }); renderTheme(); };
-document.getElementById("thDecS").onclick = () => { saveThemePrefs({ ...themePrefs(), dec: "snowy" }); renderTheme(); };
 applyTheme();
 
 function applyLayout() {
