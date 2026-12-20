@@ -165,6 +165,20 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .btn.soft{background:var(--tint);color:var(--link)}
 .btn.danger{background:var(--card);color:var(--err);border:2px solid var(--line)}
 .btn:disabled{opacity:.6}
+.btn.sm{height:36px;padding:0 12px;font-size:14px;border-radius:12px}
+.ilink{display:flex;align-items:center;gap:10px;background:var(--tint);border-radius:14px;padding:12px 14px;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;color:var(--ink)}
+.plist{display:flex;flex-direction:column}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .pmain{flex:1;min-width:0}
+.prow .pmain b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pmain small{display:block;color:var(--mute)}
+.prow select{width:auto;height:36px;font-size:14px;padding:0 8px}
+.prow.two{flex-wrap:wrap;row-gap:8px}
+.prow.two .pmain{flex:1 1 100%}
+html.desk .prow.two{flex-wrap:nowrap}html.desk .prow.two .pmain{flex:1}
+.rtag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;margin-left:6px;background:var(--tint);color:var(--link);vertical-align:2px}
+.rtag.off{background:var(--line);color:var(--mute)}
 .round{width:44px;height:44px;border-radius:22px;background:var(--card);font-size:20px;flex:none}
 .row{display:flex;gap:10px;align-items:center}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -405,6 +419,15 @@ html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wbase{display:grid;grid-template-columns:1fr 84px 70px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px}
 .wbase span{font-size:14px;font-weight:500}.wbase input{height:42px}
 .ltoday{order:2}
+.lhide{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--mute);flex:none;background:transparent}
+.lhide svg{width:18px;height:18px}
+.lmini{display:flex;justify-content:flex-start}
+.lmini button{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:500;color:var(--mute);background:transparent;border:1px solid var(--line)}
+.lmini .dot{width:7px;height:7px;border-radius:4px;background:var(--green)}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow b{display:block}.trow small{display:block;color:var(--mute)}
+.trow .up{color:var(--green);font-weight:600;white-space:nowrap}.trow .dn{color:var(--mute);font-weight:600;white-space:nowrap}
 html.desk #liftHome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
 html.desk #liftHome>.head,html.desk #liftHome>#lhTop{grid-column:1/-1}
 html.desk #liftHome>#lhHero{grid-column:1;grid-row:span 3}
@@ -540,12 +563,13 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
     <p>Food, hydration and lifting, all in one calm place.</p>
   </div>
   <form id="auth" class="card" aria-label="Sign in">
-    <div class="seg" role="group" aria-label="Sign in or create account"><button type="button" id="mIn" aria-pressed="true">Sign in</button><button type="button" id="mUp" aria-pressed="false">Create account</button></div>
+    <div id="invHead" hidden><h2 style="font-size:20px;margin:0">You’re invited</h2><p class="mute" style="margin:4px 0 0">Create your own private Brimly account. Use your real email: it’s your login, and later how you reset your password.</p></div>
     <label>Email<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="pass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <label id="pass2Wrap" hidden>Confirm password<input id="pass2" type="password" autocomplete="new-password" minlength="8"></label>
     <button class="btn" id="authGo" style="height:52px">Sign in</button>
     <p id="authMsg" role="status" style="margin:0;font-weight:600;text-align:center"></p>
-    <p class="mute" id="authHint" style="margin:0;text-align:center">Welcome back.</p>
+    <p class="mute" id="authHint" style="margin:0;text-align:center">Welcome back. New here? Ask the owner for an invite link.</p>
   </form>
   <ul class="feats" aria-label="What Brimly tracks">
     <li><b>Macros</b><span>Calories, protein, carbs and fat</span></li>
@@ -686,10 +710,13 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
     <label>My goal<select id="stGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.5">Lose ½ lb a week</option><option value="0">Maintain</option><option value="0.5">Gain ½ lb a week</option></select></label>
     <div id="stBody" class="stack" style="gap:10px"></div>
   </section>
-  <section class="card" aria-label="Weight trend">
-    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Weight trend</h2><span class="mute" id="trend"></span></div>
+  <section class="card" aria-label="Training">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Training</h2><span class="mute" id="trSub"></span></div>
+    <div id="trBody"></div>
+  </section>
+  <section class="card" aria-label="Body weight trend">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Body weight</h2><span class="mute" id="trend"></span></div>
     <div id="wChart"></div>
-    <button type="button" class="btn soft" data-go="weight">Log weight</button>
   </section>
   <section class="streak"><h2 id="streakTxt"></h2><span class="mute" style="color:var(--streakInk)" id="streakSub"></span></section>
 </section>
@@ -738,6 +765,10 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <div id="lpHead" class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Lifting plan</h1></div>
   <div id="lpSum" class="stack" style="gap:14px"></div>
   <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
+</section>
+<section id="s-invite" class="screen" data-screen hidden>
+  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Invite family and friends</h1></div>
+  <div id="invBox" class="stack" style="gap:14px"></div>
 </section>
 <section id="s-health" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Check connections</h1></div>
@@ -919,7 +950,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-12";
+const APP_VERSION = "2026.12.20-13";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1603,6 +1634,7 @@ async function runHealth() {
     row(true, `Food search function ${data.version}`, "Deployed and answering."),
     row(data.usda, "USDA food database", data.usda ? "Key found." : "USDA_API_KEY is missing."),
     row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
+    row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? "Run setup8.sql in the SQL Editor." : "Redeploy food-search with the latest code."),
     row(data.fatsecret, "fatsecret restaurants and brands", data.fatsecret ? "Keys found." : "FATSECRET_KEY and FATSECRET_SECRET not set yet (fine while you wait for approval)."));
 }
 $("hlRun").onclick = runHealth;
@@ -1745,7 +1777,7 @@ async function loadLift() {
   S.L.sessions = overlay(ss.data || [], "lift_sessions");
   S.L.sets = overlay(st.data || [], "lift_sets");
   S.L.active = S.L.sessions.find(s => s.status === "active") || null;
-  renderLift(); renderLiftToday();
+  renderLift(); renderLiftToday(); if (S.tab === "progress") renderTraining();
 }
 async function savePlan(plan) {
   S.L.plan = plan; C.liftPlan = [{ user_id: S.uid, plan }]; saveCache();
@@ -2074,10 +2106,21 @@ function renderLiftToday() {
   const cardio = S.L.sessions.filter(s => s.day === todayStr() && s.choices?.cardio);
   if (!LP() && !cardio.length || (!act && !planned && !done && !cardio.length)) return el.hidden = true;
   el.hidden = false;
-  if (!act && !planned && !done) return el.replaceChildren(h("span", {}, h("small", {}, "Cardio today"), h("b", {}, cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", "))),
-    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = "home"; show("lift"); } }, "View"));
-  el.replaceChildren(h("span", {}, h("small", {}, act ? "Lifting now" : planned ? "Planned today" : "Lifted today"), h("b", {}, (act || planned || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : ""))),
-    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; show("lift"); } }, act ? "Resume" : planned ? "Open" : "View"));
+  const only = !act && !planned && !done;
+  const label = only ? "Cardio today" : act ? "Lifting now" : planned ? "Planned today" : "Lifted today";
+  const what = only ? cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", ")
+    : (act || planned || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : "");
+  let hid = false; try { hid = localStorage.getItem("brimly.liftHide") === todayStr(); } catch {}
+  const setHid = v => { try { v ? localStorage.setItem("brimly.liftHide", todayStr()) : localStorage.removeItem("brimly.liftHide"); } catch {} renderLiftToday(); };
+  if (hid) {
+    el.className = "lmini ltoday";
+    return el.replaceChildren(h("button", { type: "button", "aria-label": `${label}: ${what}. Show`, onclick: () => setHid(false) },
+      h("span", { class: "dot", "aria-hidden": "true" }), `${what}${act ? " · in progress" : planned ? " · planned" : ""}`));
+  }
+  el.className = "lplan ltoday";
+  el.replaceChildren(h("span", { style: "flex:1;min-width:0" }, h("small", {}, label), h("b", {}, what)),
+    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; show("lift"); } }, act ? "Resume" : planned ? "Open" : "View"),
+    h("button", { type: "button", class: "lhide", "aria-label": "Hide for today", title: "Hide for today", onclick: () => setHid(true) }, ic('<path d="M6 6l12 12M18 6L6 18"/>')));
 }
 
 /* ---------- setup walkthrough and plan editor ---------- */
@@ -2184,8 +2227,9 @@ $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("butt
 function show(id) {
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan", "health"].includes(id) ? "menu" : id;
+  const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan", "health", "invite"].includes(id) ? "menu" : id;
   if (id === "health") runHealth();
+  if (id === "invite") renderInvite();
   if (id === "liftplan") renderLiftPlan();
   if (id === "clear") renderClear();
   if (id === "theme") renderTheme();
@@ -2876,8 +2920,38 @@ function renderSmart() {
 }
 $("stGoal").onchange = () => { GOAL_RATE = $("stGoal").value; try { localStorage.setItem("brimly.goalRate", GOAL_RATE); } catch {} renderSmart(); };
 
+// Training in Insights: built from your finished workouts, nothing to enter.
+function renderTraining() {
+  const done = doneSessions().filter(s => s.day_key !== "cardio"), today = todayStr();
+  const vol = sid => setsOf(sid).reduce((a, x) => a + num(x.weight) * num(x.reps), 0);
+  const recent = done.filter(s => daysBetween(s.day, today) < 28).length;
+  $("trSub").textContent = done.length ? `${recent} ${recent === 1 ? "workout" : "workouts"} in 4 weeks` : "";
+  if (!done.length) return $("trBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Finish a workout and it shows up here automatically."));
+  const rows = [], seen = new Set();
+  for (const s of done) {
+    if (seen.has(s.day_key)) continue; seen.add(s.day_key);
+    const prev = done.find(x => x.day_key === s.day_key && x.day < s.day), v = vol(s.id), n = setsOf(s.id).length;
+    const ch = prev && vol(prev.id) ? Math.round((v / vol(prev.id) - 1) * 100) : null;
+    rows.push(h("div", { class: "trow" }, h("span", {}, h("b", {}, s.day_name), h("small", {}, `${shortDate(s.day)} · ${n} ${n === 1 ? "set" : "sets"} · ${fmt(Math.round(v))} lb moved`)),
+      ch === null ? h("small", { class: "mute" }, "first one") : h("span", { class: ch >= 0 ? "up" : "dn" }, `${ch >= 0 ? "+" : "−"}${Math.abs(ch)}% vs last`)));
+  }
+  // Strength: best set (estimated max) in the last workout of each exercise vs 8 weeks ago
+  const e1 = x => num(x.weight) * (1 + num(x.reps) / 30), byEx = {};
+  S.L.sets.filter(x => num(x.weight) > 0 && daysBetween(x.day, today) <= 56).forEach(x => (byEx[x.ex_id] ||= []).push(x));
+  const str = Object.entries(byEx).map(([id, xs]) => {
+    xs.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    const first = xs.filter(x => x.day === xs[0].day), last = xs.filter(x => x.day === xs[xs.length - 1].day);
+    const best = arr => arr.reduce((a, x) => e1(x) > e1(a) ? x : a);
+    const b0 = best(first), b1 = best(last);
+    return { name: xs[0].ex_name || exById(id)?.name || "Exercise", b1, diff: xs[0].day === xs[xs.length - 1].day ? null : Math.round(e1(b1) - e1(b0)), day: xs[xs.length - 1].day };
+  }).sort((a, b) => (b.diff ?? -1e9) - (a.diff ?? -1e9)).slice(0, 5);
+  $("trBody").replaceChildren(...rows,
+    ...(str.length ? [h("div", { class: "nhead", style: "margin-top:8px" }, "Strength, last 8 weeks"), ...str.map(x => h("div", { class: "trow" },
+      h("span", {}, h("b", {}, x.name), h("small", {}, `Best recent set ${r1(num(x.b1.weight))} lb × ${x.b1.reps}`)),
+      x.diff === null ? h("small", { class: "mute" }, "new") : h("span", { class: x.diff > 0 ? "up" : "dn" }, x.diff > 0 ? `+${x.diff} lb est. max` : x.diff < 0 ? `−${-x.diff} lb est. max` : "holding")))] : []));
+}
 function renderProgress() {
-  renderWeek(); renderSmart();
+  renderWeek(); renderSmart(); renderTraining();
   const t = S.targets, today = todayStr(), n = S.range || 7;
   const by = {};
   S.recent.forEach(r => { const o = by[r.eaten_on] || (by[r.eaten_on] = { cal: 0, p: 0, c: 0, f: 0 }); o.cal += num(r.calories); o.p += num(r.protein); o.c += num(r.carbs); o.f += num(r.fat); });
@@ -2920,7 +2994,7 @@ function renderProgress() {
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
   // weight trend (read only)
   const ws = S.weights.filter(w => daysBetween(w.weighed_on, today) <= 56 && daysBetween(w.weighed_on, today) >= 0);
-  let trend = "", chart = h("p", { class: "mute", style: "margin:0" }, "Log your weight a few times to see a trend.");
+  let trend = "", chart = h("p", { class: "mute", style: "margin:0" }, "Weigh-ins from Menu → Weight check show up here.");
   if (ws.length >= 2) {
     const d0 = ws[0].weighed_on, xs = ws.map(w => daysBetween(d0, w.weighed_on)), ys = ws.map(w => num(w.pounds)), k = ws.length;
     const mxx = xs.reduce((a, b) => a + b, 0) / k, my = ys.reduce((a, b) => a + b, 0) / k;
@@ -2965,7 +3039,7 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting plan", { go: () => show("liftplan") })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") })),
-  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("users", "Invite family and friends", { soon: true }), mbtn("out", "Sign out", { go: () => {
+  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
   } })));
@@ -3111,24 +3185,132 @@ $("bFile").onchange = async () => {
   } catch (e) { fail("Couldn’t finish the restore", e); await loadAll(); }
 };
 
-/* ---------- sign-in ---------- */
-let authMode = "in";
-function setMode(m) {
-  authMode = m;
-  $("mIn").setAttribute("aria-pressed", m === "in"); $("mUp").setAttribute("aria-pressed", m === "up");
-  $("authGo").textContent = m === "in" ? "Sign in" : "Create account";
-  $("authHint").textContent = m === "in" ? "Welcome back." : "Use a password with at least 8 characters.";
-  $("pass").autocomplete = m === "in" ? "current-password" : "new-password"; say();
+/* ---------- Invite family and friends (owner only) ---------- */
+async function inv(action, extra = {}) {
+  let data, error;
+  try { ({ data, error } = await db.functions.invoke("food-search", { body: { invite: { action, ...extra } } })); } catch (e) { error = e; }
+  if (error) return { error: isNet(error) ? "You’re offline. Invites need a connection." : `Couldn’t reach the server: ${error.message || error}` };
+  return data || { error: "No reply from the server." };
 }
-$("mIn").onclick = () => setMode("in"); $("mUp").onclick = () => setMode("up");
+const inviteUrl = code => location.origin + location.pathname.replace(/index\.html$/, "") + "?invite=" + code;
+const invDate = iso => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+async function copyText(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); say(okMsg); } catch { prompt("Copy this link:", t); }
+}
+function shareInvite(code, note) {
+  const url = inviteUrl(code), text = `${note ? note + ", here’s" : "Here’s"} your invite to Brimly, my food and lifting tracker. The link works once and expires in 7 days.`;
+  if (navigator.share) navigator.share({ title: "Brimly invite", text, url }).catch(() => {});
+  else copyText(url, "Link copied. Paste it into a text or email.");
+}
+let INV = null;
+async function renderInvite() {
+  const box = $("invBox");
+  box.replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Loading…"));
+  const d = await inv("list");
+  if (S.tab !== "invite") return;
+  if (d.error === "setup") return box.replaceChildren(h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "One-time setup"),
+    h("p", { style: "margin:0" }, "Run setup8.sql in Supabase (SQL Editor, paste, Run), and deploy the latest food-search.ts. Then come back here.")));
+  if (d.error) return box.replaceChildren(h("section", { class: "card" }, h("p", { style: "margin:0" }, d.error), h("button", { type: "button", class: "btn soft", onclick: renderInvite }, "Try again")));
+  INV = d;
+  const people = d.members.filter(m => m.role !== "owner");
+
+  const note = h("input", { id: "invNote", placeholder: "Who is it for? (optional, e.g. Mom)", maxlength: 60, "aria-label": "Who the invite is for" });
+  const made = h("div", { id: "invMade", class: "stack", style: "gap:10px", hidden: true });
+  const create = h("button", { type: "button", class: "btn", onclick: async () => {
+    create.disabled = true; const n = note.value.trim(); const r = await inv("create", { note: n }); create.disabled = false;
+    if (r.error) return say(r.error);
+    note.value = "";
+    made.hidden = false;
+    made.replaceChildren(h("div", { class: "ilink" }, inviteUrl(r.code)),
+      h("div", { class: "row" }, h("button", { type: "button", class: "btn", onclick: () => shareInvite(r.code, n) }, navigator.share ? "Share link" : "Copy link"),
+        navigator.share ? h("button", { type: "button", class: "btn soft", onclick: () => copyText(inviteUrl(r.code), "Link copied.") }, "Copy") : null),
+      h("p", { class: "mute", style: "margin:0" }, `Works once. Expires ${invDate(r.expires_at)}.`));
+    say("Invite link ready."); inv("list").then(dd => { if (!dd.error) refreshLists(dd); });
+  } }, "Create invite link");
+
+  const pendBox = h("div", { class: "plist" }), peopleBox = h("div", { class: "plist" });
+  function refreshLists(dd) {
+    if (dd) { INV = dd; }
+    const n2 = new Date().toISOString();
+    const pend = (INV.invites || []).filter(i => !i.used_at && !i.revoked && i.expires_at > n2);
+    pendBox.replaceChildren(...(pend.length ? pend.map(i => h("div", { class: "prow" },
+      h("div", { class: "pmain" }, h("b", {}, i.note || "Invite link"), h("small", {}, `Expires ${invDate(i.expires_at)}`)),
+      h("button", { type: "button", class: "btn soft sm", onclick: () => shareInvite(i.code, i.note) }, navigator.share ? "Share" : "Copy"),
+      h("button", { type: "button", class: "btn alt sm", onclick: async () => {
+        if (!confirm("Cancel this invite link? Anyone who has it won’t be able to use it.")) return;
+        const r = await inv("revoke", { code: i.code }); if (r.error) return say(r.error);
+        i.revoked = true; refreshLists(); say("Invite link cancelled.");
+      } }, "Cancel"))) : [h("p", { class: "mute", style: "margin:0" }, "No open invite links.")]));
+    const ppl = (INV.members || []).filter(m => m.role !== "owner");
+    peopleBox.replaceChildren(...(ppl.length ? ppl.map(m => {
+      const off = m.active === false;
+      const cap = h("select", { "aria-label": `Daily AI limit for ${m.email}`, disabled: off, onchange: async () => {
+        const r = await inv("cap", { user_id: m.user_id, cap: cap.value }); if (r.error) { cap.value = m.ai_daily_cap; return say(r.error); }
+        m.ai_daily_cap = r.cap; refreshLists(); say(r.cap ? `AI limit set to ${r.cap} a day.` : "AI estimates turned off for this person.");
+      } }, ...[0, 5, 10, 20, 50, 100].concat([m.ai_daily_cap]).filter((v, k, a) => a.indexOf(v) === k).sort((a, b) => a - b)
+        .map(v => h("option", { value: v, selected: v === m.ai_daily_cap }, v ? `${v} AI / day` : "No AI")));
+      return h("div", { class: "prow two" },
+        h("div", { class: "pmain" }, h("b", {}, m.email || "Member", off ? h("span", { class: "rtag off" }, "Access off") : null),
+          h("small", {}, off ? `Joined ${invDate(m.created_at)}` : `Joined ${invDate(m.created_at)} · AI today ${m.used_today} of ${m.ai_daily_cap}`)),
+        cap,
+        h("button", { type: "button", class: off ? "btn soft sm" : "btn alt sm", onclick: async () => {
+          if (!off && !confirm(`Turn off access for ${m.email}? They’ll be signed out within the hour and can’t sign back in. Their data is kept, and you can restore access any time.`)) return;
+          const r = await inv(off ? "restore" : "remove", { user_id: m.user_id }); if (r.error) return say(r.error);
+          m.active = off; refreshLists(); say(off ? "Access restored." : "Access turned off.");
+        } }, off ? "Restore" : "Remove"));
+    }) : [h("p", { class: "mute", style: "margin:0" }, "Nobody yet. People appear here once they use their link.")]));
+  }
+  refreshLists();
+
+  box.replaceChildren(
+    h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "New invite link"),
+      h("p", { class: "mute", style: "margin:0" }, "Send it by text. They open it, choose an email and password, and get their own private account. Each link works once and expires in 7 days."),
+      note, create, made),
+    h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, `People${people.length ? " · " + people.length : ""}`), peopleBox,
+      h("p", { class: "mute", style: "margin:0" }, "AI estimates use your Anthropic credits, so each person has a daily limit. Yours has none.")),
+    h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "Open links"), pendBox),
+    h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "Good to know"),
+      h("p", { style: "margin:0" }, "Everyone’s food, weight and workouts are private to them. Brimly never shows one person’s data to another."),
+      h("p", { style: "margin:0" }, "As the owner of the Supabase project, you can technically see all data in the Supabase dashboard. Worth telling the people you invite."),
+      h("p", { class: "mute", style: "margin:0" }, "Forgot password: until email is connected, reset it in Supabase → Authentication → Users.")));
+}
+async function loadRole() {
+  const { data, error } = await db.from("app_members").select("role").eq("user_id", S.uid).maybeSingle();
+  S.role = error ? "owner" : (data?.role || "member");
+  $("invMenu").hidden = S.role !== "owner";
+}
+
+/* ---------- sign-in ---------- */
+// An invite link opens Brimly with ?invite=CODE: the form switches to "create your account".
+const INVITE = (new URLSearchParams(location.search).get("invite") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+function setInviteMode(on) {
+  $("invHead").hidden = !on; $("pass2Wrap").hidden = !on; $("pass2").required = on;
+  $("authGo").textContent = on ? "Create my account" : "Sign in";
+  $("authHint").textContent = on ? "Password: at least 8 characters." : "Welcome back. New here? Ask the owner for an invite link.";
+  $("pass").autocomplete = on ? "new-password" : "current-password";
+}
+function dropInvite() { history.replaceState(null, "", location.pathname + location.hash); setInviteMode(false); }
+if (INVITE) {
+  setInviteMode(true);
+  db.functions.invoke("food-search", { body: { invite: { action: "check", code: INVITE } } }).then(({ data }) => {
+    if (data?.error && !S.uid) { dropInvite(); say(data.error); }
+  }, () => {});
+}
 $("auth").onsubmit = async ev => {
   ev.preventDefault();
-  const cred = { email: $("email").value, password: $("pass").value }, up = authMode === "up";
-  if (up) cred.options = { emailRedirectTo: location.href.split("#")[0] };
+  const email = $("email").value.trim(), password = $("pass").value, joining = !$("invHead").hidden;
+  if (joining && password !== $("pass2").value) return say("The two passwords don’t match.");
   $("authGo").disabled = true;
-  const { data, error } = up ? await db.auth.signUp(cred) : await db.auth.signInWithPassword(cred);
+  if (joining) {
+    say("Creating your account…");
+    let data, error;
+    try { ({ data, error } = await db.functions.invoke("food-search", { body: { invite: { action: "redeem", code: INVITE, email, password } } })); } catch (e) { error = e; }
+    if (error || data?.error) { $("authGo").disabled = false; return say(data?.error || `Couldn’t create the account: ${error?.message || error}`); }
+    dropInvite();
+  }
+  const { error } = await db.auth.signInWithPassword({ email, password });
   $("authGo").disabled = false;
-  say(error ? error.message : data.session ? "" : "Check your email to confirm, then sign in.");
+  say(error ? error.message : "");
 };
 let signingOut = false;
 db.auth.onAuthStateChange((_, session) => {
@@ -3140,7 +3322,8 @@ db.auth.onAuthStateChange((_, session) => {
   if (session && S.uid !== session.user.id) {
     S.uid = session.user.id; $("who").textContent = "Signed in as " + (session.user.email || "");
     if (!session.offline) try { localStorage.setItem("brimly.last", JSON.stringify({ id: session.user.id, email: session.user.email })); } catch {}
-    openStore(); show("today"); setTimeout(() => { loadAll(); flush(); });
+    openStore(); show("today"); setTimeout(() => { loadAll(); flush(); if (!session.offline) loadRole(); });
+    if (INVITE && !$("invHead").hidden) setTimeout(() => say("This invite link is for a new person. To use it, sign out first (Menu → Sign out)."), 300);
   }
   if (!session) { S.uid = null; renderSync(); stopScan(); }
 });
