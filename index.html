@@ -576,6 +576,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.raibox{background:var(--tint);border-radius:16px;padding:0 14px}
+.raibox summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer}
+.raibox summary::-webkit-details-marker{display:none}
+.raibox textarea{width:100%;font-size:16px}
+.raibox[open] .nchev{transform:rotate(225deg);margin-bottom:-4px}
 html.desk .tsum{padding:20px 22px;gap:10px}
 html.desk .tsum .bar{display:none}
 html.desk .kring{display:block;position:relative;width:150px;height:150px;margin:2px auto 6px}
@@ -975,7 +980,15 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <div class="sheet" id="recipeSheet" hidden><form class="panel" id="recipeForm" role="dialog" aria-modal="true" aria-labelledby="rTitle">
   <h2 id="rTitle">New recipe</h2><p class="smsg" role="status"></p>
+  <details id="rAiBox" class="raibox"><summary><span class="ntop"><b>✨ Calculate with AI</b><span class="msum">Paste your recipe; AI works out nutrition and servings</span></span><span class="nchev" aria-hidden="true"></span></summary>
+    <div class="stack" style="gap:10px;padding:4px 0 12px">
+      <textarea id="rAiText" rows="6" placeholder="Paste or type it the way you'd write it, for example:&#10;Turkey chili, makes 6 bowls&#10;2 lb 93% lean ground turkey&#10;2 cans black beans, drained&#10;1 can diced tomatoes&#10;1 onion, 1 tbsp olive oil&#10;1/2 cup shredded cheddar on top" aria-label="Your recipe"></textarea>
+      <button type="button" class="btn" id="rAiGo">Calculate nutrition</button>
+      <p class="mute" style="margin:0;font-size:13px">Say how many servings it makes if you know. If not, AI picks a sensible number and serving size. You can change anything before saving.</p>
+    </div></details>
   <div class="row"><label style="flex:1">Name<input id="rName" required></label><label style="width:110px">Servings<input id="rServ" type="number" min="0.25" step="any" inputmode="decimal" value="1" required></label></div>
+  <label>One serving is<input id="rServDesc" placeholder="e.g. 1 bowl, 1 cup, 1 slice, 1/8 of the pan" maxlength="60"></label>
+  <p id="rAiNote" class="mute" style="margin:0;font-size:13px" hidden></p>
   <div><b>Ingredients</b><div id="rIngs"></div></div>
   <input id="rQ" type="search" placeholder="Search an ingredient" aria-label="Search an ingredient">
   <ul id="rResults" class="results"></ul>
@@ -1000,7 +1013,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-15";
+const APP_VERSION = "2026.12.20-16";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2324,7 +2337,7 @@ const customToFood = c => ({
 });
 const ingTotals = ings => ({ calories: sum(ings, "calories"), protein: sum(ings, "protein"), carbs: sum(ings, "carbs"), fat: sum(ings, "fat") });
 function recipePer(r) { const t = ingTotals(r.ingredients || []), s = num(r.servings) || 1; return { calories: r1(t.calories / s), protein: r1(t.protein / s), carbs: r1(t.carbs / s), fat: r1(t.fat / s) }; }
-const recipeToFood = r => { const p = recipePer(r), mt = addMicros(r.ingredients || []); return { name: r.name, unit: "serving", denom: 1, serving: "1 serving", amount: 1, tag: "Recipe", per: p, micro: hasMicro(mt) ? scaleMicro(mt, 1 / (num(r.servings) || 1)) : null, sub: servingLine("1 serving", p, 1) }; };
+const recipeToFood = r => { const p = recipePer(r), mt = addMicros(r.ingredients || []); return { name: r.name, unit: "serving", denom: 1, serving: r.serving ? `1 serving (${r.serving})` : "1 serving", amount: 1, tag: "Recipe", per: p, micro: hasMicro(mt) ? scaleMicro(mt, 1 / (num(r.servings) || 1)) : null, sub: servingLine("1 serving", p, 1) }; };
 
 /* ---------- search (shared by Today and the recipe builder) ---------- */
 function renderResults(list, items, onPick, limit = 5, tail = null) {
@@ -2771,7 +2784,7 @@ function renderFoods() {
   $("newItem").style.cssText = "height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px";
   $("foodHint").textContent = isF ? "Foods you save here also show up when you search." : "A recipe adds up its ingredients and divides by servings, so one tap logs a single serving. Save a regular meal as a recipe with 1 serving.";
   const list = isF ? S.foods.map(c => ({ name: c.name, l1: c.serving || "1 serving", l2: `${num(c.calories)} kcal · P ${num(c.protein)} · C ${num(c.carbs)} · F ${num(c.fat)}`, food: customToFood(c), edit: () => openFood(c) }))
-    : S.recipes.map(r => { const p = recipePer(r); return { name: r.name, l1: `Makes ${num(r.servings)} ${num(r.servings) === 1 ? "serving" : "servings"}`, l2: `${p.calories} kcal each · P ${p.protein} · C ${p.carbs} · F ${p.fat}`, food: recipeToFood(r), edit: () => openRecipe(r) }; });
+    : S.recipes.map(r => { const p = recipePer(r); return { name: r.name, l1: `Makes ${num(r.servings)} ${num(r.servings) === 1 ? "serving" : "servings"}${r.serving ? ` · 1 serving = ${r.serving}` : ""}`, l2: `${fmt(Math.round(p.calories))} kcal each · P ${p.protein} · C ${p.carbs} · F ${p.fat}`, food: recipeToFood(r), edit: () => openRecipe(r) }; });
   $("foodList").replaceChildren(...(list.length ? list.map(x => h("div", { class: "item" },
     h("button", { type: "button", style: "text-align:left;flex:1;min-width:0", onclick: x.edit }, h("b", {}, x.name), h("span", { class: "mute", style: "display:block" }, x.l1), h("span", { class: "mute", style: "display:block" }, x.l2)),
     h("button", { type: "button", class: "btn soft", style: "height:40px;padding:0 16px;flex:none", onclick: () => openEntry({ title: "Add food", meal: S.meal, name: x.food.name, food: x.food, onSave: addToLog }) }, "Log")))
@@ -2814,32 +2827,56 @@ $("fDelete").onclick = async () => {
 
 /* ---------- recipes ---------- */
 let R = { id: null, ingredients: [] };
+$("rAiGo").onclick = async () => {
+  const text = $("rAiText").value.trim();
+  if (text.length < 10) return say("Paste or type the recipe first: ingredients with amounts.");
+  if (!navigator.onLine) return say("Calculating with AI needs a connection.");
+  $("rAiGo").disabled = true; $("rAiGo").textContent = "Calculating…"; say("Working out each ingredient…");
+  let data, error;
+  try { ({ data, error } = await db.functions.invoke("food-search", { body: { recipe: text } })); } catch (e) { error = e; }
+  $("rAiGo").disabled = false; $("rAiGo").textContent = "Recalculate";
+  if (error) return fail("Couldn’t calculate", error);
+  if (data?.error === "not_configured") return say("AI needs an Anthropic key in Supabase (Edge Functions → Secrets → ANTHROPIC_API_KEY).");
+  if (data?.error) return say(data.error);
+  const rc = data.recipe;
+  // Replace earlier AI ingredients, keep ones you added yourself
+  R.ingredients = [...R.ingredients.filter(i => !i.ai), ...rc.ingredients.map(i => ({ ...i, ai: true }))];
+  if (!$("rName").value.trim()) $("rName").value = rc.name;
+  $("rServ").value = rc.servings; if (rc.serving) $("rServDesc").value = rc.serving;
+  $("rAiNote").hidden = !rc.notes; $("rAiNote").textContent = rc.notes ? `AI assumptions: ${rc.notes}` : "";
+  $("rAiBox").open = false; renderRecipe(); say(`Done: ${rc.ingredients.length} ingredients. Check the servings, then save.`);
+};
 const recipeSearch = makeSearcher($("rQ"), $("rResults"), f => openEntry({ title: "Add ingredient", meal: null, name: f.name, food: f, saveLabel: "Add ingredient", onSave: addIngredient }));
 async function addIngredient(row) { R.ingredients.push({ name: row.name, calories: row.calories, protein: row.protein, carbs: row.carbs, fat: row.fat, ...(row.micros ? { micros: row.micros } : {}) }); recipeSearch.clear(); renderRecipe(); return true; }
 function openRecipe(r) {
   R = { id: r?.id || null, ingredients: (r?.ingredients || []).map(i => ({ ...i })) };
   $("rTitle").textContent = r ? "Edit recipe" : "New recipe";
   $("rName").value = r?.name || ""; $("rServ").value = r ? num(r.servings) : 1; $("rDelete").hidden = !r;
+  $("rServDesc").value = r?.serving || ""; $("rAiText").value = r?.source || ""; $("rAiBox").open = !r; $("rAiNote").hidden = true;
+  $("rAiGo").textContent = r?.source ? "Recalculate" : "Calculate nutrition";
   recipeSearch.clear(); renderRecipe(); openSheet("recipeSheet");
 }
 function renderRecipe() {
   $("rIngs").replaceChildren(...(R.ingredients.length ? R.ingredients.map((i, ix) => h("div", { class: "ing" },
-    h("div", {}, i.name, h("small", { class: "mute", style: "display:block" }, `${fmt(num(i.calories))} kcal · P ${r1(num(i.protein))} · C ${r1(num(i.carbs))} · F ${r1(num(i.fat))}`)),
+    h("div", {}, i.name, i.ai ? h("span", { class: "rtag" }, "AI") : null, h("small", { class: "mute", style: "display:block" }, `${fmt(num(i.calories))} kcal · P ${r1(num(i.protein))} · C ${r1(num(i.carbs))} · F ${r1(num(i.fat))}`)),
     h("button", { type: "button", "aria-label": `Remove ${i.name}`, onclick: () => { R.ingredients.splice(ix, 1); renderRecipe(); } }, "Remove")))
     : [h("p", { class: "mute", style: "margin:6px 0" }, "No ingredients yet. Search below or add one by hand.")]));
   const t = ingTotals(R.ingredients), s = num($("rServ").value) || 1;
   $("rTotal").textContent = `Whole recipe: ${fmt(t.calories)} kcal · P ${r1(t.protein)} · C ${r1(t.carbs)} · F ${r1(t.fat)}`;
-  $("rPer").textContent = `Per serving: ${fmt(t.calories / s)} kcal · P ${r1(t.protein / s)} · C ${r1(t.carbs / s)} · F ${r1(t.fat / s)}`;
+  const sd = $("rServDesc").value.trim();
+  $("rPer").textContent = `Per serving${sd ? ` · ${sd}` : ""}: ${fmt(t.calories / s)} kcal · P ${r1(t.protein / s)} · C ${r1(t.carbs / s)} · F ${r1(t.fat / s)}`;
 }
-$("rServ").addEventListener("input", renderRecipe);
+$("rServ").addEventListener("input", renderRecipe); $("rServDesc").addEventListener("input", renderRecipe);
 $("rManual").onclick = () => openEntry({ title: "Add ingredient", meal: null, name: "", saveLabel: "Add ingredient", onSave: addIngredient });
 $("recipeForm").onsubmit = async ev => {
   ev.preventDefault();
   const name = $("rName").value.trim(), servings = num($("rServ").value);
   if (!name) return say("Enter a name."); if (!(servings > 0)) return say("Servings must be more than 0.");
   if (!R.ingredients.length) return say("Add at least one ingredient.");
-  const row = { name, servings, ingredients: R.ingredients };
-  const { error } = R.id ? await db.from("recipes").update(row).eq("id", R.id) : await db.from("recipes").insert(row);
+  const row = { name, servings, ingredients: R.ingredients, serving: $("rServDesc").value.trim() || null, source: $("rAiText").value.trim() || null };
+  const put = x => R.id ? db.from("recipes").update(x).eq("id", R.id) : db.from("recipes").insert(x);
+  let { error } = await put(row);
+  if (error && /serving|source|column/i.test(error.message || "")) { const { serving, source, ...old } = row; ({ error } = await put(old)); if (!error) say("Saved. Run setup9.sql to also keep the serving size and recipe text."); }
   if (error) return fail("Not saved", error);
   closeSheet("recipeSheet"); await loadRecipes(); say("Saved.");
 };
