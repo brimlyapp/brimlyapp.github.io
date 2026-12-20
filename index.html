@@ -197,6 +197,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chip{flex:none;max-width:210px;height:40px;padding:0 16px;background:var(--card);border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 
+.hbad{width:34px;height:34px;border-radius:17px;background:var(--lemon);color:#3A2A00;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .results li.fsattr{padding:6px 12px;font-size:12px;text-align:right}.results li.fsattr a{color:var(--mute)}
 .results li.miss button{color:var(--link);font-weight:600}
 .chip.fav::before{content:"★ ";color:var(--lemon)}
@@ -722,6 +723,12 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <div id="lpSum" class="stack" style="gap:14px"></div>
   <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
 </section>
+<section id="s-health" class="screen" data-screen hidden>
+  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Check connections</h1></div>
+  <p class="mute" style="margin:0">Asks your Supabase food-search function which keys it can see. It only answers yes or no; keys are never shown.</p>
+  <div id="hlList" class="stack" style="gap:8px"></div>
+  <button type="button" class="btn" id="hlRun">Check again</button>
+</section>
 <section id="s-targets" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Targets and goals</h1></div>
   <form id="tForm" class="card">
@@ -896,8 +903,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-8";
-const APP_VERSION_NOTE = "Restaurants (fatsecret), AI meal estimates, water goal on Today";
+const APP_VERSION = "2026.12.20-9";
+const APP_VERSION_NOTE = "Check connections";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -1205,6 +1212,7 @@ function h(tag, props, ...kids) {
 const svg = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
 const ic = p => svg(`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`);
 const ICON = {
+  check:'<path d="M20 6L9 17l-5-5"/>',
   erase:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.6-1-2.6 1-1.4 2-1.4h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
   home:'<path d="M4 11l8-7 8 7v9H4z"/>', food:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M17 4c-2 2-3 5-3 8h3v8"/>',
@@ -1537,6 +1545,22 @@ function rowFor(f, a, u) {
   const mi = scaleMicro(f.micro, k); if (mi) row.micros = mi;
   return { row };
 }
+async function runHealth() {
+  const row = (ok, title, detail) => h("div", { class: "item" }, h("span", {}, h("b", {}, title), h("small", { class: "mute", style: "display:block" }, detail)), h("span", { class: ok ? "xok" : "hbad", "aria-label": ok ? "Working" : "Not working" }, ok ? "✓" : "!"));
+  $("hlList").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Checking…"));
+  let data, error;
+  try { ({ data, error } = await db.functions.invoke("food-search", { body: { health: true } })); } catch (e) { error = e; }
+  const app = row(true, `App version ${APP_VERSION}`, "The version this device is running.");
+  if (error || !data) return $("hlList").replaceChildren(app, row(false, "Food search function", `Couldn’t reach it: ${error?.message || "no reply"}. Check that food-search is deployed.`));
+  if (!data.version) return $("hlList").replaceChildren(app, row(false, "Food search function is out of date", "Your deployed food-search is older than this app. Paste the latest food-search.ts into Supabase and deploy."));
+  const extra = (data.names || []).filter(n => !["USDA_API_KEY", "ANTHROPIC_API_KEY", "FATSECRET_KEY", "FATSECRET_SECRET"].includes(n));
+  $("hlList").replaceChildren(app,
+    row(true, `Food search function ${data.version}`, "Deployed and answering."),
+    row(data.usda, "USDA food database", data.usda ? "Key found." : "USDA_API_KEY is missing."),
+    row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
+    row(data.fatsecret, "fatsecret restaurants and brands", data.fatsecret ? "Keys found." : "FATSECRET_KEY and FATSECRET_SECRET not set yet (fine while you wait for approval)."));
+}
+$("hlRun").onclick = runHealth;
 async function estimateMeal(text) {
   if (!navigator.onLine) return say("AI estimates need a connection.");
   say("Estimating…");
@@ -2115,7 +2139,8 @@ $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("butt
 function show(id) {
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan"].includes(id) ? "menu" : id;
+  const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan", "health"].includes(id) ? "menu" : id;
+  if (id === "health") runHealth();
   if (id === "liftplan") renderLiftPlan();
   if (id === "clear") renderClear();
   if (id === "theme") renderTheme();
@@ -2881,7 +2906,7 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting plan", { go: () => show("liftplan") })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
-  grp("App", mbtn("palette", "Appearance", { go: () => show("theme") })),
+  grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("users", "Invite family and friends", { soon: true }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
