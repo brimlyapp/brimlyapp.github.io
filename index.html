@@ -550,7 +550,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   </div>
   <div class="tcol tleft">
   <form id="find" class="row">
-    <input id="q" type="search" placeholder="Search foods to add" aria-label="Search foods" aria-keyshortcuts="/">
+    <input id="q" type="search" enterkeyhint="search" placeholder="Search foods to add" aria-label="Search foods" aria-keyshortcuts="/">
     <button type="button" id="mic" class="btn alt" style="width:48px;padding:0;flex:none" aria-label="Say a food" title="Say a food" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button type="button" id="scan" class="btn" style="width:48px;padding:0;flex:none" aria-label="Scan a barcode" title="Scan a barcode"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M2 5h2v14H2zM6 5h1v14H6zM9 5h2v14H9zM13 5h1v14h-1zM16 5h2v14h-2zM20 5h2v14h-2z"/></svg></button>
   </form>
@@ -903,8 +903,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-9";
-const APP_VERSION_NOTE = "Check connections";
+const APP_VERSION = "2026.12.20-10";
+const APP_VERSION_NOTE = "Type Estimate: or Est: for an instant AI estimate";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -2195,6 +2195,7 @@ function renderResults(list, items, onPick, limit = 5, tail = null) {
   if (tail) lis.push(...[].concat(tail()).filter(Boolean));
   list.replaceChildren(...lis);
 }
+const EST_RE = /^\s*(?:estimate|est|e)\s*:\s*(.*)$/i;
 function makeSearcher(input, list, onPick, onMissing = null) {
   let seq = 0, timer; const cache = new Map();
   const local = q => {
@@ -2202,6 +2203,14 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     return [...S.foods.filter(f => hit(f.name)).map(customToFood), ...S.recipes.filter(r => hit(r.name)).map(recipeToFood)];
   };
   async function run(q) {
+    // "Estimate: …" or "Est: …" goes straight to AI (on Enter or tap, not on every letter)
+    const est = onMissing ? q.match(EST_RE) : null;
+    if (est) {
+      ++seq; const dish = est[1].trim();
+      list.replaceChildren(h("li", { class: "miss" }, h("button", { type: "button", disabled: dish.length < 3, onclick: () => estimateMeal(dish) },
+        dish.length < 3 ? "✨ Keep typing what you ate…" : `✨ Estimate “${dish}” with AI`, h("small", {}, dish.length < 3 ? "For example: Estimate: Chipotle chicken bowl with guac" : "Press Enter or tap here. You review it before logging."))));
+      return say();
+    }
     const loc = local(q);
     renderResults(list, loc, onPick);
     if (q.length < 3) return say(loc.length ? "" : "Type at least 3 letters to search the food database.");
@@ -2366,7 +2375,11 @@ const editEntry = e => openEntry({
 
 /* ---------- Today ---------- */
 const todaySearch = makeSearcher($("q"), $("results"), pickFood, q => { todaySearch.clear(); say(); openFood(null, "", { name: q.replace(/\b\w/g, c => c.toUpperCase()), thenLog: true }); });
-$("find").onsubmit = ev => { ev.preventDefault(); const q = $("q").value.trim(); if (q.length >= 2) todaySearch.run(q); };
+$("find").onsubmit = ev => {
+  ev.preventDefault(); const q = $("q").value.trim(), est = q.match(EST_RE);
+  if (est && est[1].trim().length >= 3) return estimateMeal(est[1].trim());
+  if (q.length >= 2) todaySearch.run(q);
+};
 $("prevDay").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
 $("nextDay").onclick = () => { S.day = addDays(S.day, 1); loadEntries(); loadDay(); };
 $("manualAdd").onclick = () => openEntry({ title: "Quick add", meal: S.meal, name: "", onSave: addToLog });
