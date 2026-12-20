@@ -280,6 +280,83 @@ html.desk .chip:hover,html.desk .mchip:hover{outline:2px solid var(--line)}
 html.desk .btn:hover{filter:brightness(1.06)}
 html.desk .kbd{display:inline}
 .kbd{display:none;font-size:12px;color:var(--mute)}
+/* ---------- lifting ---------- */
+.ldays{display:grid;grid-template-columns:1fr;gap:10px}
+.lday{background:var(--card);border-radius:20px;padding:16px 18px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.lday .ln{font:600 20px Outfit,sans-serif;display:flex;align-items:center;gap:8px;grid-column:1}
+.lday .ln em{font:700 11px Outfit,sans-serif;font-style:normal;background:var(--lemon);color:#4A3F00;border-radius:8px;padding:2px 8px}
+.lday small{grid-column:1;color:var(--mute);font-size:13px}
+.lday .go,.lact .go{grid-column:2;grid-row:1 / span 3;color:var(--link);font-weight:700}
+.lday:disabled{opacity:.5}
+.lact{background:var(--green);color:var(--on);border-radius:20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.lact span:first-child{display:flex;flex-direction:column;gap:2px}.lact b{font:600 19px Outfit,sans-serif}.lact small{opacity:.9}.lact .go{color:var(--on)}
+.lplan{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.lplan>span:first-child{flex:1;display:flex;flex-direction:column}.lplan small{color:var(--mute);font-size:13px}.lplan b{font:600 18px Outfit,sans-serif}
+.lplan .btn{height:40px;padding:0 14px}
+.lplan.done b::after{content:" ✓";color:var(--leaf)}
+.lhist{background:var(--card);border-radius:18px;padding:2px 14px}
+.lhh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;text-align:left}
+.lhh span:first-child{display:flex;flex-direction:column}.lhh small{color:var(--mute);font-size:13px}
+.lhh[aria-expanded=true] .nchev{transform:rotate(225deg);margin-bottom:-4px}
+.lhx{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lhx small{color:var(--mute);text-align:right}
+.xlist{display:flex;flex-direction:column;gap:12px}
+.xcard{background:var(--card);border-radius:20px;padding:4px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.xcard.ok{opacity:.92}
+.xtoggle{width:100%;text-align:left;padding:10px 0 2px}
+.xhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.xt{display:flex;flex-direction:column;gap:2px;min-width:0}.xt b{font:600 18px Outfit,sans-serif}.xt small{color:var(--mute);font-size:13px}
+.xok{width:34px;height:34px;border-radius:17px;background:var(--leaf);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.xcount{font:600 14px Outfit,sans-serif;color:var(--mute);background:var(--tint);border-radius:12px;padding:4px 10px;flex:none}
+.xsum{margin:0;color:var(--mute);font-size:14px}
+.xalt{display:flex;flex-wrap:wrap;gap:6px}
+.xalt button{height:34px;padding:0 12px;border-radius:17px;background:var(--tint);font-size:13px;font-weight:500}
+.xalt button[aria-pressed=true]{background:var(--green);color:var(--on);font-weight:700}
+.xlast{margin:0;font-size:13px;color:var(--ink);background:var(--tint);border-radius:12px;padding:8px 10px}
+.xnote{align-self:flex-start;font-size:13px;color:var(--link);text-align:left;padding:2px 0}
+.xadd{align-self:flex-start;font-size:14px;color:var(--link);font-weight:600;padding:6px 0}
+.slide{position:relative;height:56px;border-radius:28px;background:linear-gradient(90deg,color-mix(in srgb,var(--leaf) 35%,transparent) calc(var(--p,0) * 100%),var(--tint) 0);overflow:hidden;user-select:none;-webkit-user-select:none}
+.slab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--mute);pointer-events:none;padding-left:40px}
+.knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:24px;background:var(--green);color:var(--on);font-size:26px;font-weight:700;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;cursor:grab}
+.slide.done{background:var(--leaf)}.slide.done .slab{color:#fff}.slide.done .knob{background:#fff;color:var(--leaf)}
+.xset{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;height:56px;border-radius:28px;background:var(--leaf);color:#fff;padding:0 8px 0 18px;text-align:left}
+.xset span:first-child{font-size:14px;opacity:.9}.xset b{font:600 17px Outfit,sans-serif}.xset small{opacity:.9;font-size:13px}
+.xset .ck{width:40px;height:40px;border-radius:20px;background:#fff;color:var(--leaf);display:flex;align-items:center;justify-content:center;font-weight:800}
+.stepper{display:grid;grid-template-columns:1fr 56px 110px 56px;align-items:center;gap:8px}
+.stepper span{font-weight:600}.stepper button{height:52px;border-radius:14px;background:var(--card);font-size:17px}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input{-moz-appearance:textfield;height:52px;text-align:center;font:600 22px Outfit,sans-serif!important}
+.rir{display:flex;gap:8px;margin-top:6px}.rir button{flex:1;height:46px;border-radius:14px;background:var(--card);font-weight:600}
+.rir button[aria-pressed=true]{background:var(--green);color:var(--on)}
+#restBar{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;background:var(--ink);color:var(--bg);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#restBar[hidden]{display:none}
+.rbtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rbtop span{font-size:14px;opacity:.9}.rbtop b{font:700 30px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.rbbar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.rbbar i{display:block;height:100%;background:var(--lemon);transition:width .25s linear}
+.rbbtns{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.rbbtns button{height:44px;border-radius:14px;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.rbbtns .rbgo{background:var(--lemon);color:#3A2A00}
+#restBar.over{background:var(--leaf);color:#fff}
+body.resting .screen{padding-bottom:260px}
+html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
+.wstep{margin:0;color:var(--link);font-weight:600;font-size:14px}
+.wq{font-size:30px;line-height:1.15}
+.wopts{display:flex;flex-direction:column;gap:10px}
+.wopt{background:var(--card);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
+.wopt b{font:600 17px Outfit,sans-serif}.wopt small{color:var(--mute)}
+.wopt[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
+.wnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+.wdays{display:flex;flex-wrap:wrap;gap:8px}
+.wdays button{height:38px;padding:0 14px;border-radius:19px;background:var(--card);font-weight:500}
+.wdays button[aria-pressed=true]{background:var(--green);color:var(--on);font-weight:700}
+.wdays .wadd{background:none;color:var(--link);font-weight:600}
+.witem{background:var(--card);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px}
+.witem.opt{border:1.5px dashed var(--line)}
+.wi{flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;padding:4px 0}.wi b{font-weight:600}.wi small{color:var(--mute);font-size:13px}
+.wmv{width:36px;height:36px;border-radius:18px;background:var(--tint);flex:none}.wmv:disabled{opacity:.35}
+.wbase{display:grid;grid-template-columns:1fr 84px 70px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px}
+.wbase span{font-size:14px;font-weight:500}.wbase input{height:42px}
+.ltoday{order:2}
+html.desk .ldays{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+html.desk #s-lift{max-width:1100px}
+html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .wcard{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .wtitle{font:600 19px Outfit,sans-serif}
 .wbar{height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
@@ -461,6 +538,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <div id="meals" class="stack" style="gap:14px"></div>
   </div>
   <div class="tcol tright">
+  <div id="liftToday" class="lplan ltoday" hidden></div>
   <div class="tsum">
     <div class="row" style="justify-content:space-between;align-items:baseline">
       <div style="font:600 24px Outfit,sans-serif"><span id="kcalBig">0</span> <span class="mute" id="kcalOf"></span></div>
@@ -481,6 +559,25 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
     <textarea id="dayNote" rows="4" placeholder="For example: slept badly, leg day, ate out" aria-label="Note for the day" style="width:100%;margin-bottom:14px"></textarea></details>
   </div>
   <p class="ver" data-ver></p>
+</section>
+
+<!-- LIFT -->
+<section id="s-lift" class="screen" data-screen hidden>
+  <div id="liftHome" class="stack" style="gap:14px">
+    <div class="head"><button class="round" id="lhPrev" aria-label="Previous day">‹</button><div><h1>Lift</h1><div class="mute" id="lhDate"></div></div><button class="round" id="lhNext" aria-label="Next day (plan ahead)">›</button></div>
+    <div id="lhTop" class="stack" style="gap:10px"></div>
+    <h2 id="lhAsk" style="font-size:19px;margin:4px 0 0"></h2>
+    <div id="lhDays" class="ldays"></div>
+    <h2 style="font-size:19px;margin:8px 0 0">Recent workouts</h2>
+    <div id="lhHist" class="stack" style="gap:8px"></div>
+    <button type="button" class="btn alt" id="lhEdit">Edit my plan</button>
+  </div>
+  <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
+  <div id="liftWork" class="stack" style="gap:12px" hidden>
+    <div class="row" style="gap:12px"><button class="round" id="lwBack" aria-label="Back to Lift">‹</button><div style="flex:1;min-width:0"><h1 id="lwTitle" style="font-size:26px"></h1><div class="mute" id="lwSub"></div></div></div>
+    <div id="lwList" class="xlist"></div>
+    <button type="button" class="btn" id="lwFinish">Finish workout</button>
+  </div>
 </section>
 
 <!-- MY FOODS -->
@@ -611,7 +708,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <!-- BACKUP -->
 <section id="s-clear" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Clear logged data</h1></div>
-  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites and targets stay.</p>
+  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and lifting plan stay.</p>
   <section class="card">
     <b>How far back</b>
     <div class="clrange" role="group" aria-label="How far back" id="clRange">
@@ -625,6 +722,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
     <label class="switch">Food log<input type="checkbox" id="clEntries" checked><span class="tog" aria-hidden="true"></span></label>
     <label class="switch">Water and day notes<input type="checkbox" id="clDays" checked><span class="tog" aria-hidden="true"></span></label>
     <label class="switch">Weigh-ins<input type="checkbox" id="clWeights"><span class="tog" aria-hidden="true"></span></label>
+    <label class="switch">Workouts<input type="checkbox" id="clLift"><span class="tog" aria-hidden="true"></span></label>
   </section>
   <section class="card">
     <p style="margin:0" id="clCount" role="status">Pick a period.</p>
@@ -652,6 +750,43 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <nav id="tabs" hidden aria-label="Main"><div class="sbrand"><img src="icon.svg" alt="" width="34" height="34">Brimly</div><div class="tbtns"></div><p class="ver sver" data-ver></p></nav>
 
 <!-- SHEETS -->
+<div id="restBar" hidden role="timer" aria-live="polite">
+  <div class="rbtop"><span id="rbLabel">Rest</span><b id="rbTime">2:30</b></div>
+  <div class="rbbar"><i id="rbFill"></i></div>
+  <div class="rbbtns"><button type="button" id="rbMinus">−15 s</button><button type="button" id="rbPlus">+15 s</button><button type="button" id="rbDone" class="rbgo">Done resting</button></div>
+</div>
+<div class="sheet" id="setSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <form id="stForm" class="stack" style="gap:14px">
+  <h2 id="stTitle"></h2><p class="smsg" role="status"></p>
+  <p class="mute" style="margin:0" id="stHint"></p>
+  <div class="stepper"><span>Weight (lb)</span><button type="button" id="stWm" aria-label="5 pounds less">−5</button><input id="stW" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight in pounds"><button type="button" id="stWp" aria-label="5 pounds more">+5</button></div>
+  <div class="stepper"><span>Reps</span><button type="button" id="stRm" aria-label="One rep less">−1</button><input id="stR" type="number" inputmode="numeric" min="0" aria-label="Reps"><button type="button" id="stRp" aria-label="One rep more">+1</button></div>
+  <div><span class="mute" style="font-size:14px">Reps in reserve (how many more you could have done)</span><div class="rir" id="stRir" role="group" aria-label="Reps in reserve"></div></div>
+  <div class="row"><button class="btn" style="flex:1" id="stSave">Log set</button><button type="button" class="btn alt" style="flex:1" data-close="setSheet">Cancel</button></div>
+  <button type="button" class="btn danger" id="stDel" hidden>Delete this set</button>
+  </form>
+</div></div>
+<div class="sheet" id="sumSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+  <h2 id="sumTitle"></h2><p class="smsg" role="status"></p><div id="sumBody" class="stack" style="gap:10px"></div>
+  <button type="button" class="btn" data-close="sumSheet">Nice</button>
+</div></div>
+<div class="sheet" id="slotSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="slTitle">
+  <form id="slForm" class="stack" style="gap:12px">
+  <h2 id="slTitle"></h2><p class="smsg" role="status"></p>
+  <div class="grid3"><label>Sets<input id="slSets" type="number" min="1" inputmode="numeric"></label><label>Reps from<input id="slMin" type="number" min="1" inputmode="numeric"></label><label>Reps to<input id="slMax" type="number" min="1" inputmode="numeric"></label></div>
+  <div class="grid3"><label>Reps in reserve<input id="slRir" type="number" min="0" max="5" inputmode="numeric"></label><label style="grid-column:span 2">Rest (seconds)<input id="slRest" type="number" min="15" step="5" inputmode="numeric"></label></div>
+  <label class="switch">Optional exercise<input type="checkbox" id="slOpt"><span class="tog" aria-hidden="true"></span></label>
+  <label>Note<input id="slNote" placeholder="For example: full extension"></label>
+  <div><b style="font-size:14px">Swap options</b><p class="mute" style="margin:2px 0 6px;font-size:13px">Machines you can use instead if this one is taken. You pick at the gym.</p><div id="slAlt" class="chips" style="flex-wrap:wrap"></div></div>
+  <div class="row"><button class="btn" style="flex:1">Save</button><button type="button" class="btn alt" style="flex:1" data-close="slotSheet">Cancel</button></div>
+  </form>
+</div></div>
+<div class="sheet" id="pickSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Pick an exercise">
+  <h2>Pick an exercise</h2><p class="smsg" role="status"></p>
+  <input id="pkQ" type="search" placeholder="Search, or type a new name" aria-label="Search exercises">
+  <div id="pkList" class="stack" style="gap:6px"></div>
+  <button type="button" class="btn alt" data-close="pickSheet">Close</button>
+</div></div>
 <div class="sheet" id="parseSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <h2 id="pTitle">Log these?</h2><p class="smsg" role="status"></p>
   <p class="mute" style="margin:0" id="pSaid"></p>
@@ -699,8 +834,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-4";
-const APP_VERSION_NOTE = "Fix: clearing data; Christmas without garland";
+const APP_VERSION = "2026.12.20-5";
+const APP_VERSION_NOTE = "Lifting: plan, gym mode, rest timer";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -1011,6 +1146,7 @@ const ICON = {
   erase:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.6-1-2.6 1-1.4 2-1.4h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
   home:'<path d="M4 11l8-7 8 7v9H4z"/>', food:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M17 4c-2 2-3 5-3 8h3v8"/>',
+  lift:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>',
   prog:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0"/>',
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
@@ -1086,7 +1222,7 @@ function say(t = "") {
 function fail(what, error) {
   const m = error?.message || String(error);
   if (typeof isNet === "function" && isNet(error)) return say(`${what}: you’re offline. Logging food, water and weight works offline; this one needs a connection.`);
-  if (/schema cache|does not exist|column|check constraint/i.test(m)) say(`${what}. The database needs an update: run the setup SQL files (setup2 to setup6) in Supabase, then reload.`);
+  if (/schema cache|does not exist|column|check constraint/i.test(m)) say(`${what}. The database needs an update: run the setup SQL files (setup2 to setup7) in Supabase, then reload.`);
   else say(`${what}: ${m}`);
 }
 
@@ -1376,10 +1512,430 @@ $("pLog").onclick = async () => {
   toast(`Logged ${rows.length} ${rows.length === 1 ? "item" : "items"} to ${m}`, async () => { await write({ t: "entries", op: "delete", ids }); await Promise.all([loadEntries(), loadRecent()]); });
 };
 
-const loadAll = () => Promise.all([loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays()]);
+/* =====================================================================
+   LIFTING: plan (setup walkthrough + editor), gym mode, rest timer
+   ===================================================================== */
+// Exercise library. rest: seconds (presses and big pulls 150, raises/curls/isolation 100)
+const EX_LIB = [
+  ["mts_incline_press", "MTS Hammer Incline Press", "Chest", 150], ["smith_incline", "Smith Machine Incline Press", "Chest", 150],
+  ["supine_press", "Supine Press Machine", "Chest", 150], ["chest_press", "Seated Chest Press", "Chest", 150],
+  ["pec_fly", "Seated Pec Fly", "Chest", 100], ["cable_fly", "Cable Fly", "Chest", 100], ["db_bench", "Dumbbell Bench Press", "Chest", 150],
+  ["bb_bench", "Barbell Bench Press", "Chest", 150], ["dips", "Dips", "Chest", 150],
+  ["shoulder_press", "Machine Shoulder Press", "Shoulders", 150], ["db_shoulder_press", "Dumbbell Shoulder Press", "Shoulders", 150],
+  ["lat_raise", "Lateral Raise (dumbbell or cable)", "Shoulders", 100], ["front_raise", "Dumbbell Front Raise", "Shoulders", 100],
+  ["rear_delt", "Reverse Pec Deck", "Shoulders", 100], ["face_pull", "Face Pull", "Shoulders", 100],
+  ["pushdown", "Cable Pushdown", "Triceps", 100], ["oh_ext", "Overhead Triceps Extension", "Triceps", 100], ["skull", "Skull Crusher", "Triceps", 100],
+  ["pulldown_neutral", "Cable Lat Pulldown (neutral grip)", "Back", 150], ["mts_row_neutral", "Seated MTS Row (neutral grip)", "Back", 150],
+  ["mts_pulldown_under", "MTS Lat Pulldown (underhand)", "Back", 150], ["mts_csrow_under", "MTS Chest-Supported Row (underhand)", "Back", 150],
+  ["cable_row", "Seated Cable Row", "Back", 150], ["pullup", "Pull-Up", "Back", 150], ["bb_row", "Barbell Row", "Back", 150],
+  ["kelso", "Wide-Grip Barbell Kelso Shrug", "Traps", 100], ["db_shrug", "Dumbbell Shrug", "Traps", 100],
+  ["curl", "Biceps Curl", "Biceps", 100], ["conc_curl", "Concentration Curl", "Biceps", 100], ["hammer_curl", "Hammer Curl", "Biceps", 100], ["preacher", "Preacher Curl", "Biceps", 100],
+  ["leg_press", "Leg Press", "Legs", 150], ["hack_squat", "Hack Squat", "Legs", 150], ["squat", "Back Squat", "Legs", 150], ["rdl", "Romanian Deadlift", "Legs", 150],
+  ["prone_ham_curl", "Prone Hamstring Curl", "Legs", 100], ["seated_ham_curl", "Seated Hamstring Curl", "Legs", 100], ["leg_ext", "Leg Extension", "Legs", 100],
+  ["lunge", "Walking Lunge", "Legs", 150], ["hip_thrust", "Hip Thrust", "Legs", 150], ["calf_raise", "Calf Raise", "Calves", 100],
+  ["mts_crunch", "MTS Ab Crunch", "Abs", 100], ["captains_chair", "Captain’s Chair Leg Raise", "Abs", 100], ["cable_crunch", "Cable Crunch", "Abs", 100],
+].map(([id, name, muscle, rest]) => ({ id, name, muscle, rest }));
+const MUSCLES = ["Chest", "Shoulders", "Triceps", "Back", "Traps", "Biceps", "Legs", "Calves", "Abs"];
+const exById = id => EX_LIB.find(e => e.id === id) || (LP()?.custom || []).find(e => e.id === id) || { id, name: id, muscle: "Other", rest: 120 };
+let slotSeq = 0;
+const slot = (ex, sets, rmin, rmax, o = {}) => ({ id: "s" + Date.now().toString(36) + (slotSeq++), ex, sets, rmin, rmax, rir: 2, rest: exById(ex).rest, optional: false, alt: [], ...o });
+// Templates. PPL + Abs is your plan.
+const TEMPLATES = {
+  pplabs: { name: "Push, Pull, Legs + Abs", days: () => [
+    { key: "push", name: "Push day", items: [slot("mts_incline_press", 3, 8, 12, { alt: ["smith_incline"], note: "Upper chest" }), slot("supine_press", 3, 8, 12, { note: "Mid chest, easy on the shoulders" }),
+      slot("pec_fly", 4, 12, 12, { note: "Full extension" }), slot("chest_press", 3, 10, 12, { optional: true, alt: ["front_raise"] }),
+      slot("lat_raise", 3, 12, 15), slot("pushdown", 3, 10, 12), slot("oh_ext", 3, 10, 12)] },
+    { key: "pull", name: "Pull day", items: [slot("pulldown_neutral", 3, 8, 12), slot("mts_row_neutral", 3, 8, 12), slot("mts_pulldown_under", 3, 8, 12),
+      slot("mts_csrow_under", 3, 8, 12), slot("kelso", 3, 10, 12), slot("curl", 3, 10, 12), slot("conc_curl", 3, 10, 12)] },
+    { key: "legs", name: "Legs + Abs", items: [slot("leg_press", 3, 8, 12), slot("prone_ham_curl", 3, 10, 12), slot("leg_ext", 3, 10, 12), slot("calf_raise", 4, 12, 15),
+      slot("shoulder_press", 3, 8, 12), slot("mts_crunch", 3, 12, 15), slot("captains_chair", 3, 12, 15)] }] },
+  ppl: { name: "Push, Pull, Legs", days: () => [
+    { key: "push", name: "Push day", items: [slot("mts_incline_press", 3, 8, 12, { alt: ["smith_incline"] }), slot("chest_press", 3, 8, 12), slot("shoulder_press", 3, 8, 12), slot("lat_raise", 3, 12, 15), slot("pushdown", 3, 10, 12)] },
+    { key: "pull", name: "Pull day", items: [slot("pulldown_neutral", 3, 8, 12), slot("cable_row", 3, 8, 12), slot("face_pull", 3, 12, 15), slot("curl", 3, 10, 12), slot("hammer_curl", 3, 10, 12)] },
+    { key: "legs", name: "Leg day", items: [slot("leg_press", 3, 8, 12), slot("rdl", 3, 8, 12), slot("leg_ext", 3, 10, 12), slot("seated_ham_curl", 3, 10, 12), slot("calf_raise", 4, 12, 15)] }] },
+  ul: { name: "Upper / Lower", days: () => [
+    { key: "upper", name: "Upper day", items: [slot("chest_press", 3, 8, 12), slot("cable_row", 3, 8, 12), slot("shoulder_press", 3, 8, 12), slot("pulldown_neutral", 3, 8, 12), slot("lat_raise", 3, 12, 15), slot("curl", 2, 10, 12), slot("pushdown", 2, 10, 12)] },
+    { key: "lower", name: "Lower day", items: [slot("leg_press", 3, 8, 12), slot("rdl", 3, 8, 12), slot("leg_ext", 3, 10, 12), slot("seated_ham_curl", 3, 10, 12), slot("calf_raise", 4, 12, 15), slot("cable_crunch", 3, 12, 15)] }] },
+  full: { name: "Full body", days: () => [
+    { key: "full", name: "Full body", items: [slot("leg_press", 3, 8, 12), slot("chest_press", 3, 8, 12), slot("cable_row", 3, 8, 12), slot("shoulder_press", 2, 8, 12), slot("seated_ham_curl", 2, 10, 12), slot("curl", 2, 10, 12), slot("pushdown", 2, 10, 12)] }] },
+  bro: { name: "Bro split", days: () => [
+    { key: "chest", name: "Chest day", items: [slot("bb_bench", 3, 8, 12), slot("mts_incline_press", 3, 8, 12), slot("pec_fly", 3, 12, 15), slot("dips", 3, 8, 12)] },
+    { key: "back", name: "Back day", items: [slot("pullup", 3, 6, 10), slot("bb_row", 3, 8, 12), slot("pulldown_neutral", 3, 8, 12), slot("db_shrug", 3, 10, 12)] },
+    { key: "shoulders", name: "Shoulder day", items: [slot("db_shoulder_press", 3, 8, 12), slot("lat_raise", 4, 12, 15), slot("rear_delt", 3, 12, 15), slot("front_raise", 2, 10, 12)] },
+    { key: "arms", name: "Arm day", items: [slot("curl", 3, 10, 12), slot("skull", 3, 10, 12), slot("hammer_curl", 3, 10, 12), slot("pushdown", 3, 10, 12), slot("preacher", 2, 10, 12)] },
+    { key: "legs", name: "Leg day", items: [slot("squat", 3, 6, 10), slot("leg_press", 3, 10, 12), slot("leg_ext", 3, 12, 15), slot("seated_ham_curl", 3, 10, 12), slot("calf_raise", 4, 12, 15)] }] },
+  custom: { name: "Build my own", days: () => [{ key: "d1", name: "Day 1", items: [] }] },
+};
+const GOALS = [
+  ["muscle", "Build muscle", "8–12 reps, 2 reps in reserve. Size first."],
+  ["strength", "Get stronger", "Heavier presses and pulls at 4–6 reps, longer rests."],
+  ["recomp", "Lose fat, keep muscle", "8–12 reps, 2 in reserve, while eating in a deficit."],
+  ["general", "Stay fit and healthy", "10–15 reps, 3 in reserve. Easy to sustain."],
+];
+function applyGoal(days, goal) {
+  days.forEach(d => d.items.forEach(s => {
+    const big = exById(s.ex).rest >= 150;
+    if (goal === "strength" && big) Object.assign(s, { sets: 4, rmin: 4, rmax: 6, rest: 180 });
+    if (goal === "general") Object.assign(s, { rmin: Math.max(s.rmin, 10), rmax: Math.max(s.rmax, 15), rir: 3 });
+  }));
+  return days;
+}
+
+/* ---------- state + data ---------- */
+S.L = { plan: null, sessions: [], sets: [], view: "home", day: null, wiz: null, active: null, open: new Set(), tog: {} };
+const LP = () => S.L.plan;
+const fmtRest = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec}s`;
+let warned7 = false;
+const need7 = err => { if (!warned7 && err && /lift_|schema cache|does not exist|relation/i.test(err.message || "")) { warned7 = true; say("Lifting needs setup7.sql. Run it in Supabase, then reload."); return true; } return false; };
+async function loadLift() {
+  const since = addDays(todayStr(), -180);
+  const [p, ss, st] = await Promise.all([
+    readOr(db.from("lift_plans").select("*"), d => C.liftPlan = d, () => C.liftPlan),
+    readOr(db.from("lift_sessions").select("*").gte("day", since).order("day"), d => C.liftSessions = d, () => C.liftSessions || []),
+    readOr(db.from("lift_sets").select("*").gte("day", since).order("created_at"), d => C.liftSets = d, () => C.liftSets || []),
+  ]);
+  if (p.error) need7(p.error);
+  const qPlan = [...Q].reverse().find(o => o.t === "lift_plans");
+  S.L.plan = qPlan ? qPlan.row.plan : (p.data?.[0]?.plan || null);
+  S.L.sessions = overlay(ss.data || [], "lift_sessions");
+  S.L.sets = overlay(st.data || [], "lift_sets");
+  S.L.active = S.L.sessions.find(s => s.status === "active") || null;
+  renderLift(); renderLiftToday();
+}
+async function savePlan(plan) {
+  S.L.plan = plan; C.liftPlan = [{ user_id: S.uid, plan }]; saveCache();
+  const { error } = await write({ t: "lift_plans", op: "upsert", row: { user_id: S.uid, plan, updated_at: new Date().toISOString() }, conflict: "user_id" });
+  if (error && !need7(error)) fail("Plan not saved", error);
+}
+const setsOf = sid => S.L.sets.filter(x => x.session_id === sid).sort((a, b) => (a.created_at || "") < (b.created_at || "") ? -1 : 1);
+const doneSessions = () => S.L.sessions.filter(s => s.status === "done").sort((a, b) => a.day < b.day ? 1 : -1);
+function lastSetsFor(exId, notSession) {
+  const sess = doneSessions().find(s => s.id !== notSession && S.L.sets.some(x => x.session_id === s.id && x.ex_id === exId));
+  return sess ? { day: sess.day, sets: setsOf(sess.id).filter(x => x.ex_id === exId) } : null;
+}
+const daysAgo = d => { const n = Math.round((parseDay(todayStr()) - parseDay(d)) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
+const shortDate = d => parseDay(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+/* ---------- rendering: router ---------- */
+function renderLift() {
+  if (!$("s-lift")) return;
+  const v = !LP() ? "wizard" : S.L.view;
+  $("liftHome").hidden = v !== "home"; $("liftWiz").hidden = v !== "wizard" && v !== "edit"; $("liftWork").hidden = v !== "work";
+  if (v === "wizard" || v === "edit") renderWizard(); else if (v === "work") renderWork(); else renderLiftHome();
+}
+
+/* ---------- home: choose today's workout, plan ahead, history ---------- */
+function renderLiftHome() {
+  if (!S.L.day) S.L.day = todayStr();
+  const day = S.L.day, isToday = day === todayStr(), plan = LP();
+  $("lhDate").textContent = isToday ? "Today" : shortDate(day);
+  const act = S.L.active, planned = S.L.sessions.find(s => s.day === day && s.status === "planned"), done = S.L.sessions.filter(s => s.day === day && s.status === "done");
+  const last = key => doneSessions().find(s => s.day_key === key);
+  const next = [...plan.days].sort((a, b) => (last(a.key)?.day || "0") < (last(b.key)?.day || "0") ? -1 : 1)[0]?.key;
+  const blocks = [];
+  if (act) {
+    const n = setsOf(act.id).length, total = (plan.days.find(d => d.key === act.day_key)?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0);
+    blocks.push(h("button", { type: "button", class: "lact", onclick: () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); } },
+      h("span", {}, h("b", {}, `${act.day_name} in progress`), h("small", {}, `${n} of ${total} sets logged · started ${new Date(act.started_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`)), h("span", { class: "go" }, "Resume ›")));
+  }
+  if (planned && !act) blocks.push(h("div", { class: "lplan" }, h("span", {}, h("small", {}, isToday ? "Planned for today" : `Planned for ${shortDate(day)}`), h("b", {}, planned.day_name)),
+    isToday ? h("button", { type: "button", class: "btn", onclick: () => startWorkout(planned.day_key, planned) }, "Start") : null,
+    h("button", { type: "button", class: "btn alt", onclick: async () => { await write({ t: "lift_sessions", op: "delete", ids: [planned.id] }); await loadLift(); } }, "Remove")));
+  done.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, `${setsOf(s.id).length} sets`))));
+  $("lhTop").replaceChildren(...blocks);
+  $("lhAsk").textContent = act ? "Switch to another workout" : isToday ? "What are you training today?" : `Plan a workout for ${shortDate(day)}`;
+  $("lhDays").replaceChildren(...plan.days.map(d => {
+    const l = last(d.key), n = d.items.filter(s => !s.optional).length;
+    return h("button", { type: "button", class: "lday", disabled: !!act, onclick: () => isToday ? startWorkout(d.key) : planAhead(d) },
+      h("span", { class: "ln" }, d.name, d.key === next && !act ? h("em", {}, "Up next") : null),
+      h("small", {}, `${n} exercises · ${d.items.filter(s => !s.optional).reduce((a, s) => a + s.sets, 0)} sets`),
+      h("small", {}, l ? `Last: ${daysAgo(l.day)} (${shortDate(l.day)})` : "Not done yet"),
+      h("span", { class: "go" }, isToday ? "Start ›" : "Plan ›"));
+  }));
+  const hist = doneSessions().slice(0, 12);
+  $("lhHist").replaceChildren(...(hist.length ? hist.map(s => {
+    const st = setsOf(s.id), vol = st.reduce((a, x) => a + num(x.weight) * num(x.reps), 0);
+    const mins = s.finished_at && s.started_at ? Math.round((new Date(s.finished_at) - new Date(s.started_at)) / 6e4) : null;
+    const open = S.L.open.has(s.id), byEx = {};
+    st.forEach(x => (byEx[x.ex_name] ||= []).push(x));
+    return h("div", { class: "lhist" }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
+      h("span", {}, h("b", {}, s.day_name), h("small", {}, `${shortDate(s.day)} · ${st.length} sets · ${fmt(Math.round(vol))} lb${mins ? ` · ${mins} min` : ""}`)), h("span", { class: "nchev", "aria-hidden": "true" })),
+      ...(open ? Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, xs.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")))) : []));
+  }) : [h("p", { class: "mute", style: "margin:0" }, "Your finished workouts show up here.")]));
+}
+$("lhPrev").onclick = () => { S.L.day = addDays(S.L.day, -1); if (S.L.day < todayStr()) S.L.day = todayStr(); renderLiftHome(); };
+$("lhNext").onclick = () => { S.L.day = addDays(S.L.day, 1); renderLiftHome(); };
+$("lhEdit").onclick = () => { S.L.wiz = { step: 3, plan: structuredClone(LP()), edit: true, di: 0 }; S.L.view = "edit"; renderLift(); scrollTo(0, 0); };
+async function planAhead(d) {
+  const ex = S.L.sessions.find(s => s.day === S.L.day && s.status === "planned");
+  if (ex) await write({ t: "lift_sessions", op: "delete", ids: [ex.id] });
+  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day: S.L.day, day_key: d.key, day_name: d.name, status: "planned", choices: {} } });
+  if (error && !need7(error)) return fail("Not saved", error);
+  await loadLift(); say(`${d.name} planned for ${shortDate(S.L.day)}.`);
+}
+async function startWorkout(key, planned = null) {
+  const d = LP().days.find(x => x.key === key); if (!d) return;
+  const now = new Date().toISOString();
+  const { error } = planned
+    ? await write({ t: "lift_sessions", op: "update", id: planned.id, row: { status: "active", started_at: now, day: todayStr() } })
+    : await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day: todayStr(), day_key: d.key, day_name: d.name, status: "active", started_at: now, choices: {} } });
+  if (error && !need7(error)) return fail("Couldn’t start", error);
+  if (error) return;
+  S.L.view = "work"; S.L.tog = {}; await loadLift(); holdWake(); scrollTo(0, 0);
+}
+
+/* ---------- gym mode ---------- */
+function renderWork() {
+  const act = S.L.active; if (!act) { S.L.view = "home"; return renderLift(); }
+  const d = LP().days.find(x => x.key === act.day_key) || { name: act.day_name, items: [] };
+  const sets = setsOf(act.id), choices = act.choices || {};
+  $("lwTitle").textContent = act.day_name;
+  const mins = Math.max(0, Math.round((Date.now() - new Date(act.started_at)) / 6e4));
+  $("lwSub").textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"} logged · ${mins} min`;
+  const card = (s, i) => {
+    const exId = choices[s.id] || s.ex, ex = exById(exId), mine = sets.filter(x => x.slot_id === s.id);
+    const last = lastSetsFor(exId, act.id), note = LP().notes?.[exId] || s.note || "";
+    const total = Math.max(s.sets, mine.length), complete = mine.length >= s.sets;
+    const tog = S.L.tog[s.id], open = tog !== undefined ? tog : (!complete && !s.optional);
+    const head = h("div", { class: "xhead" },
+      h("div", { class: "xt" }, h("b", {}, ex.name), h("small", {}, `${s.sets} × ${s.rmin === s.rmax ? s.rmin : `${s.rmin}–${s.rmax}`} · ${s.rir} RIR · rest ${fmtRest(s.rest)}`)),
+      complete ? h("span", { class: "xok", "aria-label": "Done" }, "✓") : h("span", { class: "xcount" }, `${mine.length}/${s.sets}`));
+    const cls = "xcard" + (complete ? " ok" : "") + (s.optional ? " opt" : "");
+    const kids = [h("button", { type: "button", class: "xtoggle", "aria-expanded": open, onclick: () => { S.L.tog[s.id] = !open; renderWork(); } }, head)];
+    if (!open) return h("section", { class: cls }, ...kids,
+      mine.length ? h("p", { class: "xsum" }, mine.sort((a, b) => a.set_no - b.set_no).map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")) : s.optional ? h("p", { class: "xsum" }, "Optional · tap to do it") : null);
+    if (s.alt?.length) kids.push(h("div", { class: "xalt", role: "group", "aria-label": "Machine" }, ...[s.ex, ...s.alt].map(id => h("button", { type: "button", "aria-pressed": id === exId,
+      onclick: async () => { if (mine.length) return say("Sets are already logged on this machine. Finish this exercise on it, or delete those sets first."); act.choices = { ...choices, [s.id]: id }; await write({ t: "lift_sessions", op: "update", id: act.id, row: { choices: act.choices } }); renderWork(); } }, exById(id).name))));
+    kids.push(h("p", { class: "xlast" }, last ? `Last time (${shortDate(last.day)}): ${last.sets.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")}` : LP().base?.[exId]?.w ? `Starting point: ${LP().base[exId].w} lb × ${LP().base[exId].r || "?"}` : "First time: log what you lift and it’s tracked from here."));
+    kids.push(h("button", { type: "button", class: "xnote", onclick: () => editNote(exId, note) }, note ? `📝 ${note}` : "+ Add a machine note (seat, pin, grip)"));
+    for (let n = 1; n <= total; n++) {
+      const x = mine.find(m => m.set_no === n);
+      kids.push(x ? h("button", { type: "button", class: "xset done", onclick: () => openSet(s, exId, n, x) }, h("span", {}, `Set ${n}`), h("b", {}, `${r1(num(x.weight))} lb × ${x.reps}`), h("small", {}, x.rir != null ? `${x.rir} RIR` : ""), h("span", { class: "ck" }, "✓"))
+        : slider(`Set ${n}`, reset => openSet(s, exId, n, null, reset)));
+    }
+    kids.push(h("button", { type: "button", class: "xadd", onclick: () => { s._extra = (s._extra || 0) + 1; openSet(s, exId, total + 1, null); } }, "+ Add a set"));
+    return h("section", { class: "xcard" + (complete ? " ok" : "") + (s.optional ? " opt" : "") }, ...kids);
+  };
+  const req = d.items.filter(s => !s.optional), opt = d.items.filter(s => s.optional);
+  $("lwList").replaceChildren(...req.map(card), ...(opt.length ? [h("div", { class: "nhead" }, "Optional"), ...opt.map(card)] : []));
+}
+function slider(label, onDone) {
+  const knob = h("button", { type: "button", class: "knob", "aria-label": `${label}: slide right, or press Enter, to log it` }, "›");
+  const track = h("div", { class: "slide" }, h("span", { class: "slab" }, `${label} · slide to log`), knob);
+  let x0 = null, w = 0, dx = 0, moved = false;
+  const put = v => { knob.style.transform = `translateX(${v}px)`; track.style.setProperty("--p", w ? v / w : 0); };
+  const reset = () => { track.classList.remove("done"); dx = 0; knob.style.transition = "transform .2s"; put(0); setTimeout(() => knob.style.transition = "", 220); };
+  const finish = () => { put(w); track.classList.add("done"); unlockAudio(); try { navigator.vibrate?.(30); } catch {} onDone(reset); };
+  knob.addEventListener("pointerdown", e => { x0 = e.clientX; moved = false; w = track.clientWidth - knob.offsetWidth - 8; knob.setPointerCapture?.(e.pointerId); });
+  knob.addEventListener("pointermove", e => { if (x0 == null) return; dx = Math.max(0, Math.min(w, e.clientX - x0)); if (dx > 4) moved = true; put(dx); });
+  const end = () => { if (x0 == null) return; x0 = null; if (dx >= w * .82) finish(); else { if (!moved) say("Slide the green handle all the way right to log the set."); reset(); } };
+  knob.addEventListener("pointerup", end); knob.addEventListener("pointercancel", end);
+  knob.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); w = track.clientWidth - knob.offsetWidth - 8; finish(); } });
+  return track;
+}
+// Set entry sheet: weight, reps, reps in reserve
+let SET = null;
+function openSet(s, exId, n, existing, reset = null) {
+  const act = S.L.active, mine = setsOf(act.id).filter(x => x.slot_id === s.id).sort((a, b) => a.set_no - b.set_no);
+  const last = lastSetsFor(exId, act.id), base = LP().base?.[exId];
+  const prevHere = mine.filter(x => x.set_no < n).at(-1), prevLast = last?.sets.find(x => x.set_no === n) || last?.sets.at(-1);
+  const w = existing ? num(existing.weight) : prevHere ? num(prevHere.weight) : prevLast ? num(prevLast.weight) : base?.w ? num(base.w) : "";
+  const r = existing ? existing.reps : prevLast?.reps || prevHere?.reps || base?.r || s.rmax;
+  SET = { s, exId, n, existing, reset, rir: existing?.rir ?? s.rir, saved: false };
+  $("stTitle").textContent = `Set ${n} · ${exById(exId).name}`;
+  $("stHint").textContent = last ? `Last time set ${n}: ${prevLast ? `${r1(num(prevLast.weight))} lb × ${prevLast.reps}` : "–"} · target ${s.rmin}–${s.rmax} reps at ${s.rir} RIR` : `Target ${s.rmin}–${s.rmax} reps at ${s.rir} RIR`;
+  $("stW").value = w; $("stR").value = r;
+  renderRir(); $("stDel").hidden = !existing; $("stSave").textContent = existing ? "Save changes" : "Log set";
+  openSheet("setSheet"); setTimeout(() => $("stW").focus(), 60);
+}
+function renderRir() { $("stRir").replaceChildren(...[0, 1, 2, 3, 4].map(v => h("button", { type: "button", "aria-pressed": SET.rir === v, onclick: () => { SET.rir = v; renderRir(); } }, v === 4 ? "4+" : String(v)))); }
+const bump = (id, d) => { $(id).value = Math.max(0, r1(num($(id).value) + d)); };
+$("stWm").onclick = () => bump("stW", -5); $("stWp").onclick = () => bump("stW", 5); $("stRm").onclick = () => bump("stR", -1); $("stRp").onclick = () => bump("stR", 1);
+$("setSheet").addEventListener("click", e => { if (e.target.closest("[data-close=setSheet]") && SET && !SET.saved) SET.reset?.(); });
+$("setSheet").addEventListener("mousedown", e => { if (e.target.id === "setSheet" && SET && !SET.saved) SET.reset?.(); });
+$("stForm").onsubmit = async e => {
+  e.preventDefault();
+  const w = num($("stW").value), reps = Math.round(num($("stR").value));
+  if (!(reps > 0)) return say("Enter how many reps you did.");
+  const act = S.L.active, row = { weight: w, reps, rir: SET.rir };
+  SET.saved = true; closeSheet("setSheet");
+  if (SET.existing) {
+    await write({ t: "lift_sets", op: "update", id: SET.existing.id, row });
+  } else {
+    const ins = { id: uuid(), session_id: act.id, day: act.day, slot_id: SET.s.id, ex_id: SET.exId, ex_name: exById(SET.exId).name, set_no: SET.n, ...row, created_at: new Date().toISOString() };
+    const { error } = await write({ t: "lift_sets", op: "insert", row: ins });
+    if (error) return need7(error) || fail("Set not saved", error);
+    const mine = setsOf(act.id).filter(x => x.slot_id === SET.s.id).length + 1;
+    if (mine >= SET.s.sets) delete S.L.tog[SET.s.id];
+    startRest(SET.s.rest, mine >= SET.s.sets ? `${exById(SET.exId).name} done` : `Next: set ${SET.n + 1}`);
+  }
+  await loadLift();
+};
+$("stDel").onclick = async () => { const x = SET.existing; SET.saved = true; closeSheet("setSheet"); await write({ t: "lift_sets", op: "delete", ids: [x.id] }); await loadLift(); };
+function editNote(exId, cur) {
+  const v = prompt(`Machine note for ${exById(exId).name} (seat, pin, grip…):`, cur || ""); if (v === null) return;
+  const plan = structuredClone(LP()); plan.notes = { ...(plan.notes || {}), [exId]: v.trim() }; if (!v.trim()) delete plan.notes[exId];
+  savePlan(plan).then(renderWork);
+}
+$("lwFinish").onclick = async () => {
+  const act = S.L.active, d = LP().days.find(x => x.key === act.day_key), sets = setsOf(act.id);
+  const planned = (d?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), left = Math.max(0, planned - sets.filter(x => !(d.items.find(s => s.id === x.slot_id)?.optional)).length);
+  if (!sets.length && !confirm("No sets logged. End this workout without saving it?")) return;
+  if (sets.length && left && !confirm(`${left} planned ${left === 1 ? "set isn’t" : "sets aren’t"} logged. Finish anyway?`)) return;
+  if (!sets.length) { await write({ t: "lift_sessions", op: "delete", ids: [act.id] }); stopRest(); S.L.view = "home"; return loadLift(); }
+  await write({ t: "lift_sessions", op: "update", id: act.id, row: { status: "done", finished_at: new Date().toISOString() } });
+  stopRest(); releaseWake();
+  // summary + personal records (best weight × reps compared with all earlier sets of that exercise)
+  const prs = [];
+  const byEx = {}; sets.forEach(x => (byEx[x.ex_id] ||= []).push(x));
+  Object.entries(byEx).forEach(([id, xs]) => {
+    const before = S.L.sets.filter(y => y.ex_id === id && y.session_id !== act.id);
+    const e1 = x => num(x.weight) * (1 + num(x.reps) / 30);
+    const best = xs.reduce((a, x) => e1(x) > e1(a) ? x : a), prev = before.length ? Math.max(...before.map(e1)) : null;
+    if (prev !== null && e1(best) > prev + 0.01) prs.push(`${exById(id).name}: ${r1(num(best.weight))} lb × ${best.reps}`);
+  });
+  const vol = sets.reduce((a, x) => a + num(x.weight) * num(x.reps), 0), mins = Math.round((Date.now() - new Date(act.started_at)) / 6e4);
+  $("sumBody").replaceChildren(h("div", { class: "wkgrid" }, h("div", {}, h("b", {}, String(sets.length)), h("span", {}, "sets")), h("div", {}, h("b", {}, `${fmt(Math.round(vol))} lb`), h("span", {}, "total volume")),
+    h("div", {}, h("b", {}, `${mins} min`), h("span", {}, "duration")), h("div", {}, h("b", {}, String(prs.length)), h("span", {}, prs.length === 1 ? "new record" : "new records"))),
+    ...(prs.length ? [h("div", { class: "nhead" }, "New records 🎉"), ...prs.map(p => h("p", { style: "margin:0" }, p))] : []));
+  $("sumTitle").textContent = `${act.day_name} done`;
+  S.L.view = "home"; await loadLift(); openSheet("sumSheet");
+};
+$("lwBack").onclick = () => { S.L.view = "home"; renderLift(); };
+
+/* ---------- rest timer ---------- */
+let REST = null, restTick = null, audioCtx = null;
+try { REST = JSON.parse(localStorage.getItem("brimly.rest")); if (REST && REST.end < Date.now() - 5000) REST = null; } catch {}
+function unlockAudio() { try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {} }
+function beep() { try { if (!audioCtx) return; [0, .25].forEach(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, audioCtx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + t + .2); o.connect(g).connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .22); }); } catch {} }
+function startRest(sec, label) { REST = { end: Date.now() + sec * 1000, total: sec, label }; try { localStorage.setItem("brimly.rest", JSON.stringify(REST)); } catch {} tickRest(); }
+function stopRest() { REST = null; try { localStorage.removeItem("brimly.rest"); } catch {} clearInterval(restTick); restTick = null; $("restBar").hidden = true; document.body.classList.remove("resting"); }
+function tickRest() {
+  clearInterval(restTick);
+  if (!REST) return;
+  $("restBar").hidden = false; document.body.classList.add("resting");
+  const draw = () => {
+    const left = Math.round((REST.end - Date.now()) / 1000);
+    if (left <= 0) {
+      $("rbTime").textContent = "Go"; $("rbLabel").textContent = `Rest over · ${REST.label}`; $("rbFill").style.width = "100%"; $("restBar").classList.add("over");
+      if (!REST.rang) { REST.rang = true; beep(); try { navigator.vibrate?.([200, 100, 200]); } catch {} setTimeout(() => { if (REST?.rang) stopRest(); $("restBar").classList.remove("over"); }, 4000); }
+      return;
+    }
+    $("restBar").classList.remove("over");
+    $("rbTime").textContent = fmtRest(left); $("rbLabel").textContent = `Rest · ${REST.label}`;
+    $("rbFill").style.width = `${100 - left / REST.total * 100}%`;
+  };
+  draw(); restTick = setInterval(draw, 250);
+}
+$("rbMinus").onclick = () => { if (!REST) return; REST.end -= 15000; REST.rang = false; tickRest(); };
+$("rbPlus").onclick = () => { if (!REST) return; REST.end += 15000; REST.total += 15; REST.rang = false; tickRest(); };
+$("rbDone").onclick = () => stopRest();
+if (REST) tickRest();
+
+/* ---------- keep the screen awake during a workout ---------- */
+setInterval(() => { if (S.tab === "lift" && S.L.view === "work" && S.L.active && !document.hidden) { const n = setsOf(S.L.active.id).length, m = Math.max(0, Math.round((Date.now() - new Date(S.L.active.started_at)) / 6e4)); $("lwSub").textContent = `${n} ${n === 1 ? "set" : "sets"} logged · ${m} min`; } }, 30000);
+let wakeLock = null;
+async function holdWake() { try { if (!wakeLock && "wakeLock" in navigator && !document.hidden) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => wakeLock = null); } } catch {} }
+function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.L.active && S.tab === "lift" && S.L.view === "work") holdWake(); });
+
+/* ---------- Today: a small lifting card ---------- */
+function renderLiftToday() {
+  const el = $("liftToday"); if (!el) return;
+  const act = S.L.active, planned = S.L.sessions.find(s => s.day === todayStr() && s.status === "planned"), done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done");
+  if (!LP() || (!act && !planned && !done)) return el.hidden = true;
+  el.hidden = false;
+  el.replaceChildren(h("span", {}, h("small", {}, act ? "Lifting now" : planned ? "Planned today" : "Lifted today"), h("b", {}, (act || planned || done).day_name)),
+    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; show("lift"); } }, act ? "Resume" : planned ? "Open" : "View"));
+}
+
+/* ---------- setup walkthrough and plan editor ---------- */
+function startWizard() { S.L.wiz = { step: 1, goal: "muscle", split: "pplabs", plan: null, di: 0 }; S.L.view = "wizard"; renderLift(); }
+function renderWizard() {
+  const W = S.L.wiz || (startWizard(), S.L.wiz), steps = W.edit ? 1 : 4, el = $("liftWiz");
+  const head = (q, sub) => [h("p", { class: "wstep" }, W.edit ? "Edit your plan" : `Step ${W.step} of ${steps}`), h("h1", { class: "wq" }, q), sub ? h("p", { class: "mute", style: "margin:0" }, sub) : null];
+  const nav = (backOk, nextLabel, onNext) => h("div", { class: "wnav" },
+    backOk ? h("button", { type: "button", class: "btn alt", onclick: () => { W.step--; renderWizard(); scrollTo(0, 0); } }, "Back") : W.edit ? h("button", { type: "button", class: "btn alt", onclick: () => { S.L.view = "home"; renderLift(); } }, "Cancel") : h("span"),
+    h("button", { type: "button", class: "btn", onclick: onNext }, nextLabel));
+  const opt = (sel, val, title, sub, onPick) => h("button", { type: "button", class: "wopt", "aria-pressed": sel === val, onclick: onPick }, h("b", {}, title), sub ? h("small", {}, sub) : null);
+  let kids = [];
+  if (W.step === 1) kids = [...head("What’s your goal?", "This sets your starting rep ranges and rest times. You can change anything later."),
+    h("div", { class: "wopts" }, ...GOALS.map(([v, t, s]) => opt(W.goal, v, t, s, () => { W.goal = v; renderWizard(); }))), nav(false, "Next", () => { W.step = 2; renderWizard(); scrollTo(0, 0); })];
+  else if (W.step === 2) kids = [...head("How do you like to split your training?", "You’ll pick which day you’re doing each time you train. No fixed calendar."),
+    h("div", { class: "wopts" }, ...[["pplabs", "Push, Pull, Legs + Abs", "Your plan: 3 days, abs and shoulder press with legs"], ["ppl", "Push, Pull, Legs", "3 days"], ["ul", "Upper / Lower", "2 days"], ["full", "Full body", "1 day, repeat"], ["bro", "Bro split", "5 days, one muscle group each"], ["custom", "Build my own", "Start empty and add days"]]
+      .map(([v, t, s]) => opt(W.split, v, t, s, () => { W.split = v; W.plan = null; renderWizard(); }))),
+    nav(true, "Next", () => { if (!W.plan) W.plan = { goal: W.goal, split: W.split, days: applyGoal(TEMPLATES[W.split].days(), W.goal), base: {}, notes: {}, custom: [] }; W.step = 3; W.di = 0; renderWizard(); scrollTo(0, 0); })];
+  else if (W.step === 3) {
+    const P = W.plan, D = P.days[W.di] || P.days[0];
+    kids = [...head(W.edit ? "Your days and exercises" : "Pick your exercises", "Tap an exercise to change sets, reps, rest, or add a machine it can swap with."),
+      h("div", { class: "wdays", role: "group", "aria-label": "Day" }, ...P.days.map((d, i) => h("button", { type: "button", "aria-pressed": i === W.di, onclick: () => { W.di = i; renderWizard(); } }, d.name)),
+        h("button", { type: "button", class: "wadd", onclick: () => { const n = prompt("Name the new day (for example “Arms”):", `Day ${P.days.length + 1}`); if (!n) return; P.days.push({ key: "d" + Date.now().toString(36), name: n.trim(), items: [] }); W.di = P.days.length - 1; renderWizard(); } }, "+ Day")),
+      h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, D.name),
+        h("span", {}, h("button", { type: "button", class: "xadd", onclick: () => { const n = prompt("Rename this day:", D.name); if (n) { D.name = n.trim(); renderWizard(); } } }, "Rename"),
+          P.days.length > 1 ? h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: () => { if (confirm(`Remove ${D.name} from your plan?`)) { P.days.splice(W.di, 1); W.di = 0; renderWizard(); } } }, "Remove day") : null)),
+      h("div", { class: "stack", style: "gap:8px" }, ...(D.items.length ? D.items.map((s, i) => h("div", { class: "witem" + (s.optional ? " opt" : "") },
+        h("button", { type: "button", class: "wi", onclick: () => openSlot(D, i) }, h("b", {}, exById(s.ex).name + (s.alt?.length ? ` or ${s.alt.map(a => exById(a).name).join(" or ")}` : "")),
+          h("small", {}, `${s.sets} × ${s.rmin === s.rmax ? s.rmin : `${s.rmin}–${s.rmax}`} · ${s.rir} RIR · rest ${fmtRest(s.rest)}${s.optional ? " · optional" : ""}`)),
+        h("button", { type: "button", class: "wmv", "aria-label": "Move up", disabled: i === 0, onclick: () => { [D.items[i - 1], D.items[i]] = [D.items[i], D.items[i - 1]]; renderWizard(); } }, "↑"),
+        h("button", { type: "button", class: "del", "aria-label": `Remove ${exById(s.ex).name}`, onclick: () => { D.items.splice(i, 1); renderWizard(); } }, "−")))
+        : [h("p", { class: "mute", style: "margin:0" }, "No exercises yet.")])),
+      h("button", { type: "button", class: "btn soft", onclick: () => pickExercise(id => { D.items.push(slot(id, 3, 8, 12)); renderWizard(); }) }, "+ Add exercise"),
+      W.edit ? nav(false, "Save plan", async () => { await savePlan(W.plan); S.L.view = "home"; S.L.wiz = null; await loadLift(); say("Plan saved."); })
+        : nav(true, "Next", () => { W.step = 4; renderWizard(); scrollTo(0, 0); }),
+      W.edit ? h("button", { type: "button", class: "xadd", style: "align-self:center", onclick: () => { if (confirm("Start the setup again? Your logged workouts stay.")) startWizard(); } }, "Redo the setup from the start") : null];
+  } else if (W.step === 4) {
+    const P = W.plan, ids = [...new Set(P.days.flatMap(d => d.items.flatMap(s => [s.ex, ...(s.alt || [])])))];
+    kids = [...head("Starting weights", "If you know your recent working weight, add it so your first workout is pre-filled. Leave any blank and it’s tracked from the first time you log it."),
+      h("div", { class: "stack", style: "gap:8px" }, ...ids.map(id => h("div", { class: "wbase" }, h("span", {}, exById(id).name),
+        h("input", { type: "number", inputmode: "decimal", min: "0", step: "any", placeholder: "lb", "aria-label": `${exById(id).name} weight in pounds`, value: P.base[id]?.w ?? "", oninput: e => { (P.base[id] ||= {}).w = e.target.value; } }),
+        h("input", { type: "number", inputmode: "numeric", min: "0", placeholder: "reps", "aria-label": `${exById(id).name} reps`, value: P.base[id]?.r ?? "", oninput: e => { (P.base[id] ||= {}).r = e.target.value; } })))),
+      nav(true, "Finish setup", async () => {
+        Object.keys(P.base).forEach(k => { const b = P.base[k]; if (!num(b.w)) delete P.base[k]; else P.base[k] = { w: num(b.w), r: num(b.r) || null }; });
+        await savePlan(P); S.L.view = "home"; S.L.wiz = null; renderLift(); say("Your plan is ready. Pick a day when you get to the gym.");
+      })];
+  }
+  el.replaceChildren(...kids.filter(Boolean));
+}
+// Exercise settings sheet
+let SLOT = null;
+function openSlot(D, i) {
+  const s = D.items[i]; SLOT = { D, i, alt: [...(s.alt || [])] };
+  $("slTitle").textContent = exById(s.ex).name;
+  $("slSets").value = s.sets; $("slMin").value = s.rmin; $("slMax").value = s.rmax; $("slRir").value = s.rir; $("slRest").value = s.rest; $("slOpt").checked = !!s.optional; $("slNote").value = s.note || "";
+  renderSlotAlt(); openSheet("slotSheet");
+}
+function renderSlotAlt() {
+  $("slAlt").replaceChildren(...SLOT.alt.map((a, k) => h("span", { class: "chip" }, `or ${exById(a).name}`, h("button", { type: "button", "aria-label": "Remove", style: "margin-left:6px", onclick: () => { SLOT.alt.splice(k, 1); renderSlotAlt(); } }, "✕"))),
+    h("button", { type: "button", class: "xadd", onclick: () => pickExercise(id => { if (!SLOT.alt.includes(id)) SLOT.alt.push(id); renderSlotAlt(); openSheet("slotSheet"); }, true) }, "+ Machine it can swap with"));
+}
+$("slForm").onsubmit = e => {
+  e.preventDefault();
+  const s = SLOT.D.items[SLOT.i], mn = Math.max(1, Math.round(num($("slMin").value))), mx = Math.max(mn, Math.round(num($("slMax").value)));
+  Object.assign(s, { sets: Math.max(1, Math.round(num($("slSets").value))), rmin: mn, rmax: mx, rir: Math.max(0, Math.round(num($("slRir").value))), rest: Math.max(15, Math.round(num($("slRest").value))), optional: $("slOpt").checked, note: $("slNote").value.trim(), alt: SLOT.alt });
+  closeSheet("slotSheet"); renderWizard();
+};
+// Exercise picker
+let PICK = null;
+function pickExercise(cb, keepSlot = false) { PICK = { cb, keepSlot }; if (keepSlot) closeSheet("slotSheet"); $("pkQ").value = ""; renderPick(); openSheet("pickSheet"); setTimeout(() => $("pkQ").focus(), 60); }
+function renderPick() {
+  const q = $("pkQ").value.trim().toLowerCase(), all = [...EX_LIB, ...(S.L.wiz?.plan?.custom || LP()?.custom || [])].filter(e => !q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q));
+  const groups = [...MUSCLES, "Other"].map(m => [m, all.filter(e => e.muscle === m)]).filter(([, l]) => l.length);
+  $("pkList").replaceChildren(...groups.flatMap(([m, l]) => [h("div", { class: "nhead" }, m), ...l.map(e => h("button", { type: "button", class: "item", onclick: () => { closeSheet("pickSheet"); PICK.cb(e.id); } }, h("span", {}, e.name), h("small", { class: "mute" }, `rest ${fmtRest(e.rest)}`)))]),
+    h("button", { type: "button", class: "btn soft", onclick: () => {
+      const name = ($("pkQ").value.trim() || prompt("Exercise name:") || "").trim(); if (!name) return;
+      const muscle = prompt("Which muscle? (Chest, Shoulders, Triceps, Back, Traps, Biceps, Legs, Calves, Abs)", "Chest") || "Other";
+      const rest = /press|row|pulldown|squat|deadlift|lunge/i.test(name) ? 150 : 100;
+      const ex = { id: "c_" + Date.now().toString(36), name, muscle: MUSCLES.find(m => m.toLowerCase() === muscle.trim().toLowerCase()) || "Other", rest };
+      const P = S.L.wiz?.plan || LP(); (P.custom ||= []).push(ex); closeSheet("pickSheet"); PICK.cb(ex.id);
+    } }, q ? `+ Create “${$("pkQ").value.trim()}”` : "+ Create a new exercise"));
+}
+$("pkQ").addEventListener("input", renderPick);
+$("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
+
+const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays()]);
 
 /* ---------- navigation ---------- */
-const TABS = [["today", "Today", "home"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
+const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
 $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => show(id) }, h("span", {}, ic(ICON[i])), label)));
 function show(id) {
   S.tab = id;
@@ -1392,6 +1948,7 @@ function show(id) {
   if (id === "targets") fillTargets();
   if (id === "weight") renderWeight();
   if (id === "progress") renderProgress();
+  if (id === "lift") { renderLift(); if (S.L.active && S.L.view === "work") holdWake(); } else releaseWake();
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
 
@@ -2186,7 +2743,7 @@ $("xUse").onclick = () => { if (!X) return; $("tCal").value = X.calories; $("tP"
 /* ---------- Backup and restore ---------- */
 /* ---------- clear logged data over a period ---------- */
 const CL = { d: null, armed: false };
-const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, ["food entry", "food entries"]], ["days", "day", $("clDays").checked, ["day of water and notes", "days of water and notes"]], ["weights", "weighed_on", $("clWeights").checked, ["weigh-in", "weigh-ins"]]].filter(x => x[2]);
+const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, ["food entry", "food entries"]], ["days", "day", $("clDays").checked, ["day of water and notes", "days of water and notes"]], ["weights", "weighed_on", $("clWeights").checked, ["weigh-in", "weigh-ins"]], ["lift_sets", "day", $("clLift").checked, ["logged set", "logged sets"]], ["lift_sessions", "day", $("clLift").checked, ["workout", "workouts"]]].filter(x => x[2]);
 const clStart = () => CL.d ? addDays(todayStr(), -(CL.d - 1)) : "1900-01-01";
 let clSeq = 0;
 async function renderClear() {
@@ -2213,7 +2770,7 @@ async function renderClear() {
   $("clGo").disabled = !total; $("clGo").textContent = total ? `Clear ${document.querySelector(`#clRange button[data-d="${CL.d}"]`).textContent.toLowerCase()}` : "Clear";
 }
 document.querySelectorAll("#clRange button").forEach(b => b.onclick = () => { CL.d = +b.dataset.d; renderClear(); });
-["clEntries", "clDays", "clWeights"].forEach(id => $(id).onchange = renderClear);
+["clEntries", "clDays", "clWeights", "clLift"].forEach(id => $(id).onchange = renderClear);
 $("clBackup").onclick = () => $("bJson").click();
 $("clGo").onclick = async () => {
   if (Q.length) return say("Some offline changes haven’t synced yet. Wait for “All changes synced”, then try again.");
@@ -2224,13 +2781,13 @@ $("clGo").onclick = async () => {
     const { error } = await db.from(t).delete().gte(col, clStart()).lte(col, todayStr());
     if (error && !/does not exist|schema cache/i.test(error.message || "")) { fail("Couldn’t clear", error); return renderClear(); }
   }
-  C.entries = {}; C.days = {}; C.recent = null; C.weekDays = null; C.weights = null; saveCache();
+  C.entries = {}; C.days = {}; C.recent = null; C.liftSessions = null; C.liftSets = null; C.weekDays = null; C.weights = null; saveCache();
   await loadAll(); say("Cleared. Your foods, recipes, saved meals and targets are untouched."); renderClear();
 };
 async function fetchAll(t) {
   const out = [];
   for (let i = 0; ; i += 1000) {
-    const { data, error } = await db.from(t).select("*").order(t === "days" ? "day" : "created_at").range(i, i + 999);
+    const { data, error } = await db.from(t).select("*").order(t === "days" ? "day" : t === "lift_plans" ? "updated_at" : "created_at").range(i, i + 999);
     if (error) throw error; out.push(...data); if (data.length < 1000) break;
   }
   return out;
@@ -2240,8 +2797,8 @@ $("bJson").onclick = async () => {
   say("Preparing your backup…");
   try {
     const [entries, foods, recipes, weights] = await Promise.all(["entries", "foods", "recipes", "weights"].map(fetchAll));
-    const [days, saved_meals] = await Promise.all(["days", "saved_meals"].map(t => fetchAll(t).catch(() => [])));
-    download(`brimly-backup-${todayStr()}.json`, JSON.stringify({ app: "macro-tracker", version: 2, saved: new Date().toISOString(), targets: S.targets, favorites: FAVS, entries, foods, recipes, weights, days, saved_meals }, null, 1), "application/json");
+    const [days, saved_meals, lift_plans, lift_sessions, lift_sets] = await Promise.all(["days", "saved_meals", "lift_plans", "lift_sessions", "lift_sets"].map(t => fetchAll(t).catch(() => [])));
+    download(`brimly-backup-${todayStr()}.json`, JSON.stringify({ app: "macro-tracker", version: 2, saved: new Date().toISOString(), targets: S.targets, favorites: FAVS, entries, foods, recipes, weights, days, saved_meals, lift_plans, lift_sessions, lift_sets }, null, 1), "application/json");
     say(`Backup downloaded: ${entries.length} entries, ${foods.length} foods, ${recipes.length} recipes, ${weights.length} weights.`);
   } catch (e) { fail("Couldn’t create the backup", e); }
 };
@@ -2268,6 +2825,9 @@ $("bFile").onchange = async () => {
       ["foods", A("foods").map(r => pick(r, ["name", "serving", "barcode", "calories", "protein", "carbs", "fat", "micros"]))],
       ["recipes", A("recipes").map(r => pick(r, ["name", "servings", "ingredients"]))]];
     for (const [t, rows] of jobs) for (const c of chunks(rows)) { const { error } = await tryMicro(x => db.from(t).insert(x), c); if (error) throw error; }
+    if (A("lift_plans")[0]?.plan) { const { error } = await db.from("lift_plans").upsert({ user_id: S.uid, plan: A("lift_plans")[0].plan }, { onConflict: "user_id" }); if (error) throw error; }
+    for (const c of chunks(A("lift_sessions").map(r => pick(r, ["id", "day", "day_key", "day_name", "status", "started_at", "finished_at", "choices"])))) { const { error } = await db.from("lift_sessions").upsert(c, { onConflict: "id" }); if (error) throw error; }
+    for (const c of chunks(A("lift_sets").map(r => pick(r, ["id", "session_id", "day", "slot_id", "ex_id", "ex_name", "set_no", "weight", "reps", "rir"])))) { const { error } = await db.from("lift_sets").upsert(c, { onConflict: "id" }); if (error) throw error; }
     for (const c of chunks(A("saved_meals").map(r => pick(r, ["name", "items"])))) { const { error } = await db.from("saved_meals").insert(c); if (error) throw error; }
     for (const c of chunks(A("days").map(r => ({ user_id: S.uid, ...pick(r, ["day", "water_oz", "note"]) })))) { const { error } = await db.from("days").upsert(c, { onConflict: "user_id,day" }); if (error) throw error; }
     const w = A("weights").map(r => ({ user_id: S.uid, weighed_on: r.weighed_on, pounds: r.pounds }));
