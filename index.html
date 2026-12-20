@@ -56,8 +56,6 @@ html.desk.signedin #scene .sc-item.corner{left:220px!important}
 .sc-garland.lights.a{animation:twinkle 1.8s ease-in-out infinite}.sc-garland.lights.b{animation:twinkle 1.8s ease-in-out -.9s infinite}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.2}}
 .twk{animation:twinkle 2.4s ease-in-out infinite}
-[data-theme=christmas] .screen{padding-top:44px}
-html.desk[data-theme=christmas] .screen{padding-top:52px}
 .flake{position:absolute;top:-24px;border-radius:50%;background:#fff;opacity:.95;animation:fall linear infinite}
 .flake.g{background:none;border-radius:0;color:#fff;line-height:1;text-shadow:0 0 6px rgba(255,255,255,.6)}
 [data-theme=snowy] .flake{box-shadow:0 0 5px rgba(61,111,182,.5)}[data-theme=snowy] .flake.g{box-shadow:none;text-shadow:0 0 4px rgba(61,111,182,.7)}
@@ -701,8 +699,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-3";
-const APP_VERSION_NOTE = "Refined Sea Glass, Insights, clear logged data";
+const APP_VERSION = "2026.12.20-4";
+const APP_VERSION_NOTE = "Fix: clearing data; Christmas without garland";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -831,7 +829,7 @@ const SCENES = {
   },
   christmas: {
     sky: "radial-gradient(90% 50% at 50% 0%, #17473A 0%, rgba(23,71,58,0) 70%), linear-gradient(180deg, #0F2E27 0%, #0C2620 100%)",
-    garland: true, snow: { n: 34, min: 5, max: 11, glyphs: 8 },
+    snow: { n: 34, min: 5, max: 11, glyphs: 8 },
     ground: GROUND("#F4F8FB", 60, "#DCE7EF"), groundH: 54,
     bottom: [{ svg: PINE("#1F5A41", "#fff", true), x: 2, w: 54 }, { svg: PINE("#174A35"), x: 14, w: 40 }, { svg: CABIN, x: 70, w: 100, smoke: true }, { svg: PINE("#1F5A41"), x: 90, w: 46 }],
   },
@@ -2188,7 +2186,7 @@ $("xUse").onclick = () => { if (!X) return; $("tCal").value = X.calories; $("tP"
 /* ---------- Backup and restore ---------- */
 /* ---------- clear logged data over a period ---------- */
 const CL = { d: null, armed: false };
-const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, "food entries"], ["days", "day", $("clDays").checked, "days of water and notes"], ["weights", "weighed_on", $("clWeights").checked, "weigh-ins"]].filter(x => x[2]);
+const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, ["food entry", "food entries"]], ["days", "day", $("clDays").checked, ["day of water and notes", "days of water and notes"]], ["weights", "weighed_on", $("clWeights").checked, ["weigh-in", "weigh-ins"]]].filter(x => x[2]);
 const clStart = () => CL.d ? addDays(todayStr(), -(CL.d - 1)) : "1900-01-01";
 let clSeq = 0;
 async function renderClear() {
@@ -2202,13 +2200,16 @@ async function renderClear() {
   if (!navigator.onLine) return $("clCount").textContent = "Clearing needs a connection.";
   const seq = ++clSeq; $("clCount").textContent = "Counting…";
   const counts = await Promise.all(tabs.map(async ([t, col]) => {
-    const r = await db.from(t).select("id", { count: "exact", head: true }).gte(col, clStart()).lte(col, todayStr());
-    return r.error ? (/does not exist|schema cache/i.test(r.error.message || "") ? 0 : null) : (r.count ?? r.data?.length ?? 0);
+    let q = db.from(t).select(col, { count: "exact" }).gte(col, clStart()).lte(col, todayStr());
+    if (typeof q.limit === "function") q = q.limit(1);
+    const r = await q;
+    if (r.error) { console.log("Count failed", t, r.error); return /does not exist|schema cache|relation/i.test(r.error.message || "") ? 0 : null; }
+    return r.count ?? r.data?.length ?? 0;
   }));
   if (seq !== clSeq) return;
-  if (counts.includes(null)) return $("clCount").textContent = "Couldn’t count right now. Try again.";
+  if (counts.includes(null)) return $("clCount").textContent = "Couldn’t count right now. Check your connection and try again.";
   const total = counts.reduce((a, b) => a + b, 0);
-  $("clCount").textContent = total ? `This removes ${tabs.map(([, , , l], i) => `${fmt(counts[i])} ${l}`).join(", ")}.` : "Nothing logged in this period.";
+  $("clCount").textContent = total ? `This removes ${tabs.map(([, , , l], i) => `${fmt(counts[i])} ${counts[i] === 1 ? l[0] : l[1]}`).join(", ")}.` : "Nothing logged in this period.";
   $("clGo").disabled = !total; $("clGo").textContent = total ? `Clear ${document.querySelector(`#clRange button[data-d="${CL.d}"]`).textContent.toLowerCase()}` : "Clear";
 }
 document.querySelectorAll("#clRange button").forEach(b => b.onclick = () => { CL.d = +b.dataset.d; renderClear(); });
