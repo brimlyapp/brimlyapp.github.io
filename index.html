@@ -33,7 +33,7 @@ brimlyZoom(brimlyLayout().desk);
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E3F4F1;--card:#fff;--ink:#12353A;--mute:#3E5E63;--green:#177F7A;--on:#fff;--leaf:#1F9A94;--lemon:#F2C14E;--peach:#F2765F;--line:#BFE0DB;--tint:#CFEAE6;--err:#8A2A16;--water:#4BA3C7;--link:#177F7A;--delbg:#FBE3DE;--streak:#F6E9A8;--streakInk:#5A4600;--deco:"";color-scheme:light}
+:root{--bg:#E6F2EF;--card:#fff;--ink:#12353A;--mute:#3E5E63;--green:#177F7A;--on:#fff;--leaf:#1F9A94;--lemon:#F2C14E;--peach:#F2765F;--line:#BFE0DB;--tint:#CFEAE6;--err:#8A2A16;--water:#4BA3C7;--link:#177F7A;--delbg:#FBE3DE;--streak:#F6E9A8;--streakInk:#5A4600;--deco:"";color-scheme:light}
 /* Seasonal themes */
 [data-theme=christmas]{--link:#FF9EA3;--bg:#0F2E27;--card:#174236;--ink:#FFF8EC;--mute:#BFDCCF;--green:#D8404A;--on:#fff;--leaf:#6FD08C;--lemon:#F2C14E;--peach:#FF7A7A;--line:#2A5A4B;--tint:#1F5244;--err:#FFB4A8;--water:#7CC4E8;--delbg:#5A2328;--streak:#F2C14E;--streakInk:#3A2A00;--deco:" 🎄";color-scheme:dark}
 [data-theme=snowy]{--link:#3D6FB6;--bg:#EEF4FA;--card:#fff;--ink:#1B2B44;--mute:#52627A;--green:#3D6FB6;--on:#fff;--leaf:#6FA8DC;--lemon:#E8B04B;--peach:#E0707A;--line:#D3DFEC;--tint:#DCE8F5;--err:#9B2335;--water:#5FA8E0;--delbg:#F8E1E4;--streak:#DCE8F5;--streakInk:#1B2B44;--deco:" ❄️";color-scheme:light}
@@ -79,6 +79,32 @@ html.desk[data-theme=christmas] .screen{padding-top:52px}
 .dangle{animation:sway 4s ease-in-out infinite}
 .smoke{position:absolute;left:58%;top:0;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.6);animation:smoke 4s ease-out infinite;opacity:0}
 @keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:.8}100%{transform:translate(18px,-54px) scale(2);opacity:0}}
+.sc-rays{position:absolute;inset:0 0 auto 0;height:75vh;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 60px,rgba(255,255,255,.22) 60px 90px,rgba(255,255,255,0) 90px 170px);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 100%);animation:rays 9s ease-in-out infinite}
+@keyframes rays{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:1;transform:translateX(26px)}}
+.swim{will-change:transform}
+.swim.shark{opacity:.13;filter:blur(1.2px);animation:swimR 75s linear infinite;animation-delay:-20s}
+.swim.school{animation:swimL 30s linear infinite;animation-delay:-4s}
+.swim.angel{animation:swimL 38s linear infinite;animation-delay:-22s}
+.swim.flip>svg{transform:scaleX(-1)}
+@keyframes swimR{0%{transform:translate(-40vw,0)}25%{transform:translate(10vw,-14px)}50%{transform:translate(55vw,8px)}75%{transform:translate(90vw,-10px)}100%{transform:translate(130vw,0)}}
+@keyframes swimL{0%{transform:translate(120vw,0)}50%{transform:translate(40vw,16px)}100%{transform:translate(-40vw,0)}}
+.tail{animation:tail 1.1s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.wig{animation:wig .5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(1.5px)}}
+.kelp{animation:kelp 6s ease-in-out infinite}@keyframes kelp{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.clrange{display:flex;flex-wrap:wrap;gap:8px}
+.clrange button{height:40px;padding:0 14px;border-radius:20px;background:var(--tint);color:var(--ink);font-weight:500}
+.clrange button[aria-pressed=true]{background:var(--err);color:#fff;font-weight:700}
+.btn.danger{background:var(--err);color:#fff}
+.sc-glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:glowdrift 28s ease-in-out infinite}
+.sc-glow.g1{width:60vw;height:40vh;left:-10vw;top:10vh;background:#FFFFFF}
+.sc-glow.g2{width:55vw;height:45vh;right:-15vw;top:45vh;background:#A9D8CE;animation-duration:36s;animation-direction:reverse}
+@keyframes glowdrift{0%,100%{transform:translate(0,0)}50%{transform:translate(8vw,6vh)}}
+.shard{animation:shard 32s ease-in-out infinite;transform:rotate(var(--r))}
+.shard.far{filter:blur(1.5px);opacity:.6}
+.shard>svg{filter:drop-shadow(0 4px 6px rgba(36,81,90,.12))}
+@keyframes shard{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(14px,-22px) rotate(calc(var(--r) + 18deg))}}
+[data-theme=sea] .bubble{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.18)}
+[data-theme=sea] :is(.card,.mcard,.wcard,.ncard){box-shadow:0 8px 24px rgba(36,81,90,.08);border:1px solid rgba(255,255,255,.8)}
 .sc-sea{position:absolute;left:0;right:0;bottom:calc(16px * var(--k));height:calc(46px * var(--k));background:linear-gradient(180deg,#4FB6DA,#3AA3CC)}
 .sc-waves{position:absolute;left:0;right:0;height:18px;background-repeat:repeat-x;background-size:80px 18px;animation:wave 7s linear infinite}
 .sc-waves.w1{bottom:calc(16px * var(--k) + 46px * var(--k) + 4px)}.sc-waves.w2{bottom:calc(16px * var(--k) + 46px * var(--k) - 4px);animation-duration:5s;animation-direction:reverse}
@@ -394,7 +420,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <ul class="feats" aria-label="What Brimly tracks">
     <li><b>Macros</b><span>Calories, protein, carbs and fat</span></li>
     <li><b>Scan</b><span>Barcodes and a big food database</span></li>
-    <li><b>Progress</b><span>Weight trend and streaks</span></li>
+    <li><b>Insights</b><span>Weekly review, trends and streaks</span></li>
     <li><b>Nutrients</b><span>Vitamins, minerals, fiber and sodium</span></li>
   </ul>
   <p class="mute" style="text-align:center;margin:0">Your data is private to your account.</p>
@@ -470,7 +496,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 <!-- PROGRESS -->
 <section id="s-progress" class="screen" data-screen hidden>
-  <div><h1>Progress Overview</h1><div class="mute" id="pvSub"></div></div>
+  <div><h1>Insights</h1><div class="mute" id="pvSub"></div></div>
   <div class="seg" role="group" aria-label="Range"><button id="rg7" aria-pressed="true">7 days</button><button id="rg30" aria-pressed="false">30 days</button></div>
   <section class="card" aria-label="Week in review" id="weekCard">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Week in review</h2><span class="mute" id="wkRange"></span></div>
@@ -585,6 +611,30 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 </section>
 
 <!-- BACKUP -->
+<section id="s-clear" class="screen" data-screen hidden>
+  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Clear logged data</h1></div>
+  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites and targets stay.</p>
+  <section class="card">
+    <b>How far back</b>
+    <div class="clrange" role="group" aria-label="How far back" id="clRange">
+      <button type="button" data-d="1">Today</button><button type="button" data-d="3">Last 3 days</button><button type="button" data-d="7">Last week</button>
+      <button type="button" data-d="14">Last 2 weeks</button><button type="button" data-d="30">Last month</button><button type="button" data-d="365">Last year</button><button type="button" data-d="0">All time</button>
+    </div>
+    <p class="mute" style="margin:0" id="clSpan"></p>
+  </section>
+  <section class="card">
+    <b>What to clear</b>
+    <label class="switch">Food log<input type="checkbox" id="clEntries" checked><span class="tog" aria-hidden="true"></span></label>
+    <label class="switch">Water and day notes<input type="checkbox" id="clDays" checked><span class="tog" aria-hidden="true"></span></label>
+    <label class="switch">Weigh-ins<input type="checkbox" id="clWeights"><span class="tog" aria-hidden="true"></span></label>
+  </section>
+  <section class="card">
+    <p style="margin:0" id="clCount" role="status">Pick a period.</p>
+    <button type="button" class="btn alt" id="clBackup">Download a backup first</button>
+    <button type="button" class="btn danger" id="clGo" disabled>Clear</button>
+    <p class="mute" style="margin:0;font-size:13px">This can’t be undone. A backup can be restored from Menu → Backup and export.</p>
+  </section>
+</section>
 <section id="s-backup" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Backup and export</h1></div>
   <div class="card">
@@ -651,8 +701,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-1";
-const APP_VERSION_NOTE = "Illustrated, animated theme scenes";
+const APP_VERSION = "2026.12.20-3";
+const APP_VERSION_NOTE = "Refined Sea Glass, Insights, clear logged data";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -747,12 +797,37 @@ const BULBS = cols => SV(120, 44, [[15, 14], [30, 17], [45, 14], [75, 14], [90, 
 const BULBS_A = BULBS(["#FF5A5A", "#FFD45C", "#6FB8FF"]), BULBS_B = BULBS(["#7BE08F", "#FF9ED0", "#FFD45C"]);
 const SNOWCAP = SV(60, 12, `<path d="M0 12 Q4 4 10 7 Q15 0 23 5 Q30 1 36 6 Q44 0 50 5 Q55 2 60 8 V12 Z" fill="#fff"/>`, 'preserveAspectRatio="none"');
 
+const SHARK = SV(210, 80, `
+  <g class="tail" style="transform-origin:26px 40px"><path d="M28 40 L0 12 L8 40 L0 70 Z" fill="#1F5F6B"/></g>
+  <path d="M24 40 Q50 20 100 20 Q140 20 168 32 Q186 37 204 44 Q188 49 170 51 Q140 62 100 60 Q56 60 30 50 Z" fill="#2A6F7B"/>
+  <path d="M30 46 Q60 58 100 58 Q140 58 170 50 Q188 48 204 44 Q186 52 168 56 Q138 66 98 64 Q58 63 34 52 Z" fill="#CFE9E8" opacity=".85"/>
+  <path d="M94 21 L110 -4 L124 22 Z" fill="#1F5F6B"/><path d="M120 54 L108 76 L138 56 Z" fill="#1F5F6B"/>
+  <circle cx="178" cy="38" r="2.4" fill="#0E2F36"/><path d="M150 36 v12 M156 35 v12 M162 35 v11" stroke="#1F5F6B" stroke-width="1.6" stroke-linecap="round"/>`, 'overflow="visible"');
+const FISH = (c1, c2) => `<g><path d="M0 8 L-8 1 L-6 8 L-8 15 Z" fill="${c2}"/><ellipse cx="9" cy="8" rx="11" ry="6.5" fill="${c1}"/><path d="M6 2 q3 6 0 12" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><circle cx="15" cy="6.5" r="1.4" fill="#12353A"/></g>`;
+const SCHOOL = SV(140, 70, [[10, 30], [34, 14], [40, 42], [64, 26], [70, 52], [94, 36]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="wig" style="animation-delay:${-i * .2}s">${FISH(i % 2 ? "#FF9B5A" : "#F5B83D", "#F2765F")}</g></g>`).join(""), 'overflow="visible"');
+const ANGEL = SV(46, 46, `<path d="M10 23 L0 14 L3 23 L0 32 Z" fill="#2F8BD0"/><path d="M12 23 Q24 0 40 23 Q24 46 12 23 Z" fill="#FFD45C"/><path d="M20 12 V34 M28 10 V36" stroke="#2F8BD0" stroke-width="3"/><circle cx="35" cy="21" r="1.6" fill="#12353A"/>`, 'overflow="visible"');
+const KELP = (c = "#2E9A6E") => SV(44, 170, `<g class="kelp" style="transform-origin:22px 170px"><path d="M22 170 C10 140 34 120 20 92 C8 66 32 46 22 4" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M20 130 q-16 -4 -18 -16 q14 2 20 12 Z M24 100 q16 -6 18 -18 q-14 2 -20 14 Z M18 70 q-16 -2 -18 -14 q14 2 20 10 Z M24 40 q14 -6 16 -16 q-12 2 -18 12 Z" fill="${c}"/></g>`, 'overflow="visible"');
+const CORAL = SV(110, 80, `<path d="M30 80 V56 M30 60 Q18 50 16 30 M30 58 Q40 44 38 22 M16 36 Q8 30 8 18 M38 30 Q48 24 50 10" stroke="#F2765F" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <ellipse cx="78" cy="68" rx="26" ry="16" fill="#F5B83D"/><path d="M58 66 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0 M60 74 q6 -6 12 0 q6 -6 12 0 q6 -6 12 0" stroke="#E39A1F" stroke-width="2" fill="none"/>
+  <g class="kelp" style="transform-origin:96px 80px"><path d="M92 80 q-6 -16 -2 -26 M96 80 q0 -18 6 -28 M100 80 q6 -14 12 -20" stroke="#C77DDB" stroke-width="4" stroke-linecap="round" fill="none"/></g>`, 'overflow="visible"');
+const SHARK_SIL = SV(260, 90, `<g class="tail" style="transform-origin:34px 45px"><path d="M36 45 L2 14 L12 45 L2 78 Z"/></g>
+  <path d="M30 45 Q62 22 124 22 Q176 22 212 36 Q236 42 258 48 Q236 54 212 57 Q172 70 122 68 Q66 68 34 55 Z"/><path d="M114 24 L134 -6 L152 25 Z"/><path d="M150 60 L134 86 L172 63 Z"/>`, 'overflow="visible" fill="#24515A"');
+const SHARD = (c, d) => SV(60, 60, `<path d="${d}" fill="${c}" opacity=".55"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>`);
+const SHARDS = [
+  SHARD("#A9D8CE", "M8 30 L26 6 L52 14 L46 44 L20 52 Z"), SHARD("#8FB3D9", "M6 20 L40 8 L54 36 L22 54 Z"),
+  SHARD("#D9C08A", "M10 12 L48 10 L40 46 L12 40 Z"), SHARD("#CFE7E2", "M14 8 L50 24 L36 52 L6 38 Z"), SHARD("#9CCBB8", "M4 34 L22 8 L56 22 L44 50 Z")];
+const GRASS = c => SV(120, 120, `<g class="kelp" style="transform-origin:60px 120px" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55">
+  <path d="M60 120 C56 90 66 70 58 30"/><path d="M52 120 C44 96 50 76 38 50"/><path d="M68 120 C76 98 72 80 84 56"/><path d="M46 120 C34 104 32 92 22 80"/><path d="M74 120 C88 106 92 96 100 86"/></g>`, 'overflow="visible"');
+const SANDLINE = SV(400, 50, `<path d="M0 30 Q100 18 200 28 T400 24 V50 H0 Z" fill="#E7EEE6"/><path d="M0 34 Q100 24 200 32 T400 28" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>`, 'preserveAspectRatio="none"');
 // Scene definitions: sky = background, top/bottom = placed art (x as % of width, size in px, cls = animation)
 const SCENES = {
   sea: {
-    sky: "radial-gradient(120% 60% at 15% 0%, #F4FCFA 0%, rgba(244,252,250,0) 60%), radial-gradient(80% 50% at 100% 100%, #CBEDE6 0%, rgba(203,237,230,0) 70%), linear-gradient(180deg, #E6F6F3 0%, #DDF1ED 100%)",
-    ground: GROUND("#CFEAE6", 50, "#DCF1EC"), groundH: 46, bottom: [{ svg: PEBBLES, x: 0, w: "100%", h: 70, cls: "" }],
-    bubbles: 10,
+    sky: "radial-gradient(70% 45% at 20% 8%, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #EEF6F4 0%, #DCEEEA 40%, #C6E3DF 75%, #B3D7D4 100%)",
+    glow: true, shards: 9, bubbles: 6, fineBubbles: true,
+    swimmers: [{ svg: SHARK_SIL, top: 52, w: 240, cls: "swim shark" }],
+    ground: SANDLINE, groundH: 40,
+    bottom: [{ svg: GRASS("#5E8F86"), x: 4, w: 90 }, { svg: GRASS("#6E9C93"), x: 80, w: 100 }],
   },
   christmas: {
     sky: "radial-gradient(90% 50% at 50% 0%, #17473A 0%, rgba(23,71,58,0) 70%), linear-gradient(180deg, #0F2E27 0%, #0C2620 100%)",
@@ -790,6 +865,13 @@ function buildScene(theme, anim) {
   const add = (cls, css = "", html = "") => { const d = document.createElement("div"); d.className = cls; d.style.cssText = css; d.innerHTML = html; el.append(d); return d; };
   // top art
   (S0.top || []).forEach(o => add(`sc-item ${o.cls || ""}${o.corner ? " corner" : ""}`, `${o.corner ? "left:0" : `left:${o.x}%`};top:calc(${o.y || 0}px + env(safe-area-inset-top));width:calc(${o.w}px * var(--k))`, o.svg));
+  if (S0.rays) add("sc-rays");
+  if (S0.glow) { add("sc-glow g1"); add("sc-glow g2"); }
+  if (S0.shards) for (let i = 0; i < S0.shards; i++) {
+    const far = i % 3 !== 0, sz = far ? 18 + Math.random() * 16 : 30 + Math.random() * 18;
+    add(`sc-item shard${far ? " far" : ""}`, `left:${(i * 37 + 7) % 92}%;top:${12 + ((i * 53) % 70)}%;width:${sz}px;animation-duration:${26 + Math.random() * 20}s;animation-delay:${-Math.random() * 30}s;--r:${Math.round(Math.random() * 360)}deg`, SHARDS[i % SHARDS.length]);
+  }
+  (S0.swimmers || []).forEach(o => add(`sc-item ${o.cls}`, `top:${o.top}%;left:0;width:calc(${o.w}px * var(--k))`, o.svg));
   if (S0.garland) {
     add("sc-garland", `background-image:${svgUrl(GARLAND)}`);
     add("sc-garland lights a", `background-image:${svgUrl(BULBS_A)}`);
@@ -822,7 +904,7 @@ function buildScene(theme, anim) {
     }
   }
   if (anim && S0.bubbles) for (let i = 0; i < S0.bubbles; i++) {
-    const b = document.createElement("i"), sz = 8 + Math.random() * 22; b.className = "bubble";
+    const b = document.createElement("i"), sz = S0.fineBubbles ? 3 + Math.random() * 6 : 8 + Math.random() * 22; b.className = "bubble";
     b.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${18 + Math.random() * 16}s;animation-delay:${-Math.random() * 30}s`;
     el.append(b);
   }
@@ -928,6 +1010,7 @@ function h(tag, props, ...kids) {
 const svg = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
 const ic = p => svg(`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`);
 const ICON = {
+  erase:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.6-1-2.6 1-1.4 2-1.4h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
   home:'<path d="M4 11l8-7 8 7v9H4z"/>', food:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M17 4c-2 2-3 5-3 8h3v8"/>',
   prog:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -1298,12 +1381,13 @@ $("pLog").onclick = async () => {
 const loadAll = () => Promise.all([loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays()]);
 
 /* ---------- navigation ---------- */
-const TABS = [["today", "Today", "home"], ["foods", "My foods", "food"], ["progress", "Progress", "prog"], ["menu", "Menu", "menu"]];
+const TABS = [["today", "Today", "home"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
 $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => show(id) }, h("span", {}, ic(ICON[i])), label)));
 function show(id) {
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "backup", "weight", "theme"].includes(id) ? "menu" : id;
+  const hi = ["targets", "backup", "weight", "theme", "clear"].includes(id) ? "menu" : id;
+  if (id === "clear") renderClear();
   if (id === "theme") renderTheme();
   document.querySelectorAll("#tabs button").forEach(b => { if (b.dataset.tab === hi) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   say(); scrollTo(0, 0);
@@ -2060,7 +2144,7 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting", { soon: true })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") })),
-  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("users", "Invite family and friends", { soon: true }), mbtn("out", "Sign out", { go: () => {
+  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("users", "Invite family and friends", { soon: true }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
   } })));
@@ -2102,6 +2186,46 @@ $("xForm").onsubmit = ev => {
 $("xUse").onclick = () => { if (!X) return; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; say("Numbers filled in. Press Save targets to keep them."); };
 
 /* ---------- Backup and restore ---------- */
+/* ---------- clear logged data over a period ---------- */
+const CL = { d: null, armed: false };
+const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, "food entries"], ["days", "day", $("clDays").checked, "days of water and notes"], ["weights", "weighed_on", $("clWeights").checked, "weigh-ins"]].filter(x => x[2]);
+const clStart = () => CL.d ? addDays(todayStr(), -(CL.d - 1)) : "1900-01-01";
+let clSeq = 0;
+async function renderClear() {
+  CL.armed = false;
+  document.querySelectorAll("#clRange button").forEach(b => b.setAttribute("aria-pressed", CL.d !== null && +b.dataset.d === CL.d));
+  const md = d => parseDay(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  $("clSpan").textContent = CL.d === null ? "" : CL.d === 0 ? "Everything you’ve ever logged." : CL.d === 1 ? `Today, ${md(todayStr())}.` : `${md(clStart())} to today.`;
+  $("clGo").disabled = true; $("clGo").textContent = "Clear";
+  if (CL.d === null) return $("clCount").textContent = "Pick a period.";
+  const tabs = CL_TABLES(); if (!tabs.length) return $("clCount").textContent = "Pick at least one thing to clear.";
+  if (!navigator.onLine) return $("clCount").textContent = "Clearing needs a connection.";
+  const seq = ++clSeq; $("clCount").textContent = "Counting…";
+  const counts = await Promise.all(tabs.map(async ([t, col]) => {
+    const r = await db.from(t).select("id", { count: "exact", head: true }).gte(col, clStart()).lte(col, todayStr());
+    return r.error ? (/does not exist|schema cache/i.test(r.error.message || "") ? 0 : null) : (r.count ?? r.data?.length ?? 0);
+  }));
+  if (seq !== clSeq) return;
+  if (counts.includes(null)) return $("clCount").textContent = "Couldn’t count right now. Try again.";
+  const total = counts.reduce((a, b) => a + b, 0);
+  $("clCount").textContent = total ? `This removes ${tabs.map(([, , , l], i) => `${fmt(counts[i])} ${l}`).join(", ")}.` : "Nothing logged in this period.";
+  $("clGo").disabled = !total; $("clGo").textContent = total ? `Clear ${document.querySelector(`#clRange button[data-d="${CL.d}"]`).textContent.toLowerCase()}` : "Clear";
+}
+document.querySelectorAll("#clRange button").forEach(b => b.onclick = () => { CL.d = +b.dataset.d; renderClear(); });
+["clEntries", "clDays", "clWeights"].forEach(id => $(id).onchange = renderClear);
+$("clBackup").onclick = () => $("bJson").click();
+$("clGo").onclick = async () => {
+  if (Q.length) return say("Some offline changes haven’t synced yet. Wait for “All changes synced”, then try again.");
+  if (!CL.armed) { CL.armed = true; $("clGo").textContent = "Tap again to confirm"; return; }
+  if (!confirm(`${$("clCount").textContent} This can’t be undone. Continue?`)) { CL.armed = false; return renderClear(); }
+  $("clGo").disabled = true; $("clGo").textContent = "Clearing…";
+  for (const [t, col] of CL_TABLES()) {
+    const { error } = await db.from(t).delete().gte(col, clStart()).lte(col, todayStr());
+    if (error && !/does not exist|schema cache/i.test(error.message || "")) { fail("Couldn’t clear", error); return renderClear(); }
+  }
+  C.entries = {}; C.days = {}; C.recent = null; C.weekDays = null; C.weights = null; saveCache();
+  await loadAll(); say("Cleared. Your foods, recipes, saved meals and targets are untouched."); renderClear();
+};
 async function fetchAll(t) {
   const out = [];
   for (let i = 0; ; i += 1000) {
