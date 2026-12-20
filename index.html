@@ -950,7 +950,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-13";
+const APP_VERSION = "2026.12.20-14";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1634,7 +1634,7 @@ async function runHealth() {
     row(true, `Food search function ${data.version}`, "Deployed and answering."),
     row(data.usda, "USDA food database", data.usda ? "Key found." : "USDA_API_KEY is missing."),
     row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
-    row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? "Run setup8.sql in the SQL Editor." : "Redeploy food-search with the latest code."),
+    row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? `Run setup8.sql in the SQL Editor.${data.membersWhy ? " Database said: " + data.membersWhy : ""}` : "Redeploy food-search with the latest code."),
     row(data.fatsecret, "fatsecret restaurants and brands", data.fatsecret ? "Keys found." : "FATSECRET_KEY and FATSECRET_SECRET not set yet (fine while you wait for approval)."));
 }
 $("hlRun").onclick = runHealth;
@@ -3209,7 +3209,9 @@ async function renderInvite() {
   const d = await inv("list");
   if (S.tab !== "invite") return;
   if (d.error === "setup") return box.replaceChildren(h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "One-time setup"),
-    h("p", { style: "margin:0" }, "Run setup8.sql in Supabase (SQL Editor, paste, Run), and deploy the latest food-search.ts. Then come back here.")));
+    h("p", { style: "margin:0" }, "Run setup8.sql in Supabase (SQL Editor, paste, Run), and deploy the latest food-search.ts. Then come back here."),
+    d.detail ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Database said: ${d.detail}`) : null,
+    h("button", { type: "button", class: "btn soft", onclick: renderInvite }, "Check again")));
   if (d.error) return box.replaceChildren(h("section", { class: "card" }, h("p", { style: "margin:0" }, d.error), h("button", { type: "button", class: "btn soft", onclick: renderInvite }, "Try again")));
   INV = d;
   const people = d.members.filter(m => m.role !== "owner");
