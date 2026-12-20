@@ -281,6 +281,37 @@ html.desk .btn:hover{filter:brightness(1.06)}
 html.desk .kbd{display:inline}
 .kbd{display:none;font-size:12px;color:var(--mute)}
 /* ---------- lifting ---------- */
+.lsec{margin:0 0 8px;font:700 13px Outfit,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.lhero{background:var(--card);border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 0 2px var(--leaf)}
+.lhero[hidden]{display:none}
+.lhname{font:700 28px Outfit,sans-serif;line-height:1.1}
+.lhmeta{margin:0;color:var(--mute);font-size:14px}
+.lhlist{margin:4px 0 8px;font-size:14px;line-height:1.5;color:var(--ink)}
+.lrows{display:flex;flex-direction:column;gap:8px}
+.lrow{background:var(--card);border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%}
+.lrow span:first-child{display:flex;flex-direction:column;gap:2px}.lrow b{font:600 17px Outfit,sans-serif}.lrow small{color:var(--mute);font-size:13px}
+.lrow .go{color:var(--link);font-weight:700;flex:none}
+.lstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lstats div{background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lstats b{font:700 24px Outfit,sans-serif}.lstats span{font-size:13px;color:var(--mute)}
+.lempty{gap:10px}
+.lpday{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}.lpday small{color:var(--mute);font-size:13px;line-height:1.45}
+.lact small{opacity:.9;font-size:13px}
+.lwclock{font:700 26px Outfit,sans-serif;font-variant-numeric:tabular-nums;background:var(--card);border-radius:14px;padding:6px 12px;flex:none}
+.wprog{display:flex;flex-direction:column;gap:6px}
+.wbar2{height:12px;border-radius:6px;background:var(--card);overflow:hidden}.wbar2 i{display:block;height:100%;background:var(--leaf);border-radius:6px;transition:width .3s}
+.wprog span{font-size:14px;font-weight:600;color:var(--mute)}
+.xrow{display:grid;grid-template-columns:auto 1fr 56px;align-items:center;gap:10px;min-height:56px;border-radius:16px;background:var(--tint);padding:4px 4px 4px 14px}
+.xrow .sn{font-size:14px;color:var(--mute);font-weight:600}
+.xrow .sv{text-align:left;font:600 17px Outfit,sans-serif;padding:10px 4px;border-radius:10px}.xrow .pen{color:var(--link);font-size:14px}
+.xrow .sdo{width:52px;height:48px;border-radius:14px;background:var(--card);color:var(--mute);font-size:22px;font-weight:800;border:2px solid var(--line)}
+.xrow.next{background:var(--card);box-shadow:inset 0 0 0 2px var(--leaf)}.xrow.next .sdo{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.xset{min-height:56px;height:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cdkinds{display:flex;flex-wrap:wrap;gap:8px}
+.cdkinds button{height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-weight:500}
+.cdkinds button[aria-pressed=true]{background:var(--green);color:var(--on);font-weight:700}
+.lhist.cardio b::before{content:"🏃 "}
 .ldays{display:grid;grid-template-columns:1fr;gap:10px}
 .lday{background:var(--card);border-radius:20px;padding:16px 18px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
 .lday .ln{font:600 20px Outfit,sans-serif;display:flex;align-items:center;gap:8px;grid-column:1}
@@ -289,7 +320,7 @@ html.desk .kbd{display:inline}
 .lday .go,.lact .go{grid-column:2;grid-row:1 / span 3;color:var(--link);font-weight:700}
 .lday:disabled{opacity:.5}
 .lact{background:var(--green);color:var(--on);border-radius:20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
-.lact span:first-child{display:flex;flex-direction:column;gap:2px}.lact b{font:600 19px Outfit,sans-serif}.lact small{opacity:.9}.lact .go{color:var(--on)}
+.lact span:first-child{display:flex;flex-direction:column;gap:2px}.lact b{font:700 22px Outfit,sans-serif}.lact .go{color:var(--on)}
 .lplan{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .lplan>span:first-child{flex:1;display:flex;flex-direction:column}.lplan small{color:var(--mute);font-size:13px}.lplan b{font:600 18px Outfit,sans-serif}
 .lplan .btn{height:40px;padding:0 14px}
@@ -343,6 +374,7 @@ html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wopt b{font:600 17px Outfit,sans-serif}.wopt small{color:var(--mute)}
 .wopt[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
 .wnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+.wnav.one{grid-template-columns:1fr 2fr}
 .wdays{display:flex;flex-wrap:wrap;gap:8px}
 .wdays button{height:38px;padding:0 14px;border-radius:19px;background:var(--card);font-weight:500}
 .wdays button[aria-pressed=true]{background:var(--green);color:var(--on);font-weight:700}
@@ -354,7 +386,10 @@ html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wbase{display:grid;grid-template-columns:1fr 84px 70px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px}
 .wbase span{font-size:14px;font-weight:500}.wbase input{height:42px}
 .ltoday{order:2}
-html.desk .ldays{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+html.desk #liftHome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+html.desk #liftHome>.head,html.desk #liftHome>#lhTop{grid-column:1/-1}
+html.desk #liftHome>#lhHero{grid-column:1;grid-row:span 3}
+html.desk #s-liftplan{max-width:820px}
 html.desk #s-lift{max-width:1100px}
 html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .wcard{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -563,18 +598,25 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 <!-- LIFT -->
 <section id="s-lift" class="screen" data-screen hidden>
-  <div id="liftHome" class="stack" style="gap:14px">
+  <div id="liftEmpty" class="stack" style="gap:14px" hidden>
+    <div><h1>Lift</h1><div class="mute">Your workouts, cardio and progress</div></div>
+    <section class="card lempty"><b>Set up your lifting plan</b><p class="mute" style="margin:0">Pick your goal, your split and your exercises once. After that, this page shows what’s next each day.</p>
+      <button type="button" class="btn" id="leSetup">Set up my plan · about 2 minutes</button></section>
+    <button type="button" class="btn soft" id="leCardio">+ Add cardio</button>
+  </div>
+  <div id="liftHome" class="stack" style="gap:16px">
     <div class="head"><button class="round" id="lhPrev" aria-label="Previous day">‹</button><div><h1>Lift</h1><div class="mute" id="lhDate"></div></div><button class="round" id="lhNext" aria-label="Next day (plan ahead)">›</button></div>
     <div id="lhTop" class="stack" style="gap:10px"></div>
-    <h2 id="lhAsk" style="font-size:19px;margin:4px 0 0"></h2>
-    <div id="lhDays" class="ldays"></div>
-    <h2 style="font-size:19px;margin:8px 0 0">Recent workouts</h2>
-    <div id="lhHist" class="stack" style="gap:8px"></div>
-    <button type="button" class="btn alt" id="lhEdit">Edit my plan</button>
+    <section id="lhHero" class="lhero"></section>
+    <div><p class="lsec" id="lhAsk">Or pick another day</p><div id="lhDays" class="lrows"></div></div>
+    <button type="button" class="btn soft" id="lhCardio">+ Add cardio</button>
+    <div><p class="lsec">This week</p><div id="lhStats" class="lstats"></div></div>
+    <div><div class="row" style="justify-content:space-between;align-items:baseline"><p class="lsec">Recent</p><span class="mute" id="lhAvg" style="font-size:13px"></span></div>
+    <div id="lhHist" class="stack" style="gap:8px"></div></div>
   </div>
-  <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
   <div id="liftWork" class="stack" style="gap:12px" hidden>
-    <div class="row" style="gap:12px"><button class="round" id="lwBack" aria-label="Back to Lift">‹</button><div style="flex:1;min-width:0"><h1 id="lwTitle" style="font-size:26px"></h1><div class="mute" id="lwSub"></div></div></div>
+    <div class="row" style="gap:12px"><button class="round" id="lwBack" aria-label="Back to Lift">‹</button><div style="flex:1;min-width:0"><h1 id="lwTitle" style="font-size:26px"></h1><div class="mute" id="lwSub"></div></div><b id="lwClock" class="lwclock" role="timer" aria-label="Workout time"></b></div>
+    <div class="wprog"><div class="wbar2"><i id="lwFill"></i></div><span id="lwPct"></span></div>
     <div id="lwList" class="xlist"></div>
     <button type="button" class="btn" id="lwFinish">Finish workout</button>
   </div>
@@ -672,6 +714,11 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <section class="card"><label class="switch">Theme animations<input type="checkbox" id="thSnow"><span class="tog" aria-hidden="true"></span></label>
     <p class="mute" style="margin:0">Snow, twinkling lights, waves, bubbles, bats. Turned off automatically if your phone is set to reduce motion.</p></section>
 </section>
+<section id="s-liftplan" class="screen" data-screen hidden>
+  <div id="lpHead" class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Lifting plan</h1></div>
+  <div id="lpSum" class="stack" style="gap:14px"></div>
+  <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
+</section>
 <section id="s-targets" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Targets and goals</h1></div>
   <form id="tForm" class="card">
@@ -766,6 +813,18 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <button type="button" class="btn danger" id="stDel" hidden>Delete this set</button>
   </form>
 </div></div>
+<div class="sheet" id="cardioSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+  <form id="cdForm" class="stack" style="gap:12px">
+  <h2 id="cdTitle">Add cardio</h2><p class="smsg" role="status"></p>
+  <div class="cdkinds" id="cdKind" role="group" aria-label="Type of cardio"></div>
+  <div class="grid2"><label>Minutes<input id="cdMin" type="number" min="1" inputmode="numeric" required></label><label>Distance (mi)<input id="cdDist" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label></div>
+  <label>Date<input id="cdDay" type="date"></label>
+  <div><span class="mute" style="font-size:14px">How hard</span><div class="rir" id="cdInt" role="group" aria-label="Intensity"></div></div>
+  <label>Calories burned<input id="cdKcal" type="number" min="0" inputmode="numeric"></label>
+  <p class="mute" style="margin:0;font-size:13px" id="cdNote"></p>
+  <div class="row"><button class="btn" style="flex:1">Save cardio</button><button type="button" class="btn alt" style="flex:1" data-close="cardioSheet">Cancel</button></div>
+  </form>
+</div></div>
 <div class="sheet" id="sumSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
   <h2 id="sumTitle"></h2><p class="smsg" role="status"></p><div id="sumBody" class="stack" style="gap:10px"></div>
   <button type="button" class="btn" data-close="sumSheet">Nice</button>
@@ -834,8 +893,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-5";
-const APP_VERSION_NOTE = "Lifting: plan, gym mode, rest timer";
+const APP_VERSION = "2026.12.20-6";
+const APP_VERSION_NOTE = "Lifting: tap to log, workout clock, % complete, cardio";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -1619,53 +1678,77 @@ const shortDate = d => parseDay(d).toLocaleDateString("en-US", { weekday: "short
 /* ---------- rendering: router ---------- */
 function renderLift() {
   if (!$("s-lift")) return;
-  const v = !LP() ? "wizard" : S.L.view;
-  $("liftHome").hidden = v !== "home"; $("liftWiz").hidden = v !== "wizard" && v !== "edit"; $("liftWork").hidden = v !== "work";
-  if (v === "wizard" || v === "edit") renderWizard(); else if (v === "work") renderWork(); else renderLiftHome();
+  const v = S.L.view === "work" && S.L.active ? "work" : !LP() ? "empty" : "home";
+  $("liftEmpty").hidden = v !== "empty"; $("liftHome").hidden = v !== "home"; $("liftWork").hidden = v !== "work";
+  if (v === "work") renderWork(); else if (v === "home") renderLiftHome();
 }
 
-/* ---------- home: choose today's workout, plan ahead, history ---------- */
+/* ---------- Lift (daily): what's next, today, this week, history ---------- */
 function renderLiftHome() {
   if (!S.L.day) S.L.day = todayStr();
   const day = S.L.day, isToday = day === todayStr(), plan = LP();
-  $("lhDate").textContent = isToday ? "Today" : shortDate(day);
+  $("lhDate").textContent = isToday ? shortDate(day) + " · today" : shortDate(day);
   const act = S.L.active, planned = S.L.sessions.find(s => s.day === day && s.status === "planned"), done = S.L.sessions.filter(s => s.day === day && s.status === "done");
   const last = key => doneSessions().find(s => s.day_key === key);
-  const next = [...plan.days].sort((a, b) => (last(a.key)?.day || "0") < (last(b.key)?.day || "0") ? -1 : 1)[0]?.key;
+  const order = [...plan.days].sort((a, b) => (last(a.key)?.day || "0") < (last(b.key)?.day || "0") ? -1 : 1);
+  const sug = (planned && plan.days.find(d => d.key === planned.day_key)) || order[0];
+  const info = d => { const l = last(d.key), n = d.items.filter(s => !s.optional); return { l, txt: `${n.length} exercises · ${n.reduce((a, s) => a + s.sets, 0)} sets`, when: l ? `Last ${daysAgo(l.day)}` : "Not done yet" }; };
+  // status cards
   const blocks = [];
   if (act) {
-    const n = setsOf(act.id).length, total = (plan.days.find(d => d.key === act.day_key)?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0);
+    const dd = plan.days.find(d => d.key === act.day_key), need = (dd?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), got = setsOf(act.id).length;
     blocks.push(h("button", { type: "button", class: "lact", onclick: () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); } },
-      h("span", {}, h("b", {}, `${act.day_name} in progress`), h("small", {}, `${n} of ${total} sets logged · started ${new Date(act.started_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`)), h("span", { class: "go" }, "Resume ›")));
+      h("span", {}, h("small", {}, "In progress"), h("b", {}, act.day_name), h("small", {}, `${Math.min(100, need ? Math.round(got / need * 100) : 0)}% done · ${got} sets`)), h("span", { class: "go" }, "Resume ›")));
   }
-  if (planned && !act) blocks.push(h("div", { class: "lplan" }, h("span", {}, h("small", {}, isToday ? "Planned for today" : `Planned for ${shortDate(day)}`), h("b", {}, planned.day_name)),
-    isToday ? h("button", { type: "button", class: "btn", onclick: () => startWorkout(planned.day_key, planned) }, "Start") : null,
-    h("button", { type: "button", class: "btn alt", onclick: async () => { await write({ t: "lift_sessions", op: "delete", ids: [planned.id] }); await loadLift(); } }, "Remove")));
-  done.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, `${setsOf(s.id).length} sets`))));
-  $("lhTop").replaceChildren(...blocks);
-  $("lhAsk").textContent = act ? "Switch to another workout" : isToday ? "What are you training today?" : `Plan a workout for ${shortDate(day)}`;
-  $("lhDays").replaceChildren(...plan.days.map(d => {
-    const l = last(d.key), n = d.items.filter(s => !s.optional).length;
-    return h("button", { type: "button", class: "lday", disabled: !!act, onclick: () => isToday ? startWorkout(d.key) : planAhead(d) },
-      h("span", { class: "ln" }, d.name, d.key === next && !act ? h("em", {}, "Up next") : null),
-      h("small", {}, `${n} exercises · ${d.items.filter(s => !s.optional).reduce((a, s) => a + s.sets, 0)} sets`),
-      h("small", {}, l ? `Last: ${daysAgo(l.day)} (${shortDate(l.day)})` : "Not done yet"),
-      h("span", { class: "go" }, isToday ? "Start ›" : "Plan ›"));
-  }));
+  done.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, s.choices?.cardio ? cardioLine(s.choices.cardio) : `${setsOf(s.id).length} sets`))));
+  $("lhTop").replaceChildren(...blocks); $("lhTop").hidden = !blocks.length;
+  // hero: up next (or planned)
+  const I = info(sug);
+  $("lhHero").hidden = !!act;
+  $("lhHero").replaceChildren(
+    h("p", { class: "lsec", style: "margin:0" }, planned ? (isToday ? "Planned for today" : `Planned for ${shortDate(day)}`) : isToday ? "Up next" : `Plan for ${shortDate(day)}`),
+    h("div", { class: "lhname" }, sug.name),
+    h("p", { class: "lhmeta" }, `${I.txt} · ${I.when}`),
+    h("p", { class: "lhlist" }, sug.items.filter(s => !s.optional).map(s => exById(s.ex).name.replace(/ \(.*\)$/, "")).join(" · ")),
+    h("div", { class: "row", style: "gap:10px" },
+      isToday ? h("button", { type: "button", class: "btn", style: "flex:1", onclick: () => startWorkout(sug.key, planned) }, `Start ${sug.name}`)
+        : planned ? null : h("button", { type: "button", class: "btn", style: "flex:1", onclick: () => planAhead(sug) }, `Plan ${sug.name}`),
+      planned ? h("button", { type: "button", class: "btn alt", onclick: async () => { await write({ t: "lift_sessions", op: "delete", ids: [planned.id] }); await loadLift(); } }, isToday ? "Unplan" : "Remove plan") : null));
+  // other days, compact
+  const others = plan.days.filter(d => d.key !== sug.key);
+  $("lhAsk").parentElement.hidden = !!act || !others.length;
+  $("lhAsk").textContent = isToday ? "Or pick another day" : "Or plan another day";
+  $("lhDays").replaceChildren(...others.map(d => { const X = info(d); return h("button", { type: "button", class: "lrow", onclick: () => isToday ? startWorkout(d.key) : planAhead(d) },
+    h("span", {}, h("b", {}, d.name), h("small", {}, `${X.txt} · ${X.when}`)), h("span", { class: "go" }, isToday ? "Start ›" : "Plan ›")); }));
+  // this week
+  const mon = mondayOf(todayStr()), wk = S.L.sessions.filter(s => s.status === "done" && s.day >= mon && s.day <= addDays(mon, 6));
+  const lifts = wk.filter(s => s.day_key !== "cardio"), cmin = wk.filter(s => s.choices?.cardio).reduce((a, s) => a + num(s.choices.cardio.minutes), 0);
+  const wsets = lifts.reduce((a, s) => a + setsOf(s.id).length, 0);
+  $("lhStats").replaceChildren(
+    h("div", {}, h("b", {}, String(lifts.length)), h("span", {}, lifts.length === 1 ? "workout" : "workouts")),
+    h("div", {}, h("b", {}, String(wsets)), h("span", {}, "sets")),
+    h("div", {}, h("b", {}, `${cmin}`), h("span", {}, "cardio min")));
+  const timed = doneSessions().filter(s => s.day_key !== "cardio" && s.started_at && s.finished_at).slice(0, 10).map(s => (new Date(s.finished_at) - new Date(s.started_at)) / 6e4).filter(m => m >= 1 && m < 300);
+  $("lhAvg").textContent = timed.length ? `Average workout ${Math.round(timed.reduce((a, b) => a + b, 0) / timed.length)} min` : "";
+  // history
   const hist = doneSessions().slice(0, 12);
   $("lhHist").replaceChildren(...(hist.length ? hist.map(s => {
     const st = setsOf(s.id), vol = st.reduce((a, x) => a + num(x.weight) * num(x.reps), 0);
     const mins = s.finished_at && s.started_at ? Math.round((new Date(s.finished_at) - new Date(s.started_at)) / 6e4) : null;
     const open = S.L.open.has(s.id), byEx = {};
     st.forEach(x => (byEx[x.ex_name] ||= []).push(x));
-    return h("div", { class: "lhist" }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
-      h("span", {}, h("b", {}, s.day_name), h("small", {}, `${shortDate(s.day)} · ${st.length} sets · ${fmt(Math.round(vol))} lb${mins ? ` · ${mins} min` : ""}`)), h("span", { class: "nchev", "aria-hidden": "true" })),
-      ...(open ? Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, xs.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")))) : []));
-  }) : [h("p", { class: "mute", style: "margin:0" }, "Your finished workouts show up here.")]));
+    const cd = s.choices?.cardio, line = cd ? `${shortDate(s.day)} · ${cardioLine(cd)}` : `${shortDate(s.day)} · ${st.length} sets${mins ? ` · ${mins} min` : ""}`;
+    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!confirm(`Delete ${s.day_name} on ${shortDate(s.day)}?`)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this cardio" : "Delete this workout");
+    return h("div", { class: "lhist" + (cd ? " cardio" : "") }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
+      h("span", {}, h("b", {}, s.day_name), h("small", {}, line)), h("span", { class: "nchev", "aria-hidden": "true" })),
+      ...(open ? [...(cd ? [h("div", { class: "lhx" }, h("span", {}, "Effort"), h("small", {}, cd.intensity || ""))] : []), ...Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, xs.sort((a, b) => a.set_no - b.set_no).map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")))),
+        ...(!cd && vol ? [h("div", { class: "lhx" }, h("span", {}, "Total lifted"), h("small", {}, `${fmt(Math.round(vol))} lb`))] : []), del] : []));
+  }) : [h("p", { class: "mute", style: "margin:0" }, "Finished workouts and cardio show up here.")]));
 }
 $("lhPrev").onclick = () => { S.L.day = addDays(S.L.day, -1); if (S.L.day < todayStr()) S.L.day = todayStr(); renderLiftHome(); };
 $("lhNext").onclick = () => { S.L.day = addDays(S.L.day, 1); renderLiftHome(); };
-$("lhEdit").onclick = () => { S.L.wiz = { step: 3, plan: structuredClone(LP()), edit: true, di: 0 }; S.L.view = "edit"; renderLift(); scrollTo(0, 0); };
+$("leSetup").onclick = () => startWizard();
+$("leCardio").onclick = () => openCardio();
 async function planAhead(d) {
   const ex = S.L.sessions.find(s => s.day === S.L.day && s.status === "planned");
   if (ex) await write({ t: "lift_sessions", op: "delete", ids: [ex.id] });
@@ -1690,8 +1773,11 @@ function renderWork() {
   const d = LP().days.find(x => x.key === act.day_key) || { name: act.day_name, items: [] };
   const sets = setsOf(act.id), choices = act.choices || {};
   $("lwTitle").textContent = act.day_name;
-  const mins = Math.max(0, Math.round((Date.now() - new Date(act.started_at)) / 6e4));
-  $("lwSub").textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"} logged · ${mins} min`;
+  const reqItems = d.items.filter(s => !s.optional), need = reqItems.reduce((a, s) => a + s.sets, 0);
+  const got = reqItems.reduce((a, s) => a + Math.min(s.sets, sets.filter(x => x.slot_id === s.id).length), 0), pct = need ? Math.round(got / need * 100) : 0;
+  $("lwSub").textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"} logged`;
+  $("lwFill").style.width = pct + "%"; $("lwPct").textContent = `${pct}% complete · ${got} of ${need} sets`;
+  tickClock();
   const card = (s, i) => {
     const exId = choices[s.id] || s.ex, ex = exById(exId), mine = sets.filter(x => x.slot_id === s.id);
     const last = lastSetsFor(exId, act.id), note = LP().notes?.[exId] || s.note || "";
@@ -1708,10 +1794,15 @@ function renderWork() {
       onclick: async () => { if (mine.length) return say("Sets are already logged on this machine. Finish this exercise on it, or delete those sets first."); act.choices = { ...choices, [s.id]: id }; await write({ t: "lift_sessions", op: "update", id: act.id, row: { choices: act.choices } }); renderWork(); } }, exById(id).name))));
     kids.push(h("p", { class: "xlast" }, last ? `Last time (${shortDate(last.day)}): ${last.sets.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")}` : LP().base?.[exId]?.w ? `Starting point: ${LP().base[exId].w} lb × ${LP().base[exId].r || "?"}` : "First time: log what you lift and it’s tracked from here."));
     kids.push(h("button", { type: "button", class: "xnote", onclick: () => editNote(exId, note) }, note ? `📝 ${note}` : "+ Add a machine note (seat, pin, grip)"));
+    const nextN = [...Array(total).keys()].map(k => k + 1).find(k => !mine.some(m => m.set_no === k));
     for (let n = 1; n <= total; n++) {
       const x = mine.find(m => m.set_no === n);
+      if (!x) { const p = prefillFor(s, exId, n); kids.push(h("div", { class: "xrow" + (n === nextN ? " next" : "") },
+        h("span", { class: "sn" }, `Set ${n}`),
+        h("button", { type: "button", class: "sv", "aria-label": `Change weight or reps for set ${n}`, onclick: () => openSet(s, exId, n, null) }, p.w !== "" ? `${r1(num(p.w))} lb × ${p.r}` : "Enter weight", h("span", { class: "pen", "aria-hidden": "true" }, " ✎")),
+        h("button", { type: "button", class: "sdo", "aria-label": p.w !== "" ? `Set ${n} done: ${p.w} pounds for ${p.r} reps` : `Log set ${n}`, onclick: () => p.w !== "" ? quickLog(s, exId, n, p) : openSet(s, exId, n, null) }, "✓"))); continue; }
       kids.push(x ? h("button", { type: "button", class: "xset done", onclick: () => openSet(s, exId, n, x) }, h("span", {}, `Set ${n}`), h("b", {}, `${r1(num(x.weight))} lb × ${x.reps}`), h("small", {}, x.rir != null ? `${x.rir} RIR` : ""), h("span", { class: "ck" }, "✓"))
-        : slider(`Set ${n}`, reset => openSet(s, exId, n, null, reset)));
+        : null);
     }
     kids.push(h("button", { type: "button", class: "xadd", onclick: () => { s._extra = (s._extra || 0) + 1; openSet(s, exId, total + 1, null); } }, "+ Add a set"));
     return h("section", { class: "xcard" + (complete ? " ok" : "") + (s.optional ? " opt" : "") }, ...kids);
@@ -1733,14 +1824,30 @@ function slider(label, onDone) {
   knob.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); w = track.clientWidth - knob.offsetWidth - 8; finish(); } });
   return track;
 }
-// Set entry sheet: weight, reps, reps in reserve
-let SET = null;
-function openSet(s, exId, n, existing, reset = null) {
+// What to pre-fill for a set: this workout's previous set, else the same set last time, else your starting weight
+function prefillFor(s, exId, n) {
   const act = S.L.active, mine = setsOf(act.id).filter(x => x.slot_id === s.id).sort((a, b) => a.set_no - b.set_no);
   const last = lastSetsFor(exId, act.id), base = LP().base?.[exId];
   const prevHere = mine.filter(x => x.set_no < n).at(-1), prevLast = last?.sets.find(x => x.set_no === n) || last?.sets.at(-1);
-  const w = existing ? num(existing.weight) : prevHere ? num(prevHere.weight) : prevLast ? num(prevLast.weight) : base?.w ? num(base.w) : "";
-  const r = existing ? existing.reps : prevLast?.reps || prevHere?.reps || base?.r || s.rmax;
+  const w = prevHere ? num(prevHere.weight) : prevLast ? num(prevLast.weight) : base?.w ? num(base.w) : "";
+  const r = prevLast?.reps || prevHere?.reps || base?.r || s.rmax;
+  return { w, r, prevLast, last };
+}
+async function quickLog(s, exId, n, p) {
+  unlockAudio(); try { navigator.vibrate?.(30); } catch {}
+  const act = S.L.active;
+  const { error } = await write({ t: "lift_sets", op: "insert", row: { id: uuid(), session_id: act.id, day: act.day, slot_id: s.id, ex_id: exId, ex_name: exById(exId).name, set_no: n, weight: num(p.w), reps: Math.round(num(p.r)), rir: s.rir, created_at: new Date().toISOString() } });
+  if (error) return need7(error) || fail("Set not saved", error);
+  const doneN = setsOf(act.id).filter(x => x.slot_id === s.id).length + 1;
+  if (doneN >= s.sets) delete S.L.tog[s.id];
+  startRest(s.rest, doneN >= s.sets ? `${exById(exId).name} done` : `Next: set ${n + 1}`);
+  await loadLift();
+}
+// Set entry sheet: weight, reps, reps in reserve
+let SET = null;
+function openSet(s, exId, n, existing, reset = null) {
+  const P0 = prefillFor(s, exId, n), last = P0.last, prevLast = P0.prevLast;
+  const w = existing ? num(existing.weight) : P0.w, r = existing ? existing.reps : P0.r;
   SET = { s, exId, n, existing, reset, rir: existing?.rir ?? s.rir, saved: false };
   $("stTitle").textContent = `Set ${n} · ${exById(exId).name}`;
   $("stHint").textContent = last ? `Last time set ${n}: ${prevLast ? `${r1(num(prevLast.weight))} lb × ${prevLast.reps}` : "–"} · target ${s.rmin}–${s.rmax} reps at ${s.rir} RIR` : `Target ${s.rmin}–${s.rmax} reps at ${s.rir} RIR`;
@@ -1832,8 +1939,43 @@ $("rbPlus").onclick = () => { if (!REST) return; REST.end += 15000; REST.total +
 $("rbDone").onclick = () => stopRest();
 if (REST) tickRest();
 
+/* ---------- cardio: any day, gym or not (estimate = MET × body weight × hours) ---------- */
+const CARDIO = { Walk: [2.8, 3.5, 4.5], Run: [7, 9.8, 11.5], Bike: [4, 6.8, 10], Elliptical: [4.5, 5, 6], "Stair climber": [4, 8.8, 9], Rowing: [4.8, 7, 8.5], Swim: [5, 7, 9.8], Other: [3.5, 5, 7] };
+const INTS = ["Easy", "Moderate", "Hard"];
+const cardioLine = c => [`${c.minutes} min`, c.distance ? `${r1(c.distance)} mi` : "", c.kcal ? `${fmt(c.kcal)} kcal` : ""].filter(Boolean).join(" · ");
+let CD = null;
+function openCardio() {
+  CD = { kind: "Walk", int: 1, kcalTouched: false };
+  $("cdMin").value = ""; $("cdDist").value = ""; $("cdKcal").value = ""; $("cdDay").value = S.tab === "lift" && S.L.day ? S.L.day : todayStr(); $("cdDay").max = addDays(todayStr(), 30);
+  renderCardio(); openSheet("cardioSheet"); setTimeout(() => $("cdMin").focus(), 60);
+}
+function lastLb() { const w = [...(S.weights || [])].sort((a, b) => a.weighed_on < b.weighed_on ? 1 : -1)[0]; return w ? num(w.pounds) : null; }
+function renderCardio() {
+  $("cdKind").replaceChildren(...Object.keys(CARDIO).map(k => h("button", { type: "button", "aria-pressed": CD.kind === k, onclick: () => { CD.kind = k; renderCardio(); } }, k)));
+  $("cdInt").replaceChildren(...INTS.map((t, i) => h("button", { type: "button", "aria-pressed": CD.int === i, onclick: () => { CD.int = i; renderCardio(); } }, t)));
+  const lb = lastLb() || 175, min = num($("cdMin").value), est = min > 0 ? Math.round(CARDIO[CD.kind][CD.int] * lb / 2.2046 * min / 60) : 0;
+  if (!CD.kcalTouched) $("cdKcal").value = est || "";
+  $("cdNote").textContent = `Estimate from the type, effort and ${lastLb() ? `your last weigh-in (${r1(lb)} lb)` : "an average body weight (log your weight for a better estimate)"}. Use your watch’s number if you have one.`;
+}
+$("cdMin").addEventListener("input", renderCardio);
+$("cdKcal").addEventListener("input", () => CD.kcalTouched = true);
+$("lhCardio").onclick = openCardio;
+$("cdForm").onsubmit = async e => {
+  e.preventDefault();
+  const min = Math.round(num($("cdMin").value)); if (!(min > 0)) return say("Enter how many minutes.");
+  const day = $("cdDay").value || todayStr(), c = { kind: CD.kind, minutes: min, distance: num($("cdDist").value) || null, intensity: INTS[CD.int], kcal: Math.round(num($("cdKcal").value)) || null };
+  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day, day_key: "cardio", day_name: `Cardio · ${CD.kind}`, status: "done", finished_at: new Date().toISOString(), choices: { cardio: c } } });
+  if (error) return need7(error) || fail("Not saved", error);
+  closeSheet("cardioSheet"); await loadLift(); say(`${CD.kind}, ${cardioLine(c)} saved${day === todayStr() ? "" : ` for ${shortDate(day)}`}.`);
+};
+
 /* ---------- keep the screen awake during a workout ---------- */
-setInterval(() => { if (S.tab === "lift" && S.L.view === "work" && S.L.active && !document.hidden) { const n = setsOf(S.L.active.id).length, m = Math.max(0, Math.round((Date.now() - new Date(S.L.active.started_at)) / 6e4)); $("lwSub").textContent = `${n} ${n === 1 ? "set" : "sets"} logged · ${m} min`; } }, 30000);
+function tickClock() {
+  const a = S.L.active; if (!a?.started_at) return;
+  const t = Math.max(0, Math.floor((Date.now() - new Date(a.started_at)) / 1000)), hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
+  $("lwClock").textContent = (hh ? `${hh}:${String(mm).padStart(2, "0")}` : `${mm}`) + `:${String(ss).padStart(2, "0")}`;
+}
+setInterval(() => { if (S.tab === "lift" && S.L.view === "work" && S.L.active && !document.hidden) tickClock(); }, 1000);
 let wakeLock = null;
 async function holdWake() { try { if (!wakeLock && "wakeLock" in navigator && !document.hidden) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => wakeLock = null); } } catch {} }
 function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
@@ -1842,29 +1984,45 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 /* ---------- Today: a small lifting card ---------- */
 function renderLiftToday() {
   const el = $("liftToday"); if (!el) return;
-  const act = S.L.active, planned = S.L.sessions.find(s => s.day === todayStr() && s.status === "planned"), done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done");
-  if (!LP() || (!act && !planned && !done)) return el.hidden = true;
+  const act = S.L.active, planned = S.L.sessions.find(s => s.day === todayStr() && s.status === "planned"), done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done" && s.day_key !== "cardio");
+  const cardio = S.L.sessions.filter(s => s.day === todayStr() && s.choices?.cardio);
+  if (!LP() && !cardio.length || (!act && !planned && !done && !cardio.length)) return el.hidden = true;
   el.hidden = false;
-  el.replaceChildren(h("span", {}, h("small", {}, act ? "Lifting now" : planned ? "Planned today" : "Lifted today"), h("b", {}, (act || planned || done).day_name)),
+  if (!act && !planned && !done) return el.replaceChildren(h("span", {}, h("small", {}, "Cardio today"), h("b", {}, cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", "))),
+    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = "home"; show("lift"); } }, "View"));
+  el.replaceChildren(h("span", {}, h("small", {}, act ? "Lifting now" : planned ? "Planned today" : "Lifted today"), h("b", {}, (act || planned || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : ""))),
     h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; show("lift"); } }, act ? "Resume" : planned ? "Open" : "View"));
 }
 
 /* ---------- setup walkthrough and plan editor ---------- */
-function startWizard() { S.L.wiz = { step: 1, goal: "muscle", split: "pplabs", plan: null, di: 0 }; S.L.view = "wizard"; renderLift(); }
+function startWizard() { S.L.wiz = { step: 1, goal: "muscle", split: "pplabs", plan: null, di: 0 }; if (S.tab === "liftplan") renderLiftPlan(); else show("liftplan"); }
+function renderLiftPlan() {
+  const W = S.L.wiz, plan = LP();
+  $("liftWiz").hidden = !W; $("lpSum").hidden = !!W; $("lpHead").hidden = !!W;
+  if (W) return renderWizard();
+  if (!plan) return $("lpSum").replaceChildren(h("section", { class: "card" }, h("b", {}, "No plan yet"), h("p", { class: "mute", style: "margin:0" }, "Set it up once: goal, split and exercises."), h("button", { type: "button", class: "btn", onclick: startWizard }, "Set up my plan")));
+  const G = GOALS.find(g => g[0] === plan.goal);
+  $("lpSum").replaceChildren(
+    h("section", { class: "card" }, h("p", { class: "lsec", style: "margin:0" }, "Your plan"), h("div", { class: "lhname" }, TEMPLATES[plan.split]?.name || "Custom"), h("p", { class: "lhmeta" }, `${G ? G[1] : "Custom goal"} · ${plan.days.length} ${plan.days.length === 1 ? "day" : "days"}`),
+      ...plan.days.map(d => h("div", { class: "lpday" }, h("b", {}, d.name), h("small", {}, d.items.map(s => exById(s.ex).name.replace(/ \(.*\)$/, "") + (s.optional ? " (optional)" : "")).join(" · "))))),
+    h("button", { type: "button", class: "btn", onclick: () => { S.L.wiz = { step: 3, plan: structuredClone(plan), edit: true, di: 0 }; renderLiftPlan(); scrollTo(0, 0); } }, "Change days and exercises"),
+    h("button", { type: "button", class: "btn alt", onclick: () => { if (confirm("Start the setup over (goal, split, exercises)? Your logged workouts and machine notes stay.")) startWizard(); } }, "Start setup over"),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Setup is done once. Changes here apply to your next workout; finished workouts keep what you logged."));
+}
 function renderWizard() {
-  const W = S.L.wiz || (startWizard(), S.L.wiz), steps = W.edit ? 1 : 4, el = $("liftWiz");
+  const W = S.L.wiz; if (!W) return renderLiftPlan(); const steps = W.edit ? 1 : 4, el = $("liftWiz");
   const head = (q, sub) => [h("p", { class: "wstep" }, W.edit ? "Edit your plan" : `Step ${W.step} of ${steps}`), h("h1", { class: "wq" }, q), sub ? h("p", { class: "mute", style: "margin:0" }, sub) : null];
   const nav = (backOk, nextLabel, onNext) => h("div", { class: "wnav" },
-    backOk ? h("button", { type: "button", class: "btn alt", onclick: () => { W.step--; renderWizard(); scrollTo(0, 0); } }, "Back") : W.edit ? h("button", { type: "button", class: "btn alt", onclick: () => { S.L.view = "home"; renderLift(); } }, "Cancel") : h("span"),
+    backOk ? h("button", { type: "button", class: "btn alt", onclick: () => { W.step--; renderWizard(); scrollTo(0, 0); } }, "Back") : W.edit ? h("button", { type: "button", class: "btn alt", onclick: () => { S.L.wiz = null; renderLiftPlan(); scrollTo(0, 0); } }, "Cancel") : h("span"),
     h("button", { type: "button", class: "btn", onclick: onNext }, nextLabel));
   const opt = (sel, val, title, sub, onPick) => h("button", { type: "button", class: "wopt", "aria-pressed": sel === val, onclick: onPick }, h("b", {}, title), sub ? h("small", {}, sub) : null);
   let kids = [];
   if (W.step === 1) kids = [...head("What’s your goal?", "This sets your starting rep ranges and rest times. You can change anything later."),
-    h("div", { class: "wopts" }, ...GOALS.map(([v, t, s]) => opt(W.goal, v, t, s, () => { W.goal = v; renderWizard(); }))), nav(false, "Next", () => { W.step = 2; renderWizard(); scrollTo(0, 0); })];
+    h("div", { class: "wopts" }, ...GOALS.map(([v, t, s]) => opt(W.goal, v, t, s, () => { W.goal = v; renderWizard(); setTimeout(() => { W.step = 2; renderWizard(); scrollTo(0, 0); }, 220); })))];
   else if (W.step === 2) kids = [...head("How do you like to split your training?", "You’ll pick which day you’re doing each time you train. No fixed calendar."),
     h("div", { class: "wopts" }, ...[["pplabs", "Push, Pull, Legs + Abs", "Your plan: 3 days, abs and shoulder press with legs"], ["ppl", "Push, Pull, Legs", "3 days"], ["ul", "Upper / Lower", "2 days"], ["full", "Full body", "1 day, repeat"], ["bro", "Bro split", "5 days, one muscle group each"], ["custom", "Build my own", "Start empty and add days"]]
-      .map(([v, t, s]) => opt(W.split, v, t, s, () => { W.split = v; W.plan = null; renderWizard(); }))),
-    nav(true, "Next", () => { if (!W.plan) W.plan = { goal: W.goal, split: W.split, days: applyGoal(TEMPLATES[W.split].days(), W.goal), base: {}, notes: {}, custom: [] }; W.step = 3; W.di = 0; renderWizard(); scrollTo(0, 0); })];
+      .map(([v, t, s]) => opt(W.split, v, t, s, () => { W.split = v; W.plan = null; renderWizard(); setTimeout(() => { W.plan = { goal: W.goal, split: W.split, days: applyGoal(TEMPLATES[W.split].days(), W.goal), base: {}, notes: {}, custom: [] }; W.step = 3; W.di = 0; renderWizard(); scrollTo(0, 0); }, 220); }))),
+    h("div", { class: "wnav one" }, h("button", { type: "button", class: "btn alt", onclick: () => { W.step = 1; renderWizard(); scrollTo(0, 0); } }, "Back"))];
   else if (W.step === 3) {
     const P = W.plan, D = P.days[W.di] || P.days[0];
     kids = [...head(W.edit ? "Your days and exercises" : "Pick your exercises", "Tap an exercise to change sets, reps, rest, or add a machine it can swap with."),
@@ -1880,9 +2038,9 @@ function renderWizard() {
         h("button", { type: "button", class: "del", "aria-label": `Remove ${exById(s.ex).name}`, onclick: () => { D.items.splice(i, 1); renderWizard(); } }, "−")))
         : [h("p", { class: "mute", style: "margin:0" }, "No exercises yet.")])),
       h("button", { type: "button", class: "btn soft", onclick: () => pickExercise(id => { D.items.push(slot(id, 3, 8, 12)); renderWizard(); }) }, "+ Add exercise"),
-      W.edit ? nav(false, "Save plan", async () => { await savePlan(W.plan); S.L.view = "home"; S.L.wiz = null; await loadLift(); say("Plan saved."); })
+      W.edit ? nav(false, "Save plan", async () => { await savePlan(W.plan); S.L.wiz = null; await loadLift(); renderLiftPlan(); scrollTo(0, 0); say("Plan saved."); })
         : nav(true, "Next", () => { W.step = 4; renderWizard(); scrollTo(0, 0); }),
-      W.edit ? h("button", { type: "button", class: "xadd", style: "align-self:center", onclick: () => { if (confirm("Start the setup again? Your logged workouts stay.")) startWizard(); } }, "Redo the setup from the start") : null];
+      null];
   } else if (W.step === 4) {
     const P = W.plan, ids = [...new Set(P.days.flatMap(d => d.items.flatMap(s => [s.ex, ...(s.alt || [])])))];
     kids = [...head("Starting weights", "If you know your recent working weight, add it so your first workout is pre-filled. Leave any blank and it’s tracked from the first time you log it."),
@@ -1891,7 +2049,7 @@ function renderWizard() {
         h("input", { type: "number", inputmode: "numeric", min: "0", placeholder: "reps", "aria-label": `${exById(id).name} reps`, value: P.base[id]?.r ?? "", oninput: e => { (P.base[id] ||= {}).r = e.target.value; } })))),
       nav(true, "Finish setup", async () => {
         Object.keys(P.base).forEach(k => { const b = P.base[k]; if (!num(b.w)) delete P.base[k]; else P.base[k] = { w: num(b.w), r: num(b.r) || null }; });
-        await savePlan(P); S.L.view = "home"; S.L.wiz = null; renderLift(); say("Your plan is ready. Pick a day when you get to the gym.");
+        await savePlan(P); S.L.wiz = null; S.L.view = "home"; await loadLift(); show("lift"); say("Your plan is ready. Pick a day when you get to the gym.");
       })];
   }
   el.replaceChildren(...kids.filter(Boolean));
@@ -1940,7 +2098,8 @@ $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("butt
 function show(id) {
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "backup", "weight", "theme", "clear"].includes(id) ? "menu" : id;
+  const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan"].includes(id) ? "menu" : id;
+  if (id === "liftplan") renderLiftPlan();
   if (id === "clear") renderClear();
   if (id === "theme") renderTheme();
   document.querySelectorAll("#tabs button").forEach(b => { if (b.dataset.tab === hi) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -2696,7 +2855,7 @@ function mbtn(icon, label, o = {}) {
 }
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
-  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting", { soon: true })),
+  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting plan", { go: () => show("liftplan") })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("users", "Invite family and friends", { soon: true }), mbtn("out", "Sign out", { go: () => {
