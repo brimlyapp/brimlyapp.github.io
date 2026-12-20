@@ -11,8 +11,9 @@
 function brimlyTheme() {
   let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.theme")) || {}; } catch (e) {}
   const m = new Date().getMonth() + 1;
-  const season = m === 10 ? "halloween" : m === 12 ? (p.dec || "christmas") : m <= 2 ? "snowy" : m >= 6 && m <= 8 ? "beach" : "sea";
-  return { auto: p.auto !== false, dec: p.dec || "christmas", pick: p.pick || "sea", snow: p.snow !== false, season, theme: p.auto !== false ? season : (p.pick || "sea") };
+  const base = p.base || "sea", everyday = base === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "sea") : base;
+  const season = m === 10 ? "halloween" : m === 12 ? (p.dec || "christmas") : m <= 2 ? "snowy" : m >= 6 && m <= 8 ? "beach" : everyday;
+  return { auto: p.auto !== false, dec: p.dec || "christmas", pick: p.pick || everyday, snow: p.snow !== false, base, everyday, season, theme: p.auto !== false ? season : (p.pick || everyday) };
 }
 document.documentElement.dataset.theme = brimlyTheme().theme;
 // Layout: Auto uses the desktop layout on wide screens (laptops, desktops); phones always get the app layout.
@@ -33,12 +34,23 @@ brimlyZoom(brimlyLayout().desk);
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E6F2EF;--card:#fff;--ink:#12353A;--mute:#3E5E63;--green:#177F7A;--on:#fff;--leaf:#1F9A94;--lemon:#F2C14E;--peach:#F2765F;--line:#BFE0DB;--tint:#CFEAE6;--err:#8A2A16;--water:#4BA3C7;--link:#177F7A;--delbg:#FBE3DE;--streak:#F6E9A8;--streakInk:#5A4600;--deco:"";color-scheme:light}
-/* Seasonal themes */
-[data-theme=christmas]{--link:#FF9EA3;--bg:#0F2E27;--card:#174236;--ink:#FFF8EC;--mute:#BFDCCF;--green:#D8404A;--on:#fff;--leaf:#6FD08C;--lemon:#F2C14E;--peach:#FF7A7A;--line:#2A5A4B;--tint:#1F5244;--err:#FFB4A8;--water:#7CC4E8;--delbg:#5A2328;--streak:#F2C14E;--streakInk:#3A2A00;--deco:" 🎄";color-scheme:dark}
-[data-theme=snowy]{--link:#3D6FB6;--bg:#EEF4FA;--card:#fff;--ink:#1B2B44;--mute:#52627A;--green:#3D6FB6;--on:#fff;--leaf:#6FA8DC;--lemon:#E8B04B;--peach:#E0707A;--line:#D3DFEC;--tint:#DCE8F5;--err:#9B2335;--water:#5FA8E0;--delbg:#F8E1E4;--streak:#DCE8F5;--streakInk:#1B2B44;--deco:" ❄️";color-scheme:light}
-[data-theme=halloween]{--link:#FFA35C;--bg:#1E1530;--card:#2C2044;--ink:#FFF1DC;--mute:#CDBBE6;--green:#FF8A2B;--on:#1E1530;--leaf:#8E6BE8;--lemon:#F2C14E;--peach:#7BD66B;--line:#43335F;--tint:#3A2B57;--err:#FF9B8A;--water:#7FB8FF;--delbg:#4A2338;--streak:#FF8A2B;--streakInk:#1E1530;--deco:" 🎃";color-scheme:dark}
-[data-theme=beach]{--link:#0B7A8C;--bg:#FFF6E5;--card:#fff;--ink:#1F3A4D;--mute:#5B6E7A;--green:#0B7A8C;--on:#fff;--leaf:#2BB5A0;--lemon:#F5B83D;--peach:#FF7F66;--line:#F0DFC0;--tint:#D9F1F0;--err:#9B2C1C;--water:#2FA4D9;--delbg:#FFE3DC;--streak:#FDE1A8;--streakInk:#5A3E00;--deco:" 🌊";color-scheme:light}
+:root{--bg:#E4F1EE;--card:rgba(255,255,255,.74);--solid:#FAFDFC;--ink:#11343A;--mute:#4A666B;--green:#177F7A;--on:#fff;--leaf:#1F9A94;--lemon:#EDBE4F;--peach:#EE7660;--line:rgba(17,52,58,.14);--tint:rgba(23,127,122,.10);--err:#8A2A16;--water:#4BA3C7;--link:#147570;--delbg:rgba(238,118,96,.16);--streak:rgba(237,190,79,.28);--streakInk:#5A4600;--hair:rgba(255,255,255,.65);--track:rgba(17,52,58,.20);--elev:0 1px 2px rgba(16,40,48,.05),0 10px 28px rgba(16,40,48,.08);--g1:#FFFFFF;--g2:#A9D8CE;--deco:"";color-scheme:light}
+/* Seasonal and everyday themes: soft, layered, a little translucent */
+[data-theme=christmas]{--bg:#0D241F;--card:rgba(20,52,44,.72);--solid:#14342C;--ink:#F6F1E7;--mute:#B4CBBF;--green:#C23B45;--on:#fff;--leaf:#6CC58A;--lemon:#D9B45A;--peach:#F08A84;--line:rgba(255,255,255,.12);--tint:rgba(255,255,255,.07);--err:#FFB0A4;--water:#86C7E6;--link:#F2B8B1;--delbg:rgba(194,59,69,.22);--streak:rgba(217,180,90,.22);--streakInk:#F3DA9C;--hair:rgba(255,255,255,.09);--track:rgba(255,255,255,.18);--elev:0 1px 2px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.25);--g1:#2E6B54;--g2:#6E2A30;--deco:" 🎄";color-scheme:dark}
+[data-theme=snowy]{--bg:#DCE6F0;--card:rgba(255,255,255,.70);--solid:#F7FAFD;--ink:#18253A;--mute:#55657C;--green:#34598F;--on:#fff;--leaf:#5C8FC9;--lemon:#D9A944;--peach:#D9707A;--line:rgba(24,37,58,.13);--tint:rgba(52,89,143,.09);--err:#9B2335;--water:#5FA2DB;--link:#2F5385;--delbg:rgba(217,112,122,.16);--streak:rgba(52,89,143,.12);--streakInk:#18253A;--hair:rgba(255,255,255,.7);--track:rgba(24,37,58,.2);--elev:0 1px 2px rgba(20,40,70,.05),0 10px 28px rgba(30,60,100,.10);--g1:#FFFFFF;--g2:#C8D9EE;--deco:" ❄️";color-scheme:light}
+[data-theme=halloween]{--bg:#140F1C;--card:rgba(36,27,50,.74);--solid:#231A31;--ink:#F3E9DA;--mute:#B9A8CC;--green:#E07A2E;--on:#1A1008;--leaf:#9A7BE0;--lemon:#E5B54F;--peach:#7CC78A;--line:rgba(255,255,255,.12);--tint:rgba(255,255,255,.07);--err:#FF9B8A;--water:#86B6F0;--link:#F2A161;--delbg:rgba(224,122,46,.18);--streak:rgba(224,122,46,.22);--streakInk:#F7C493;--hair:rgba(255,255,255,.08);--track:rgba(255,255,255,.18);--elev:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.3);--g1:#3B2A5A;--g2:#5A2E1E;--deco:" 🎃";color-scheme:dark}
+[data-theme=beach]{--bg:#F6EADB;--card:rgba(255,255,255,.72);--solid:#FFFBF5;--ink:#22353D;--mute:#5F6F76;--green:#0F6E78;--on:#fff;--leaf:#2AA493;--lemon:#E5AA45;--peach:#E5745C;--line:rgba(34,53,61,.13);--tint:rgba(15,110,120,.09);--err:#9B2C1C;--water:#2F9ED2;--link:#0D6670;--delbg:rgba(229,116,92,.16);--streak:rgba(229,170,69,.24);--streakInk:#5A3E00;--hair:rgba(255,255,255,.7);--track:rgba(34,53,61,.2);--elev:0 1px 2px rgba(60,40,20,.05),0 10px 28px rgba(90,60,30,.10);--g1:#FFE7C2;--g2:#BFE5E8;--deco:" 🌊";color-scheme:light}
+[data-theme=midnight]{--bg:#0B121B;--card:rgba(22,32,46,.72);--solid:#141F2C;--ink:#E7EDF4;--mute:#93A3B6;--green:#35C2AE;--on:#04211C;--leaf:#3FCFBA;--lemon:#E9C25A;--peach:#FF8A73;--line:rgba(255,255,255,.12);--tint:rgba(255,255,255,.06);--err:#FF9C8A;--water:#5EB2FF;--link:#5ED6C4;--delbg:rgba(255,138,115,.16);--streak:rgba(233,194,90,.16);--streakInk:#F2D488;--hair:rgba(255,255,255,.08);--track:rgba(255,255,255,.18);--elev:0 1px 2px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.35);--g1:#0F5C63;--g2:#3A2D74;--deco:"";color-scheme:dark}
+/* glass surfaces */
+:is(.card,.mcard,.wcard,.ncard,.lhero,.xcard,.lrow,.lday,.lplan,.lhist,.wopt,.witem,.wkban,.wbase){border:1px solid var(--hair);box-shadow:var(--elev)}
+:is(.card,.mcard,.wcard,.ncard,.lhero,.xcard,#tabs){-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px)}
+#tabs{background:var(--card)!important;border-top:1px solid var(--hair)}
+.tog{background:var(--track)}
+h1,.lhname,.wq,.ntop b,.mname,.xt b{letter-spacing:-.02em}
+b,.msum,.nv,.lwclock,.lstats b,.wkgrid b,#rbTime{font-variant-numeric:tabular-nums}
+#scene::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:180px 180px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+.panel{background:var(--bg)}
+input,select,textarea{background:var(--solid)!important}
 .dtitle{display:inline-flex;align-items:center;gap:6px}
 #seasonBtn{font-size:24px;line-height:1;width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s}
 #seasonBtn:active{transform:scale(.9)}
@@ -80,7 +92,7 @@ html.desk.signedin #scene .sc-item.corner{left:220px!important}
 .sc-rays{position:absolute;inset:0 0 auto 0;height:75vh;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 60px,rgba(255,255,255,.22) 60px 90px,rgba(255,255,255,0) 90px 170px);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 100%);animation:rays 9s ease-in-out infinite}
 @keyframes rays{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:1;transform:translateX(26px)}}
 .swim{will-change:transform}
-.swim.shark{opacity:.13;filter:blur(1.2px);animation:swimR 75s linear infinite;animation-delay:-20s}
+.swim.shark{opacity:.07;filter:blur(2px);animation:swimR 75s linear infinite;animation-delay:-20s}
 .swim.school{animation:swimL 30s linear infinite;animation-delay:-4s}
 .swim.angel{animation:swimL 38s linear infinite;animation-delay:-22s}
 .swim.flip>svg{transform:scaleX(-1)}
@@ -94,15 +106,24 @@ html.desk.signedin #scene .sc-item.corner{left:220px!important}
 .clrange button[aria-pressed=true]{background:var(--err);color:#fff;font-weight:700}
 .btn.danger{background:var(--err);color:#fff}
 .sc-glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:glowdrift 28s ease-in-out infinite}
-.sc-glow.g1{width:60vw;height:40vh;left:-10vw;top:10vh;background:#FFFFFF}
-.sc-glow.g2{width:55vw;height:45vh;right:-15vw;top:45vh;background:#A9D8CE;animation-duration:36s;animation-direction:reverse}
+.sc-glow.g1{width:60vw;height:40vh;left:-10vw;top:10vh;background:var(--g1)}
+.sc-glow.g2{width:55vw;height:45vh;right:-15vw;top:45vh;background:var(--g2);animation-duration:36s;animation-direction:reverse}
 @keyframes glowdrift{0%,100%{transform:translate(0,0)}50%{transform:translate(8vw,6vh)}}
 .shard{animation:shard 32s ease-in-out infinite;transform:rotate(var(--r))}
 .shard.far{filter:blur(1.5px);opacity:.6}
 .shard>svg{filter:drop-shadow(0 4px 6px rgba(36,81,90,.12))}
 @keyframes shard{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(14px,-22px) rotate(calc(var(--r) + 18deg))}}
 [data-theme=sea] .bubble{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.18)}
-[data-theme=sea] :is(.card,.mcard,.wcard,.ncard){box-shadow:0 8px 24px rgba(36,81,90,.08);border:1px solid rgba(255,255,255,.8)}
+[data-theme=christmas] .sc-glow,[data-theme=halloween] .sc-glow,[data-theme=midnight] .sc-glow{opacity:.35}
+.sc-aurora{position:absolute;left:-20vw;right:-20vw;height:50vh;top:-8vh;filter:blur(50px);opacity:.5;animation:aurora 22s ease-in-out infinite alternate}
+.sc-aurora.a1{background:linear-gradient(100deg,transparent 10%,rgba(53,194,174,.55) 35%,rgba(94,178,255,.35) 55%,transparent 80%)}
+.sc-aurora.a2{top:4vh;background:linear-gradient(80deg,transparent 20%,rgba(120,90,220,.4) 50%,transparent 85%);animation-duration:30s;animation-direction:alternate-reverse}
+@keyframes aurora{0%{transform:translateX(-6vw) skewY(-4deg)}100%{transform:translateX(6vw) skewY(3deg)}}
+.star{position:absolute;border-radius:50%;background:#fff;opacity:.7;animation:twinkle 4s ease-in-out infinite}
+.bokeh{position:absolute;bottom:-90px;border-radius:50%;filter:blur(1px);animation:rise linear infinite}
+.flake.far{opacity:.5;filter:blur(1px)}
+.breathe{animation:breathe 7s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.06);opacity:.85}}
+[data-theme=beach] .sc-sea{background:linear-gradient(180deg,#9FD3D6,#6DB7C2)}
 .sc-sea{position:absolute;left:0;right:0;bottom:calc(16px * var(--k));height:calc(46px * var(--k));background:linear-gradient(180deg,#4FB6DA,#3AA3CC)}
 .sc-waves{position:absolute;left:0;right:0;height:18px;background-repeat:repeat-x;background-size:80px 18px;animation:wave 7s linear infinite}
 .sc-waves.w1{bottom:calc(16px * var(--k) + 46px * var(--k) + 4px)}.sc-waves.w2{bottom:calc(16px * var(--k) + 46px * var(--k) - 4px);animation-duration:5s;animation-direction:reverse}
@@ -113,13 +134,10 @@ html.noanim #scene *{animation:none!important}html.noanim .flake,html.noanim .bu
 @media (prefers-reduced-motion:reduce){#scene *{animation:none!important}.flake,.bubble,.smoke{display:none}}
 /* snow piled on cards, ornaments on + buttons */
 [data-theme=christmas] :is(.mcard,.card,.wcard,.ncard),[data-theme=snowy] :is(.mcard,.card,.wcard,.ncard){position:relative}
-[data-theme=christmas] :is(.mcard,.card,.wcard,.ncard)::before,[data-theme=snowy] :is(.mcard,.card,.wcard,.ncard)::before{content:"";position:absolute;left:16px;right:16px;top:-6px;height:11px;background:var(--snowcap) repeat-x;background-size:60px 11px;pointer-events:none}
+[data-theme=christmas] :is(.mcard,.card,.wcard,.ncard)::before,[data-theme=snowy] :is(.mcard,.card,.wcard,.ncard)::before{content:"";position:absolute;left:16px;right:16px;top:-5px;height:9px;background:var(--snowcap) repeat-x;background-size:54px 9px;pointer-events:none;opacity:.92}
 [data-theme=snowy] :is(.mcard,.card,.wcard,.ncard)::before{filter:drop-shadow(0 -1px 1px rgba(61,111,182,.25))}
 [data-theme=christmas] .plus{position:relative;overflow:visible;box-shadow:inset -4px -5px 0 rgba(0,0,0,.12),inset 3px 3px 0 rgba(255,255,255,.18)}
 [data-theme=christmas] .plus::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:7px;margin-left:-6px;background:#D9B65A;border-radius:3px 3px 1px 1px}
-[data-theme=sea] :is(.card,.mcard,.wcard,.ncard),[data-theme=beach] :is(.card,.mcard,.wcard,.ncard){box-shadow:0 6px 18px rgba(18,53,58,.07)}
-[data-theme=snowy] :is(.card,.mcard,.wcard,.ncard){box-shadow:0 6px 18px rgba(43,74,120,.10)}
-[data-theme=snowy]{--bg:#DCE8F4}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .tcard{border-radius:18px;padding:12px;text-align:left;border:3px solid transparent;display:flex;flex-direction:column;gap:8px;font-weight:600}
 .tcard[aria-pressed=true]{border-color:var(--link)}
@@ -127,7 +145,7 @@ html.noanim #scene *{animation:none!important}html.noanim .flake,html.noanim .bu
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
 .switch{cursor:pointer;position:relative}
 .switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.tog{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.tog{width:52px;height:32px;border-radius:16px;position:relative;flex:none;transition:background .15s}
 .tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .switch input:checked + .tog{background:var(--green)}.switch input:checked + .tog::after{left:23px}
 .switch input:focus-visible + .tog{outline:3px solid var(--link);outline-offset:2px}
@@ -706,6 +724,11 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
       <div class="seg" role="group" aria-label="December theme"><button type="button" id="thDecX" aria-pressed="true">Christmas</button><button type="button" id="thDecS" aria-pressed="false">Snowy</button></div></div>
   </section>
   <section class="card">
+    <h2 style="font-size:19px">Everyday theme</h2>
+    <p class="mute" style="margin:0">Used outside the seasons. Match my phone switches between Sea Glass and Midnight with your phone’s light and dark mode.</p>
+    <div class="seg" role="group" aria-label="Everyday theme"><button type="button" data-base="sea">Sea Glass</button><button type="button" data-base="midnight">Midnight</button><button type="button" data-base="system">Match my phone</button></div>
+  </section>
+  <section class="card">
     <h2 style="font-size:19px">Theme</h2>
     <p class="mute" style="margin:0">Pick one to use all year. This turns off Match the season.</p>
     <div class="themes" id="thList"></div>
@@ -903,8 +926,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-10";
-const APP_VERSION_NOTE = "Type Estimate: or Est: for an instant AI estimate";
+const APP_VERSION = "2026.12.20-11";
+const APP_VERSION_NOTE = "Refreshed themes, new Midnight dark theme";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
   try {
@@ -915,15 +938,16 @@ async function checkUpdate() {
 }
 /* ---------- themes ---------- */
 const THEMES = [
-  ["sea", "Sea Glass", "#E3F4F1", ["#177F7A", "#F2765F", "#F2C14E", "#1F9A94"], "#12353A"],
-  ["christmas", "Christmas", "#0F2E27", ["#D8404A", "#6FD08C", "#F2C14E", "#FFF8EC"], "#FFF8EC"],
-  ["snowy", "Snowy", "#EEF4FA", ["#3D6FB6", "#6FA8DC", "#E0707A", "#B9CDE6"], "#1B2B44"],
-  ["halloween", "Halloween", "#1E1530", ["#FF8A2B", "#8E6BE8", "#7BD66B", "#F2C14E"], "#FFF1DC"],
-  ["beach", "Beach", "#FFF6E5", ["#0B7A8C", "#FF7F66", "#F5B83D", "#2FA4D9"], "#1F3A4D"],
+  ["sea", "Sea Glass", "#E4F1EE", ["#177F7A", "#EE7660", "#EDBE4F", "#1F9A94"], "#11343A"],
+  ["christmas", "Christmas", "#0D241F", ["#C23B45", "#6CC58A", "#D9B45A", "#F6F1E7"], "#F6F1E7"],
+  ["snowy", "Snowy", "#DCE6F0", ["#34598F", "#5C8FC9", "#D9707A", "#FFFFFF"], "#18253A"],
+  ["halloween", "Halloween", "#140F1C", ["#E07A2E", "#9A7BE0", "#7CC78A", "#E5B54F"], "#F3E9DA"],
+  ["beach", "Beach", "#F6EADB", ["#0F6E78", "#E5745C", "#E5AA45", "#2F9ED2"], "#22353D"],
+  ["midnight", "Midnight", "#0B121B", ["#35C2AE", "#5EB2FF", "#E9C25A", "#FF8A73"], "#E7EDF4"],
 ];
-const SEASON_NAME = { sea: "Sea Glass", christmas: "Christmas", snowy: "Snowy", halloween: "Halloween", beach: "Beach" };
+const SEASON_NAME = { sea: "Sea Glass", midnight: "Midnight", christmas: "Christmas", snowy: "Snowy", halloween: "Halloween", beach: "Beach" };
 function saveThemePrefs(p) { try { localStorage.setItem("brimly.theme", JSON.stringify(p)); } catch {} applyTheme(); if (!document.getElementById("s-theme").hidden) renderTheme(); }
-function themePrefs() { const t = brimlyTheme(); return { auto: t.auto, dec: t.dec, pick: t.pick, snow: t.snow }; }
+function themePrefs() { let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.theme")) || {}; } catch {} return p; }
 /* ---------- theme scenes: illustrated backgrounds with gentle motion ---------- */
 const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const SV = (w, h, body, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
@@ -1022,39 +1046,102 @@ const SHARDS = [
 const GRASS = c => SV(120, 120, `<g class="kelp" style="transform-origin:60px 120px" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55">
   <path d="M60 120 C56 90 66 70 58 30"/><path d="M52 120 C44 96 50 76 38 50"/><path d="M68 120 C76 98 72 80 84 56"/><path d="M46 120 C34 104 32 92 22 80"/><path d="M74 120 C88 106 92 96 100 86"/></g>`, 'overflow="visible"');
 const SANDLINE = SV(400, 50, `<path d="M0 30 Q100 18 200 28 T400 24 V50 H0 Z" fill="#E7EEE6"/><path d="M0 34 Q100 24 200 32 T400 28" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>`, 'preserveAspectRatio="none"');
+/* ---------- refined scene art: layered silhouettes, soft light ---------- */
+const RIDGES = (back, mid, front, h = 120) => SV(400, h, `
+  <path d="M0 ${h * .45} L40 ${h * .3} L78 ${h * .42} L120 ${h * .18} L168 ${h * .4} L214 ${h * .26} L262 ${h * .44} L306 ${h * .22} L352 ${h * .38} L400 ${h * .28} V${h} H0 Z" fill="${back}"/>
+  <path d="M0 ${h * .62} Q70 ${h * .46} 140 ${h * .58} T280 ${h * .54} T400 ${h * .5} V${h} H0 Z" fill="${mid}"/>
+  <path d="M0 ${h * .78} Q110 ${h * .66} 220 ${h * .76} T400 ${h * .72} V${h} H0 Z" fill="${front}"/>`, 'preserveAspectRatio="none"');
+const PINE2 = (c, dust = null) => SV(40, 110, `
+  <path d="M20 2 L28 22 L24 22 L33 42 L27 42 L37 64 L29 64 L39 88 L23 88 L23 108 L17 108 L17 88 L1 88 L11 64 L3 64 L13 42 L7 42 L16 22 L12 22 Z" fill="${c}"/>
+  ${dust ? `<path d="M20 2 L24 12 L20 10 Z M13 42 L18 46 L16 42 Z M11 64 L17 68 L14 64 Z M1 88 L9 91 L7 88 Z M27 42 L23 45 L25 42 Z M29 64 L24 67 L26 64 Z" fill="${dust}" opacity=".75"/>` : ""}`);
+const CABIN2 = SV(120, 90, `
+  <defs><radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6C86E" stop-opacity=".55"/><stop offset="1" stop-color="#F6C86E" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="40" cy="62" r="34" fill="url(#cg)" class="glow"/>
+  <rect x="78" y="14" width="9" height="24" fill="#0A1C17"/>
+  <path d="M10 46 L60 16 L110 46 V88 H10 Z" fill="#0A1C17"/>
+  <path d="M6 48 L60 14 L114 48 L108 50 L60 20 L12 50 Z" fill="#EEF3F2"/>
+  <rect x="30" y="56" width="20" height="16" rx="1.5" fill="#F6C86E" class="glow"/><path d="M40 56 V72 M30 64 H50" stroke="#0A1C17" stroke-width="1.6"/>
+  <rect x="68" y="58" width="16" height="30" rx="1.5" fill="#06120F"/>`, 'overflow="visible"');
+const SNOWMAN2 = SV(70, 104, `
+  <defs><radialGradient id="sm" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E1EE"/></radialGradient></defs>
+  <ellipse cx="35" cy="100" rx="26" ry="3.5" fill="#8FA6C2" opacity=".25"/>
+  <circle cx="35" cy="76" r="23" fill="url(#sm)"/><circle cx="35" cy="42" r="16" fill="url(#sm)"/>
+  <rect x="25" y="16" width="20" height="13" rx="2" fill="#2B3850"/><rect x="21" y="27" width="28" height="4" rx="2" fill="#2B3850"/>
+  <circle cx="30" cy="40" r="1.6" fill="#2B3850"/><circle cx="40" cy="40" r="1.6" fill="#2B3850"/><path d="M35 44 l8 2 -8 1.5z" fill="#D9844A"/>
+  <path d="M20 55 q15 6 30 0 l1 5 q-16 7 -32 0z" fill="#C9665F"/><path d="M42 58 l3 13 5 -1 -3 -12z" fill="#B25A54"/>
+  <path d="M14 66 L2 56 M56 66 L68 54" stroke="#5D4A3E" stroke-width="2" stroke-linecap="round"/>`, 'overflow="visible"');
+const SLED2 = SV(100, 40, `
+  <path d="M8 16 H80 M14 22 H78" stroke="#A8673F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M20 22 V32 M70 22 V32" stroke="#5D4A3E" stroke-width="2.5"/>
+  <path d="M2 33 H84 Q96 33 94 20" fill="none" stroke="#3F3A44" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M8 16 Q-6 14 -2 28" fill="none" stroke="#7D6A5C" stroke-width="1.2"/>`, 'overflow="visible"');
+const SUN2 = SV(180, 180, `
+  <defs><radialGradient id="sg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".95"/><stop offset=".38" stop-color="#FFD27A" stop-opacity=".75"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".28"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="90" cy="90" r="90" fill="url(#sg)" class="breathe" style="transform-origin:90px 90px"/>`);
+const UMBRELLA2 = SV(130, 136, `
+  <g class="sway" style="transform-origin:64px 130px">
+  <path d="M64 24 L68 132" stroke="#7D5E48" stroke-width="3" stroke-linecap="round"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => { const a0 = Math.PI + i * Math.PI / 6, a1 = a0 + Math.PI / 6, r = 58, cx = 64, cy = 46;
+    return `<path d="M${cx} ${cy - 30} L${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + 0).toFixed(1)} Q${(cx + r * Math.cos((a0 + a1) / 2)).toFixed(1)} ${(cy - 6).toFixed(1)} ${(cx + r * Math.cos(a1)).toFixed(1)} ${cy} Z" fill="${i % 2 ? "#F7EFE4" : "#E5745C"}"/>`; }).join("")}
+  <path d="M64 16 v-6" stroke="#7D5E48" stroke-width="3" stroke-linecap="round"/></g>
+  <rect x="0" y="118" width="74" height="12" rx="2" fill="#2F9ED2" opacity=".85" transform="rotate(-3 37 124)"/><path d="M0 121 h74 M0 127 h74" stroke="#fff" stroke-width="1.5" opacity=".6" transform="rotate(-3 37 124)"/>`, 'overflow="visible"');
+const PALM2 = SV(110, 160, `
+  <path d="M58 158 Q48 110 62 54" fill="none" stroke="#5B4636" stroke-width="7" stroke-linecap="round"/>
+  <g class="sway" style="transform-origin:62px 54px" fill="none" stroke="#2F5D59" stroke-width="5" stroke-linecap="round">
+  <path d="M62 54 Q34 38 6 52"/><path d="M62 54 Q92 34 108 54"/><path d="M62 54 Q46 22 22 12"/><path d="M62 54 Q80 20 100 14"/><path d="M62 54 Q64 30 58 4"/></g>`, 'overflow="visible"');
+const MOON2 = SV(160, 160, `
+  <defs><radialGradient id="mg" cx="50%" cy="50%" r="50%"><stop offset=".33" stop-color="#F3E7C9" stop-opacity=".35"/><stop offset="1" stop-color="#F3E7C9" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="80" cy="80" r="80" fill="url(#mg)" class="breathe" style="transform-origin:80px 80px"/><circle cx="80" cy="80" r="34" fill="#F3E7C9"/>
+  <circle cx="70" cy="72" r="6" fill="#E3D4B0" opacity=".7"/><circle cx="92" cy="92" r="4" fill="#E3D4B0" opacity=".7"/><circle cx="88" cy="64" r="2.5" fill="#E3D4B0" opacity=".7"/>`);
+const TREE_BARE = SV(140, 170, `<g fill="none" stroke="#0B0812" stroke-linecap="round">
+  <path d="M70 170 C66 130 74 110 68 80" stroke-width="10"/><path d="M68 92 C50 80 40 60 22 52" stroke-width="5"/><path d="M70 86 C90 72 100 50 122 42" stroke-width="5"/>
+  <path d="M40 66 C34 56 30 44 18 36" stroke-width="3"/><path d="M104 56 C110 44 112 32 126 22" stroke-width="3"/><path d="M68 80 C66 60 72 40 64 18" stroke-width="4"/><path d="M66 40 C56 30 52 22 44 14" stroke-width="2.5"/></g>`, 'overflow="visible"');
+const PUMPKIN2 = (glow = false) => SV(70, 56, `
+  <path d="M35 10 q1 -8 8 -9" stroke="#3E4E2E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="22" cy="33" rx="15" ry="20" fill="#A9531B"/><ellipse cx="48" cy="33" rx="15" ry="20" fill="#A9531B"/><ellipse cx="35" cy="33" rx="15" ry="22" fill="#C8651F"/>
+  ${glow ? `<path d="M26 30 h7 M37 30 h7 M27 40 q8 5 16 0" stroke="#FFC46B" stroke-width="2.4" stroke-linecap="round" fill="none" class="glow"/>` : ""}`);
+const BAT2 = SV(46, 20, `<g class="flap" style="transform-origin:23px 10px"><path d="M23 8 Q17 0 6 3 Q9 7 2 10 Q11 10 13 15 Q17 10 23 13 Q29 10 33 15 Q35 10 44 10 Q37 7 40 3 Q29 0 23 8 Z" fill="#07050C"/></g>`);
+const GULL2 = SV(40, 14, `<path d="M2 11 Q10 3 20 9 Q30 3 38 11" fill="none" stroke="#41586A" stroke-width="2" stroke-linecap="round" opacity=".8"/>`);
+const NOISE = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`;
 // Scene definitions: sky = background, top/bottom = placed art (x as % of width, size in px, cls = animation)
 const SCENES = {
   sea: {
-    sky: "radial-gradient(70% 45% at 20% 8%, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #EEF6F4 0%, #DCEEEA 40%, #C6E3DF 75%, #B3D7D4 100%)",
+    sky: "radial-gradient(70% 45% at 18% 6%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #EEF7F5 0%, #DDEFEB 40%, #C7E4E0 75%, #B2D6D3 100%)",
     glow: true, shards: 9, bubbles: 6, fineBubbles: true,
     swimmers: [{ svg: SHARK_SIL, top: 52, w: 240, cls: "swim shark" }],
     ground: SANDLINE, groundH: 40,
     bottom: [{ svg: GRASS("#5E8F86"), x: 4, w: 90 }, { svg: GRASS("#6E9C93"), x: 80, w: 100 }],
   },
+  midnight: {
+    sky: "linear-gradient(180deg, #0A1119 0%, #0C1520 55%, #0E1A26 100%)",
+    glow: true, aurora: true, stars: 46,
+    ground: RIDGES("#0E1824", "#0C141E", "#0A1119", 110), groundH: 80,
+  },
   christmas: {
-    sky: "radial-gradient(90% 50% at 50% 0%, #17473A 0%, rgba(23,71,58,0) 70%), linear-gradient(180deg, #0F2E27 0%, #0C2620 100%)",
-    snow: { n: 34, min: 5, max: 11, glyphs: 8 },
-    ground: GROUND("#F4F8FB", 60, "#DCE7EF"), groundH: 54,
-    bottom: [{ svg: PINE("#1F5A41", "#fff", true), x: 2, w: 54 }, { svg: PINE("#174A35"), x: 14, w: 40 }, { svg: CABIN, x: 70, w: 100, smoke: true }, { svg: PINE("#1F5A41"), x: 90, w: 46 }],
+    sky: "radial-gradient(80% 45% at 50% 0%, #1A4A3D 0%, rgba(26,74,61,0) 70%), linear-gradient(180deg, #0D241F 0%, #0A1D19 100%)",
+    glow: true, stars: 18, bokeh: 10, snow: { n: 32, min: 4, max: 10, glyphs: 6 },
+    ground: RIDGES("#1B3A32", "#D9E4E1", "#F2F6F5", 110), groundH: 80,
+    bottom: [{ svg: PINE2("#081A15", "#E8F0EE"), x: 3, w: 34 }, { svg: PINE2("#0B211B", "#E8F0EE"), x: 11, w: 24, y: 4 }, { svg: CABIN2, x: 64, w: 104, smoke: true }, { svg: PINE2("#081A15", "#E8F0EE"), x: 90, w: 30 }],
   },
   snowy: {
-    sky: "linear-gradient(180deg, #C9DCF0 0%, #DCE8F5 45%, #EAF1F9 100%)",
-    snow: { n: 30, min: 4, max: 9, glyphs: 5, shadow: true },
-    top: [{ svg: CLOUD, x: 4, y: 64, w: 120, cls: "drift" }, { svg: CLOUD, x: 62, y: 18, w: 90, cls: "drift slow" }],
-    ground: GROUND("#FFFFFF", 80, "#D6E4F2"), groundH: 70,
-    bottom: [{ svg: PINE("#4E7A8C", "#fff"), x: 3, w: 40 }, { svg: SNOWMAN, x: 14, w: 54, cls: "bob" }, { svg: PINE("#3F6878", "#fff"), x: 58, w: 34 }, { svg: SLED, x: 72, w: 74, cls: "sled" }, { svg: PINE("#4E7A8C", "#fff"), x: 92, w: 44 }],
+    sky: "radial-gradient(60% 40% at 80% 8%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #C9D8EA 0%, #DCE6F0 45%, #EDF2F8 100%)",
+    snow: { n: 30, min: 3, max: 8, glyphs: 4, shadow: true }, glow: true,
+    ground: RIDGES("#BCCBDD", "#E3EBF4", "#FFFFFF", 120), groundH: 90,
+    bottom: [{ svg: PINE2("#4F6B7D", "#FFFFFF"), x: 3, w: 28 }, { svg: PINE2("#5E7B8C", "#FFFFFF"), x: 9, w: 20, y: 6 }, { svg: SNOWMAN2, x: 18, w: 50, cls: "bob" },
+      { svg: PINE2("#4F6B7D", "#FFFFFF"), x: 60, w: 24, y: 4 }, { svg: SLED2, x: 72, w: 70, cls: "sled" }, { svg: PINE2("#5E7B8C", "#FFFFFF"), x: 92, w: 30 }],
   },
   beach: {
-    sky: "linear-gradient(180deg, #BFE6F7 0%, #DDF2FA 38%, #FFF6E5 70%, #FFF1D6 100%)",
-    top: [{ svg: SUN, x: 80, y: 6, w: 110, cls: "" }, { svg: GULL, x: 18, y: 70, w: 30, cls: "glide" }, { svg: GULL, x: 30, y: 52, w: 22, cls: "glide slow" }],
-    waves: true, ground: GROUND("#F6DFAE", 60, "#FBE9C4"), groundH: 56,
-    bottom: [{ svg: PALM, x: 1, w: 84 }, { svg: STAR, x: 30, w: 24, y: 6 }, { svg: BALL, x: 48, w: 30, cls: "" }, { svg: UMBRELLA, x: 74, w: 104 }],
+    sky: "linear-gradient(180deg, #F3DCC4 0%, #F6E6D3 32%, #F2EEE6 55%, #E9F1EE 75%, #F6EADB 100%)",
+    top: [{ svg: SUN2, x: 68, y: -10, w: 170 }, { svg: GULL2, x: 16, y: 84, w: 28, cls: "glide" }, { svg: GULL2, x: 27, y: 64, w: 20, cls: "glide slow" }],
+    waves: true, ground: GROUND("#EBD3B0", 60, "#F2E0C4"), groundH: 56,
+    bottom: [{ svg: PALM2, x: 1, w: 86 }, { svg: UMBRELLA2, x: 70, w: 112 }],
   },
   halloween: {
-    sky: "radial-gradient(70% 40% at 85% 6%, #3A2B5A 0%, rgba(58,43,90,0) 70%), linear-gradient(180deg, #1E1530 0%, #160F24 100%)",
-    top: [{ svg: MOON, x: 76, y: 2, w: 110 }, { svg: WEB, x: 0, y: 0, w: 110, corner: true }, { svg: BAT, x: 40, y: 70, w: 36, cls: "flit" }, { svg: BAT, x: 62, y: 120, w: 26, cls: "flit slow" }],
-    ground: GROUND("#2A1F40", 60, "#241A38"), groundH: 54,
-    bottom: [{ svg: PUMPKIN(1, true), x: 8, w: 62 }, { svg: PUMPKIN(), x: 24, w: 40 }, { svg: PUMPKIN(1, true), x: 82, w: 54 }],
+    sky: "radial-gradient(60% 40% at 82% 8%, #33264A 0%, rgba(51,38,74,0) 70%), linear-gradient(180deg, #140F1C 0%, #110C18 100%)",
+    stars: 30, glow: true,
+    top: [{ svg: MOON2, x: 68, y: -6, w: 150 }, { svg: WEB, x: 0, y: 0, w: 96, corner: true }, { svg: BAT2, x: 40, y: 70, w: 32, cls: "flit" }, { svg: BAT2, x: 62, y: 130, w: 22, cls: "flit slow" }],
+    ground: RIDGES("#1E1729", "#18121F", "#120D18", 100), groundH: 76,
+    bottom: [{ svg: TREE_BARE, x: 2, w: 120 }, { svg: PUMPKIN2(true), x: 40, w: 48 }, { svg: PUMPKIN2(), x: 54, w: 32 }, { svg: PUMPKIN2(true), x: 84, w: 44 }],
     fog: true,
   },
 };
@@ -1069,6 +1156,11 @@ function buildScene(theme, anim) {
   (S0.top || []).forEach(o => add(`sc-item ${o.cls || ""}${o.corner ? " corner" : ""}`, `${o.corner ? "left:0" : `left:${o.x}%`};top:calc(${o.y || 0}px + env(safe-area-inset-top));width:calc(${o.w}px * var(--k))`, o.svg));
   if (S0.rays) add("sc-rays");
   if (S0.glow) { add("sc-glow g1"); add("sc-glow g2"); }
+  if (S0.aurora) { add("sc-aurora a1"); add("sc-aurora a2"); }
+  if (S0.stars) for (let i = 0; i < S0.stars; i++) { const st = document.createElement("i"), z = .8 + Math.random() * 1.8; st.className = "star";
+    st.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 55}%;width:${z}px;height:${z}px;animation-delay:${-Math.random() * 6}s;animation-duration:${3 + Math.random() * 4}s`; el.append(st); }
+  if (anim && S0.bokeh) for (let i = 0; i < S0.bokeh; i++) { const k = document.createElement("i"), z = 24 + Math.random() * 60, c = ["217,180,90", "194,59,69", "255,240,210"][i % 3]; k.className = "bokeh";
+    k.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;background:radial-gradient(circle, rgba(${c},.45) 0%, rgba(${c},0) 70%);animation-duration:${40 + Math.random() * 40}s;animation-delay:${-Math.random() * 60}s`; el.append(k); }
   if (S0.shards) for (let i = 0; i < S0.shards; i++) {
     const far = i % 3 !== 0, sz = far ? 18 + Math.random() * 16 : 30 + Math.random() * 18;
     add(`sc-item shard${far ? " far" : ""}`, `left:${(i * 37 + 7) % 92}%;top:${12 + ((i * 53) % 70)}%;width:${sz}px;animation-duration:${26 + Math.random() * 20}s;animation-delay:${-Math.random() * 30}s;--r:${Math.round(Math.random() * 360)}deg`, SHARDS[i % SHARDS.length]);
@@ -1084,8 +1176,8 @@ function buildScene(theme, anim) {
   const mk = (cls, css = "", html = "") => { const d = document.createElement("div"); d.className = cls; d.style.cssText = css; d.innerHTML = html; bot.append(d); return d; };
   if (S0.waves) {
     mk("sc-sea", "");
-    mk("sc-waves w1", `background-image:${svgUrl(WAVE("#7CCDE8"))}`);
-    mk("sc-waves w2", `background-image:${svgUrl(WAVE("#4FB6DA"))}`);
+    mk("sc-waves w1", `background-image:${svgUrl(WAVE("#BFE3E3"))}`);
+    mk("sc-waves w2", `background-image:${svgUrl(WAVE("#93CDD2"))}`);
   }
   if (S0.ground) mk("sc-ground", `height:calc(${S0.groundH}px * var(--k))`, S0.ground);
   (S0.bottom || []).forEach(o => {
@@ -1099,7 +1191,7 @@ function buildScene(theme, anim) {
     const sn = S0.snow;
     for (let i = 0; i < sn.n; i++) {
       const f = document.createElement("i"), glyph = i < sn.glyphs, sz = glyph ? 12 + Math.random() * 8 : sn.min + Math.random() * (sn.max - sn.min);
-      f.className = glyph ? "flake g" : "flake";
+      f.className = (glyph ? "flake g" : "flake") + (!glyph && i % 3 === 0 ? " far" : "");
       if (glyph) f.textContent = "❄";
       f.style.cssText = `left:${Math.random() * 100}%;${glyph ? `font-size:${sz}px` : `width:${sz}px;height:${sz}px`};animation-duration:${10 + Math.random() * 12}s;animation-delay:${-Math.random() * 22}s;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;${sn.shadow ? "--sh:1" : ""}`;
       el.append(f);
@@ -1114,6 +1206,7 @@ function buildScene(theme, anim) {
 }
 
 document.documentElement.style.setProperty("--snowcap", svgUrl(SNOWCAP));
+document.documentElement.style.setProperty("--grain", svgUrl(NOISE));
 function applyTheme() {
   const t = brimlyTheme();
   document.documentElement.dataset.theme = t.theme;
@@ -1126,23 +1219,23 @@ const EMO = { christmas: "🎄", snowy: "❄️", halloween: "🎃", beach: "�
 function prevThemePrefs() { try { return JSON.parse(localStorage.getItem("brimly.themePrev")); } catch { return null; } }
 function renderSeasonBtn() {
   const b = document.getElementById("seasonBtn"); if (!b) return;
-  const t = brimlyTheme(), active = t.theme !== "sea", prev = prevThemePrefs();
+  const t = brimlyTheme(), active = !!EMO[t.theme], prev = prevThemePrefs();
   const back = prev ? (prev.auto !== false ? (t.season === "christmas" && prev.dec === "snowy" ? "snowy" : t.season) : prev.pick) : t.season;
-  const show = active ? t.theme : (back && back !== "sea" ? back : null);
+  const show = active ? t.theme : (back && EMO[back] ? back : null);
   if (!show || !EMO[show]) { b.hidden = true; return; }
   b.hidden = false; b.textContent = EMO[show]; b.classList.toggle("off", !active);
-  const label = active ? `Switch to the regular Sea Glass theme` : `Turn the ${SEASON_NAME[show]} theme back on`;
+  const label = active ? `Switch to your everyday ${SEASON_NAME[t.everyday]} theme` : `Turn the ${SEASON_NAME[show]} theme back on`;
   b.setAttribute("aria-label", label); b.title = label;
 }
 document.getElementById("seasonBtn").onclick = () => {
   const t = brimlyTheme(), cur = themePrefs();
-  if (t.theme !== "sea") {
+  if (EMO[t.theme]) {
     try { localStorage.setItem("brimly.themePrev", JSON.stringify(cur)); } catch {}
-    saveThemePrefs({ ...cur, auto: false, pick: "sea" });
+    saveThemePrefs({ ...cur, auto: false, pick: t.everyday });
     toast(`${SEASON_NAME[t.theme]} theme off. Tap the faded ${EMO[t.theme]} to bring it back.`, () => { saveThemePrefs(cur); });
   } else {
     const prev = prevThemePrefs() || { ...cur, auto: true };
-    saveThemePrefs(prev.auto === false && prev.pick === "sea" ? { ...prev, auto: true } : prev);
+    saveThemePrefs(prev.auto === false && !EMO[prev.pick] ? { ...prev, auto: true } : prev);
   }
 };
 function renderTheme() {
@@ -1152,17 +1245,20 @@ function renderTheme() {
   document.getElementById("thDecWrap").hidden = !t.auto;
   document.getElementById("thDecX").setAttribute("aria-pressed", t.dec === "christmas");
   document.getElementById("thDecS").setAttribute("aria-pressed", t.dec === "snowy");
+  document.querySelectorAll("[data-base]").forEach(b => b.setAttribute("aria-pressed", b.dataset.base === t.base));
   document.getElementById("thAutoTxt").textContent = t.auto
-    ? `Now showing ${SEASON_NAME[t.season]}. October is Halloween, December is Christmas or Snowy, January and February are Snowy, June to August is Beach, and Sea Glass the rest of the year.`
+    ? `Now showing ${SEASON_NAME[t.season]}. October is Halloween, December is Christmas or Snowy, January and February are Snowy, June to August is Beach, and your everyday theme the rest of the year.`
     : "Off. Your chosen theme stays all year.";
   document.getElementById("thList").replaceChildren(...THEMES.map(([id, name, bg, sw, ink]) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "tcard";
     b.setAttribute("aria-pressed", t.theme === id); b.style.cssText = `background:${bg};color:${ink}`;
     b.innerHTML = `<span>${name}</span><span class="sw">${sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
-    b.onclick = () => { saveThemePrefs({ ...themePrefs(), auto: false, pick: id }); renderTheme(); };
+    b.onclick = () => { saveThemePrefs({ ...themePrefs(), auto: false, pick: id, ...(EMO[id] ? {} : { base: id }) }); renderTheme(); };
     return b;
   }));
 }
+document.querySelectorAll("[data-base]").forEach(b => b.onclick = () => { const cur = themePrefs(); saveThemePrefs({ ...cur, base: b.dataset.base, pick: EMO[cur.pick] ? cur.pick : undefined }); renderTheme(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (brimlyTheme().base === "system") applyTheme(); });
 document.getElementById("thAuto").onchange = e => { saveThemePrefs({ ...themePrefs(), auto: e.target.checked }); renderTheme(); };
 document.getElementById("thSnow").onchange = e => { saveThemePrefs({ ...themePrefs(), snow: e.target.checked }); };
 document.getElementById("thDecX").onclick = () => { saveThemePrefs({ ...themePrefs(), dec: "christmas" }); renderTheme(); };
