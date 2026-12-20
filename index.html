@@ -586,6 +586,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.btn.dim{opacity:.5}
 .results li.brands,.brands{display:flex;gap:8px;overflow-x:auto;padding:10px 0;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .brands::-webkit-scrollbar{display:none}
 .brands span{font-size:12px;font-weight:600;color:var(--mute);flex:none;text-transform:uppercase;letter-spacing:.04em}
@@ -902,7 +903,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section class="card">
     <p style="margin:0" id="clCount" role="status">Pick a period.</p>
     <button type="button" class="btn alt" id="clBackup">Download a backup first</button>
-    <button type="button" class="btn danger" id="clGo" disabled>Clear</button>
+    <button type="button" class="btn danger dim" id="clGo">Clear</button>
     <p class="mute" style="margin:0;font-size:13px">This can’t be undone. A backup can be restored from Menu → Backup and export.</p>
   </section>
 </section>
@@ -1032,7 +1033,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-19";
+const APP_VERSION = "2026.12.20-20";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -3236,20 +3237,22 @@ $("xUse").onclick = () => { if (!X) return; $("tCal").value = X.calories; $("tP"
 
 /* ---------- Backup and restore ---------- */
 /* ---------- clear logged data over a period ---------- */
-const CL = { d: null, armed: false };
+const CL = { d: null, armed: false, total: 0, why: "Select a timeframe first.", t: 0 };
 const CL_TABLES = () => [["entries", "eaten_on", $("clEntries").checked, ["food entry", "food entries"]], ["days", "day", $("clDays").checked, ["day of water and notes", "days of water and notes"]], ["weights", "weighed_on", $("clWeights").checked, ["weigh-in", "weigh-ins"]], ["lift_sets", "day", $("clLift").checked, ["logged set", "logged sets"]], ["lift_sessions", "day", $("clLift").checked, ["workout", "workouts"]]].filter(x => x[2]);
 const clStart = () => CL.d ? addDays(todayStr(), -(CL.d - 1)) : "1900-01-01";
 let clSeq = 0;
+// The Clear button stays tappable so it can say what's missing; it only looks dimmed until there's something to clear.
+const clReady = (total, why) => { CL.total = total; CL.why = why; $("clGo").classList.toggle("dim", !total); };
 async function renderClear() {
-  CL.armed = false;
+  CL.armed = false; clearTimeout(CL.t);
   document.querySelectorAll("#clRange button").forEach(b => b.setAttribute("aria-pressed", CL.d !== null && +b.dataset.d === CL.d));
   const md = d => parseDay(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   $("clSpan").textContent = CL.d === null ? "" : CL.d === 0 ? "Everything you’ve ever logged." : CL.d === 1 ? `Today, ${md(todayStr())}.` : `${md(clStart())} to today.`;
-  $("clGo").disabled = true; $("clGo").textContent = "Clear";
-  if (CL.d === null) return $("clCount").textContent = "Pick a period.";
-  const tabs = CL_TABLES(); if (!tabs.length) return $("clCount").textContent = "Pick at least one thing to clear.";
-  if (!navigator.onLine) return $("clCount").textContent = "Clearing needs a connection.";
-  const seq = ++clSeq; $("clCount").textContent = "Counting…";
+  $("clGo").disabled = false; $("clGo").textContent = "Clear";
+  if (CL.d === null) { clReady(0, "Select a timeframe first."); return $("clCount").textContent = "Pick a period."; }
+  const tabs = CL_TABLES(); if (!tabs.length) { clReady(0, "Select at least one thing to clear."); return $("clCount").textContent = "Pick at least one thing to clear."; }
+  if (!navigator.onLine) { clReady(0, "Clearing needs a connection."); return $("clCount").textContent = "Clearing needs a connection."; }
+  const seq = ++clSeq; $("clCount").textContent = "Counting…"; clReady(0, "Still counting, one moment.");
   const counts = await Promise.all(tabs.map(async ([t, col]) => {
     let q = db.from(t).select(col, { count: "exact" }).gte(col, clStart()).lte(col, todayStr());
     if (typeof q.limit === "function") q = q.limit(1);
@@ -3258,18 +3261,26 @@ async function renderClear() {
     return r.count ?? r.data?.length ?? 0;
   }));
   if (seq !== clSeq) return;
-  if (counts.includes(null)) return $("clCount").textContent = "Couldn’t count right now. Check your connection and try again.";
+  if (counts.includes(null)) { clReady(0, "Couldn’t count right now. Check your connection and try again."); return $("clCount").textContent = "Couldn’t count right now. Check your connection and try again."; }
   const total = counts.reduce((a, b) => a + b, 0);
-  $("clCount").textContent = total ? `This removes ${tabs.map(([, , , l], i) => `${fmt(counts[i])} ${counts[i] === 1 ? l[0] : l[1]}`).join(", ")}.` : "Nothing logged in this period.";
-  $("clGo").disabled = !total; $("clGo").textContent = total ? `Clear ${document.querySelector(`#clRange button[data-d="${CL.d}"]`).textContent.toLowerCase()}` : "Clear";
+  $("clCount").textContent = total ? `This removes ${tabs.map(([, , , l], i) => counts[i] ? `${fmt(counts[i])} ${counts[i] === 1 ? l[0] : l[1]}` : "").filter(Boolean).join(", ")}.` : "Nothing logged in this period.";
+  clReady(total, "Nothing logged in this period.");
+  $("clGo").textContent = total ? `Clear ${document.querySelector(`#clRange button[data-d="${CL.d}"]`).textContent.toLowerCase()}` : "Clear";
 }
 document.querySelectorAll("#clRange button").forEach(b => b.onclick = () => { CL.d = +b.dataset.d; renderClear(); });
 ["clEntries", "clDays", "clWeights", "clLift"].forEach(id => $(id).onchange = renderClear);
 $("clBackup").onclick = () => $("bJson").click();
 $("clGo").onclick = async () => {
   if (Q.length) return say("Some offline changes haven’t synced yet. Wait for “All changes synced”, then try again.");
-  if (!CL.armed) { CL.armed = true; $("clGo").textContent = "Tap again to confirm"; return; }
-  if (!confirm(`${$("clCount").textContent} This can’t be undone. Continue?`)) { CL.armed = false; return renderClear(); }
+  if (!CL.total) return say(CL.why);
+  // Two steps: tap Clear, then tap again within 6 seconds to confirm.
+  if (!CL.armed) {
+    CL.armed = true; $("clGo").textContent = `Tap again to clear ${fmt(CL.total)} ${CL.total === 1 ? "item" : "items"}`;
+    say("This can’t be undone. Tap the button again to confirm.");
+    clearTimeout(CL.t); CL.t = setTimeout(() => { if (CL.armed) renderClear(); }, 6000);
+    return;
+  }
+  clearTimeout(CL.t); CL.armed = false;
   $("clGo").disabled = true; $("clGo").textContent = "Clearing…";
   for (const [t, col] of CL_TABLES()) {
     const { error } = await db.from(t).delete().gte(col, clStart()).lte(col, todayStr());
