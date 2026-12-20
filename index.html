@@ -282,17 +282,17 @@ html.desk #tabs button:hover{background:var(--tint)}
 html.desk .sver{display:block;margin-top:auto;text-align:left;padding:0 8px}
 html.desk .screen{padding:24px 0 48px;max-width:1500px;margin:0 auto}
 html.desk #s-today>.ver{display:none}
-html.desk #s-today{display:grid;grid-template-columns:minmax(300px,1fr) minmax(380px,1.35fr) minmax(290px,.95fr);grid-template-areas:"head head head" "left mid right";gap:22px;align-items:start}
+html.desk #s-today{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);grid-template-areas:"head head" "left right" "mid right";gap:18px 28px;align-items:start;grid-template-rows:auto auto 1fr}
 html.desk #s-today .head{grid-area:head;justify-content:flex-start;gap:16px}
 html.desk #s-today .head>div{min-width:260px;text-align:center}
 html.desk .tcol{display:flex;flex-direction:column;gap:14px;min-width:0}
-html.desk .tleft{grid-area:left;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:2px}
+html.desk .tleft{grid-area:left;padding:2px}
 html.desk .tmid{grid-area:mid}
-html.desk .tright{grid-area:right;position:sticky;top:16px}
+html.desk .tright{grid-area:right;position:sticky;top:20px;align-self:start}
 html.desk .tsum{background:var(--card);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 html.desk .chips{flex-wrap:wrap;overflow:visible}
 html.desk .chip{max-width:100%}
-@media (max-width:1279px){html.desk #s-today{grid-template-columns:minmax(300px,1fr) minmax(360px,1.4fr);grid-template-areas:"head head" "left mid" "right mid"}html.desk .tleft{position:static;max-height:none}html.desk .tright{position:static}}
+@media (max-width:1279px){html.desk #s-today{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}}
 html.desk #s-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 html.desk #s-progress>div:first-child,html.desk #s-progress>.seg,html.desk #s-progress>.streak{grid-column:1/-1}
 html.desk #s-progress>.seg{max-width:360px}
@@ -548,6 +548,53 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .ing{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .ing button{height:36px;padding:0 12px;background:var(--card);color:var(--err);border-radius:12px}
 details summary{cursor:pointer;font-weight:600;padding:10px 0}
+
+/* ---------- polish: crisper type, richer glass, depth and motion ---------- */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+#scene::after{opacity:.035}
+h1{font-weight:650;letter-spacing:-.025em}
+h2{letter-spacing:-.015em}
+:is(.card,.mcard,.wcard,.ncard,.lhero,.xcard,.lrow,.lday,.lplan,.lhist,.wkban,html.desk .tsum){
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--g1) 14%,transparent),transparent 42%);
+  box-shadow:inset 0 1px 0 var(--hair),var(--elev)}
+:is(.card,.mcard,.wcard,.ncard,.lhero,.xcard,#tabs,html.desk .tsum){-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.btn{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 88%,#fff),var(--green));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.12),0 6px 16px color-mix(in srgb,var(--green) 28%,transparent);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.btn.alt,.btn.soft,.btn.danger{box-shadow:inset 0 1px 0 var(--hair)}
+.btn.alt,.btn.soft{background-image:none}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.soft{background:var(--tint)}.btn.alt{background:var(--card)}.btn.danger{background:var(--card)}
+input,select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 16%,transparent);outline:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.bar{height:12px;border-radius:6px;gap:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.bar>div{border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#segP{background:linear-gradient(90deg,color-mix(in srgb,var(--peach) 80%,#fff),var(--peach))!important}
+#segC{background:linear-gradient(90deg,color-mix(in srgb,var(--lemon) 80%,#fff),var(--lemon))!important}
+#segF{background:linear-gradient(90deg,color-mix(in srgb,var(--leaf) 80%,#fff),var(--leaf))!important}
+.wbar,.nrow .nb{box-shadow:inset 0 1px 2px rgba(0,0,0,.07)}
+.wbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--water) 70%,#fff),var(--water));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
+.kring{display:none}
+html.desk .tsum{padding:20px 22px;gap:10px}
+html.desk .tsum .bar{display:none}
+html.desk .kring{display:block;position:relative;width:150px;height:150px;margin:2px auto 6px}
+.kring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.kring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.kring .ktrack{stroke:var(--tint)}
+.kring .kfill{stroke:url(#kgr);transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--green) 35%,transparent))}
+.kring .kfill.over{stroke:var(--peach)}
+.kring .kin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kring .kin b{font:650 30px Outfit,sans-serif;letter-spacing:-.03em}
+.kring .kin span{font-size:12px;color:var(--mute)}
+@media (hover:hover){
+  html.desk :is(.mcard,.lrow,.lday,.xcard,.item):hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--hair),0 2px 4px rgba(0,0,0,.06),0 16px 36px rgba(0,0,0,.12)}
+  html.desk :is(.mcard,.lrow,.lday,.xcard,.item){transition:transform .18s ease,box-shadow .25s ease}
+  .btn:hover:not(:disabled){filter:brightness(1.06)}
+}
+html.desk ::-webkit-scrollbar{width:10px;height:10px}
+html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;border:3px solid transparent;background-clip:content-box}
+@media (prefers-reduced-motion:reduce){.bar>div,.wbar i,.kring .kfill,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -619,6 +666,9 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
   <div class="tcol tright">
   <div id="liftToday" class="lplan ltoday" hidden></div>
   <div class="tsum">
+    <div class="kring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="kgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--leaf)"/><stop offset="1" stop-color="var(--green)"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="50" class="ktrack"/><circle cx="60" cy="60" r="50" class="kfill" id="kArc" pathLength="100" stroke-dasharray="0 100"/></svg>
+      <div class="kin"><b id="kPct">0%</b><span>of goal</span></div></div>
     <div class="row" style="justify-content:space-between;align-items:baseline">
       <div style="font:600 24px Outfit,sans-serif"><span id="kcalBig">0</span> <span class="mute" id="kcalOf"></span></div>
       <b style="font-size:14px" id="kcalLeft"></b>
@@ -950,7 +1000,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-14";
+const APP_VERSION = "2026.12.20-15";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2479,6 +2529,7 @@ function renderToday() {
   $("dayTitle").textContent = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long" });
   $("daySub").textContent = longDate(S.day);
   $("kcalBig").textContent = fmt(cal); $("kcalOf").textContent = `of ${fmt(t.calories)} kcal`;
+  { const pc = t.calories ? cal / t.calories * 100 : 0; $("kArc").setAttribute("stroke-dasharray", `${Math.min(100, pc).toFixed(1)} 100`); $("kArc").classList.toggle("over", pc > 105); $("kPct").textContent = `${Math.round(pc)}%`; }
   const left = t.calories - cal;
   $("kcalLeft").textContent = left >= 0 ? `${fmt(left)} left` : `${fmt(-left)} over`;
   const mk = p * 4 + c * 4 + f * 9, scale = mk > 0 ? Math.min(1, cal / t.calories) * 100 / mk : 0;
