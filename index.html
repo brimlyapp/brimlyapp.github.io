@@ -586,6 +586,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.lblbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%}
+.lblbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .raibox{background:var(--tint);border-radius:16px;padding:0 14px}
 .raibox summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer}
 .raibox summary::-webkit-details-marker{display:none}
@@ -978,6 +980,9 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </div></div>
 <div class="sheet" id="foodSheet" hidden><form class="panel" id="foodForm" role="dialog" aria-modal="true" aria-labelledby="fTitle">
   <h2 id="fTitle">New food</h2><p class="smsg" role="status"></p>
+  <button type="button" class="btn soft lblbtn" id="fPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Read the label from a photo</button>
+  <input type="file" id="fPhotoIn" accept="image/*" capture="environment" hidden>
+  <p class="mute" id="fUnsure" style="margin:0;font-size:13px" hidden></p>
   <label>Name<input id="fName" required></label>
   <label>Serving (for example, 1 bar or 100 g)<input id="fServing"></label>
   <label>Barcode (optional)<input id="fBarcode" inputmode="numeric"></label>
@@ -1023,7 +1028,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-17";
+const APP_VERSION = "2026.12.20-18";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2812,8 +2817,40 @@ function openFood(c, barcode, o = {}) {
   $("fMore").open = hasMicro(c?.micros); $("fServing").value = c?.serving || ""; $("fBarcode").value = c?.barcode || barcode || "";
   $("fCal").value = c?.calories ?? ""; $("fP").value = c?.protein ?? ""; $("fC").value = c?.carbs ?? ""; $("fF").value = c?.fat ?? "";
   $("fDelete").hidden = !c; $("foodForm").dataset.id = c?.id || "";
-  openSheet("foodSheet"); $("fName").focus();
+  $("fUnsure").hidden = true; $("fPhoto").hidden = !!c;
+  openSheet("foodSheet"); if (c) $("fName").focus();
 }
+// Label photo: shrink the picture on the phone (faster, cheaper), let AI copy the printed numbers, then you check and save.
+async function shrinkPhoto(file, max = 1600) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+$("fPhoto").onclick = () => { if (!navigator.onLine) return say("Reading a label needs a connection."); $("fPhotoIn").value = ""; $("fPhotoIn").click(); };
+$("fPhotoIn").onchange = async () => {
+  const file = $("fPhotoIn").files?.[0]; if (!file) return;
+  const btn = $("fPhoto"); btn.disabled = true; btn.lastChild.textContent = "Reading the label…"; say("Reading the label…");
+  let data, error;
+  try { ({ data, error } = await db.functions.invoke("food-search", { body: { label: await shrinkPhoto(file), media: "image/jpeg" } })); } catch (e) { error = e; }
+  btn.disabled = false; btn.lastChild.textContent = "Read another photo";
+  if (error) return fail("Couldn’t read the label", error);
+  if (data?.error === "not_configured") return say("Label photos need the Anthropic key in Supabase (Edge Functions → Secrets → ANTHROPIC_API_KEY).");
+  if (data?.error) return say(data.error);
+  const f = data.food;
+  if (f.name && !$("fName").value.trim()) $("fName").value = f.name;
+  if (f.serving) $("fServing").value = f.serving;
+  $("fCal").value = f.calories; $("fP").value = f.protein; $("fC").value = f.carbs; $("fF").value = f.fat;
+  LABEL_MICRO.forEach(([k]) => { if (f.micros?.[k] !== undefined) $("fm_" + k).value = f.micros[k]; });
+  $("fMore").open = hasMicro(f.micros);
+  $("fUnsure").hidden = !f.unsure; $("fUnsure").textContent = f.unsure ? `Double-check: ${f.unsure}` : "";
+  say(f.name ? "Filled in from the label. Check the numbers, then save." : "Filled in from the label. Add a name, check the numbers, then save.");
+  if (!$("fName").value.trim()) $("fName").focus();
+};
 $("foodForm").onsubmit = async ev => {
   ev.preventDefault();
   const row = { name: $("fName").value.trim(), serving: $("fServing").value.trim() || null, barcode: $("fBarcode").value.replace(/\D/g, "") || null,
@@ -2854,7 +2891,9 @@ $("rAiGo").onclick = async () => {
   if (!$("rName").value.trim()) $("rName").value = rc.name;
   $("rServ").value = rc.servings; if (rc.serving) $("rServDesc").value = rc.serving;
   $("rAiNote").hidden = !rc.notes; $("rAiNote").textContent = rc.notes ? `AI assumptions: ${rc.notes}` : "";
-  $("rAiBox").open = false; renderRecipe(); say(`Done: ${rc.ingredients.length} ingredients. Check the servings, then save.`);
+  const nU = rc.ingredients.filter(i => i.src === "usda").length;
+  $("rAiBox").open = false; renderRecipe();
+  say(`Done: ${nU} of ${rc.ingredients.length} ingredients use USDA’s measured numbers${nU < rc.ingredients.length ? "; the rest are AI estimates" : ""}. Check the servings, then save.`);
 };
 const recipeSearch = makeSearcher($("rQ"), $("rResults"), f => openEntry({ title: "Add ingredient", meal: null, name: f.name, food: f, saveLabel: "Add ingredient", onSave: addIngredient }));
 async function addIngredient(row) { R.ingredients.push({ name: row.name, calories: row.calories, protein: row.protein, carbs: row.carbs, fat: row.fat, ...(row.micros ? { micros: row.micros } : {}) }); recipeSearch.clear(); renderRecipe(); return true; }
@@ -2868,7 +2907,7 @@ function openRecipe(r) {
 }
 function renderRecipe() {
   $("rIngs").replaceChildren(...(R.ingredients.length ? R.ingredients.map((i, ix) => h("div", { class: "ing" },
-    h("div", {}, i.name, i.ai ? h("span", { class: "rtag" }, "AI") : null, h("small", { class: "mute", style: "display:block" }, `${fmt(num(i.calories))} kcal · P ${r1(num(i.protein))} · C ${r1(num(i.carbs))} · F ${r1(num(i.fat))}`)),
+    h("div", {}, i.name, i.ai ? h("span", { class: "rtag", title: i.usda_name ? `USDA: ${i.usda_name}` : "AI estimate" }, i.src === "usda" ? "USDA" : "AI est.") : null, h("small", { class: "mute", style: "display:block" }, `${fmt(num(i.calories))} kcal · P ${r1(num(i.protein))} · C ${r1(num(i.carbs))} · F ${r1(num(i.fat))}`)),
     h("button", { type: "button", "aria-label": `Remove ${i.name}`, onclick: () => { R.ingredients.splice(ix, 1); renderRecipe(); } }, "Remove")))
     : [h("p", { class: "mute", style: "margin:6px 0" }, "No ingredients yet. Search below or add one by hand.")]));
   const t = ingTotals(R.ingredients), s = num($("rServ").value) || 1;
