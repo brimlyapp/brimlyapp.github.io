@@ -2,8 +2,8 @@
 // - The app page and config: network first, so updates arrive as soon as you're online; saved copy when offline.
 // - Libraries, fonts and icons: saved copy first (they never change at the same address).
 // - Your data (Supabase) and food search are never cached here; the app keeps its own offline copy and queue.
-const CACHE = "brimly-v1";
-const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./favicon-32.png",
+const CACHE = "brimly-v2";
+const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon.svg?v=2", "./icon-180.png?v=2", "./icon-192.png?v=2", "./favicon-32.png?v=2",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
   "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"];
 

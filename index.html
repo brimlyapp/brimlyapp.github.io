@@ -5,12 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Brimly">
-<meta name="theme-color" content="#E3F4F1">
+<meta name="theme-color" content="#0B121B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brimly">
+<meta property="og:title" content="Brimly">
+<meta property="og:description" content="Food, hydration and lifting, all in one calm place.">
+<meta property="og:url" content="https://brimly.fit/">
+<meta property="og:image" content="https://brimly.fit/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brimly.fit/og.png">
 <script>
 // Theme: picked by hand, or by the calendar (October Halloween, December Christmas or Snowy, January-February Snowy, June-August Beach).
 function brimlyTheme() {
   let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.theme")) || {}; } catch (e) {}
-  const mode = ["light", "dark", "system"].includes(p.mode) ? p.mode : "system", light = p.light === "beach" ? "beach" : "snowy";
+  const mode = ["light", "dark", "system"].includes(p.mode) ? p.mode : "dark", light = p.light === "beach" ? "beach" : "snowy";
   const dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return { mode, light, dark, snow: p.snow !== false, theme: dark ? "midnight" : light };
 }
@@ -27,9 +37,9 @@ brimlyZoom(brimlyLayout().desk);
 </script>
 <title>Brimly</title>
 <meta name="description" content="Brimly: food, macros, hydration and lifting in one place.">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,11 +203,11 @@ html.desk .prow.two{flex-wrap:nowrap}html.desk .prow.two .pmain{flex:1}
 .err{color:var(--err)}
 
 .auth{padding:36px 0 40px;gap:18px;position:relative}
-.auth::before,.auth::after{content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none}
+.auth::before,.auth::after{content:none}
 .auth::before{width:320px;height:320px;background:var(--tint);top:-110px;right:-90px}
 .auth::after{width:240px;height:240px;background:var(--lemon);opacity:.2;bottom:-70px;left:-80px}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.hero img{border-radius:20px;box-shadow:0 8px 22px #177F7A33}
+.hero img{border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35),0 0 40px rgba(53,194,174,.18)}
 .hero h1{font-size:40px;letter-spacing:-1px;margin-top:6px}
 .hero p{margin:0;color:var(--mute);max-width:280px}
 .feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -610,7 +620,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <section id="authView" class="screen auth">
   <div class="hero">
-    <img src="icon.svg" width="76" height="76" alt="">
+    <img src="icon.svg?v=2" width="76" height="76" alt="">
     <h1>Brimly</h1>
     <p>Food, hydration and lifting, all in one calm place.</p>
   </div>
@@ -906,7 +916,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </div>
 </div>
 
-<nav id="tabs" hidden aria-label="Main"><div class="sbrand"><img src="icon.svg" alt="" width="34" height="34">Brimly</div><div class="tbtns"></div><p class="ver sver" data-ver></p></nav>
+<nav id="tabs" hidden aria-label="Main"><div class="sbrand"><img src="icon.svg?v=2" alt="" width="34" height="34">Brimly</div><div class="tbtns"></div><p class="ver sver" data-ver></p></nav>
 
 <!-- SHEETS -->
 <div id="restBar" hidden role="timer" aria-live="polite">
@@ -1013,7 +1023,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-16";
+const APP_VERSION = "2026.12.20-17";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
