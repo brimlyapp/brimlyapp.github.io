@@ -586,6 +586,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.results li.brands,.brands{display:flex;gap:8px;overflow-x:auto;padding:10px 0;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.brands::-webkit-scrollbar{display:none}
+.brands span{font-size:12px;font-weight:600;color:var(--mute);flex:none;text-transform:uppercase;letter-spacing:.04em}
+.results .brands button,.brands button{flex:none;width:auto;text-align:center;height:32px;padding:0 12px;border-radius:16px;background:var(--tint);color:var(--ink);font-size:14px;font-weight:500;border:1px solid var(--line);white-space:nowrap}
 .lblbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%}
 .lblbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .raibox{background:var(--tint);border-radius:16px;padding:0 14px}
@@ -1028,7 +1032,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-18";
+const APP_VERSION = "2026.12.20-19";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2341,7 +2345,7 @@ const usdaToFood = f => {
   return {
     id: f.id, type: f.type,
     name: f.brand ? `${f.name} (${f.brand})` : f.name, unit: "g", denom: 100, per: f.per100, tag: f.type === "OFF" ? "Store item" : f.type === "FS" ? "fatsecret" : f.brand ? "" : "Generic", fs: f.type === "FS",
-    portions: sv ? [{ label: "serving", note: sv.household || "", grams: sv.size }] : [], micro: hasMicro(f.micro) ? f.micro : null,
+    portions: sv ? [sv.natural ? { label: String(sv.household).replace(/^1\s+/, ""), grams: sv.size } : { label: "serving", note: sv.household || "", grams: sv.size }] : [], micro: hasMicro(f.micro) ? f.micro : null,
     sub: sv ? servingLine(sv.household, f.per100, sv.size / 100) : "Pick medium, cup, slice and more"
   };
 };
@@ -2395,7 +2399,8 @@ function makeSearcher(input, list, onPick, onMissing = null) {
       if (error) { let m = error.message; try { m = (await error.context.json()).error || (error.context.status + " " + m); } catch {} return say("Search failed: " + m); }
       if (data?.error) return say("Search failed: " + data.error);
       if (!Array.isArray(data?.foods)) return say("Search failed: the function sent an unexpected reply. Its code probably isn’t food-search.ts.");
-      foods = data.foods.map(usdaToFood); if (!data.warn) cache.set(key, foods); else foods.warn = data.warn;
+      foods = data.foods.map(usdaToFood); foods.brands = Array.isArray(data.brands) ? data.brands : [];
+      if (!data.warn) cache.set(key, foods); else foods.warn = data.warn;
     }
     if (mine !== seq) return;
     const all = [...local(q), ...foods];
@@ -2406,6 +2411,8 @@ function makeSearcher(input, list, onPick, onMissing = null) {
       h("li", { class: "miss" }, h("button", { type: "button", onclick: () => onMissing(q) }, `Can’t find it? Add “${q}” from the label`, h("small", {}, "Saved to My foods, so it shows up in search next time."))),
       hasFs ? h("li", { class: "fsattr" }, h("a", { href: "https://www.fatsecret.com", target: "_blank", rel: "noopener" }, "Powered by fatsecret")) : null] : null;
     renderResults(list, all, onPick, 5, tail);
+    if (foods.brands?.length) list.prepend(h("li", { class: "brands" }, h("span", {}, "Brands"),
+      ...foods.brands.map(b => h("button", { type: "button", onclick: () => { input.value = `${b} ${q}`; input.focus(); run(input.value.trim()); } }, b))));
     if (onMissing && looksLikeMeal(q)) list.prepend(h("li", { class: "miss" }, h("button", { type: "button", onclick: () => parseMeal(q) }, `Log each food in “${q}”`, h("small", {}, "Splits it into separate items you can review first."))));
   }
   input.addEventListener("input", () => {
@@ -2456,9 +2463,10 @@ function openEntry(o) {
         getPortions(f).then(list => {
           if (E !== mine || !list.length) return;
           const cur = E.touched ? E.units[+$("eUnit").value]?.label : null;
-          E.units = [...own, ...list.map(p => ({ ...p })), { label: "grams", grams: 1, g: true }];
+          const have = new Set(own.map(p => p.label.toLowerCase()));
+          E.units = [...own, ...list.filter(p => !have.has(p.label.toLowerCase())).map(p => ({ ...p })), { label: "grams", grams: 1, g: true }];
           fillUnits(cur);
-          if (!E.touched) { $("eUnit").value = String(own.length); $("eAmt").value = 1; }
+          if (!E.touched) { $("eUnit").value = "0"; $("eAmt").value = 1; }
           scaleEntry();
         });
       }
