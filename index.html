@@ -295,8 +295,8 @@ html.desk #tabs button:hover{background:var(--tint)}
 html.desk .sver{display:block;margin-top:auto;text-align:left;padding:0 8px}
 html.desk .screen{padding:24px 0 48px;max-width:1500px;margin:0 auto}
 html.desk #s-today>.ver{display:none}
-html.desk #s-today{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);grid-template-areas:"head head" "left right" "mid right";gap:18px 28px;align-items:start;grid-template-rows:auto auto 1fr}
-html.desk #s-today .head{grid-area:head;justify-content:flex-start;gap:16px}
+html.desk #s-today{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);grid-template-areas:"head right" "left right" "mid right";gap:18px 28px;align-items:start;grid-template-rows:auto auto 1fr}
+html.desk #s-today .head{grid-area:head;justify-content:center;gap:28px}
 html.desk #s-today .head>div{min-width:260px;text-align:center}
 html.desk .tcol{display:flex;flex-direction:column;gap:14px;min-width:0}
 html.desk .tleft{grid-area:left;padding:2px}
@@ -1122,7 +1122,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-26";
+const APP_VERSION = "2026.12.20-27";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
