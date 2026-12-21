@@ -1100,7 +1100,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-23";
+const APP_VERSION = "2026.12.20-24";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2444,6 +2444,9 @@ function renderResults(list, items, onPick, limit = 5, tail = null) {
 const EST_RE = /^\s*(?:estimate|est|e)\s*:\s*(.*)$/i;
 function makeSearcher(input, list, onPick, onMissing = null) {
   let seq = 0, timer; const cache = new Map();
+  const lsGet = k => { try { const all = JSON.parse(localStorage.getItem("brimly.sc") || "{}"), x = all[k]; return x && Date.now() - x.t < 864e5 ? x : null; } catch { return null; } };
+  const lsPut = (k, data) => { try { const all = JSON.parse(localStorage.getItem("brimly.sc") || "{}"); all[k] = { t: Date.now(), foods: data.foods, brands: data.brands || [] };
+    const keys = Object.keys(all).sort((a, b) => all[b].t - all[a].t); keys.slice(60).forEach(x => delete all[x]); localStorage.setItem("brimly.sc", JSON.stringify(all)); } catch {} };
   const local = q => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = n => words.every(w => n.toLowerCase().includes(w));
     return [...S.foods.filter(f => hit(f.name)).map(customToFood), ...S.recipes.filter(r => hit(r.name)).map(recipeToFood)];
@@ -2463,6 +2466,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     if (!navigator.onLine) return say(loc.length ? "Offline: showing My foods and recipes. The food database needs a connection; quick picks and Quick add work offline." : "You’re offline. The food database needs a connection. Use your quick picks, saved meals or Quick add.");
     const key = q.toLowerCase(), mine = ++seq;
     let foods = cache.get(key);
+    if (!foods) { const x = lsGet(key); if (x) { foods = x.foods.map(usdaToFood); foods.brands = x.brands; cache.set(key, foods); } }
     if (!foods) {
       say("Searching…");
       let data, error;
@@ -2475,7 +2479,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
       if (data?.error) return say("Search failed: " + data.error);
       if (!Array.isArray(data?.foods)) return say("Search failed: the function sent an unexpected reply. Its code probably isn’t food-search.ts.");
       foods = data.foods.map(usdaToFood); foods.brands = Array.isArray(data.brands) ? data.brands : [];
-      if (!data.warn) cache.set(key, foods); else foods.warn = data.warn;
+      if (!data.warn) { cache.set(key, foods); lsPut(key, data); } else foods.warn = data.warn;
     }
     if (mine !== seq) return;
     const all = [...local(q), ...foods];
@@ -2494,7 +2498,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     clearTimeout(timer); seq++;
     const q = input.value.trim();
     if (q.length < 2) { list.replaceChildren(); return say(); }
-    timer = setTimeout(() => run(q), q.length < 3 ? 0 : 450);
+    timer = setTimeout(() => run(q), q.length < 3 ? 0 : 300);
   });
   return { run, clear() { seq++; clearTimeout(timer); input.value = ""; list.replaceChildren(); } };
 }
@@ -2659,7 +2663,8 @@ function renderToday() {
           onclick: () => { open ? S.open.delete(m) : S.open.add(m); renderToday(); } },
           h("span", { class: "mname" }, m, ic(ICON.down)),
           h("span", { class: "msum" }, `${fmt(k)} kcal · ${rows.length} ${rows.length === 1 ? "item" : "items"}`),
-          h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", "C", sum(rows, "carbs")), mac("var(--leaf)", "F", sum(rows, "fat"))))
+          h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", "C", sum(rows, "carbs")), mac("var(--leaf)", "F", sum(rows, "fat")),
+            rows.some(x => x.micros?.fiber !== undefined) ? mac("var(--water)", "Fiber", Math.round(rows.reduce((a, x) => a + num(x.micros?.fiber), 0) * 10) / 10) : null))
       : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, m), h("span", { class: "msum" }, "Nothing yet"));
     const head = h("div", { class: "mhead" }, left, h("div", { class: "acts" },
       rows.length ? null : h("button", { type: "button", class: "copy", title: "Copy from yesterday", "aria-label": `Copy ${m} from yesterday`, onclick: () => copyYesterday(m) }, ic(ICON.copy)),
@@ -2763,7 +2768,7 @@ function entryRow(x) {
     h("button", { type: "button", class: "emain", onclick: () => editEntry(x), "aria-label": `Edit ${x.name}` },
       h("div", { class: "nm" }, name),
       sub ? h("div", { class: "sub" }, sub) : null,
-      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", "C", x.carbs), mac("var(--leaf)", "F", x.fat)),
+      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", "C", x.carbs), mac("var(--leaf)", "F", x.fat), x.micros?.fiber !== undefined ? mac("var(--water)", "Fiber", x.micros.fiber) : null),
       h("div", { class: "cal" }, fmt(num(x.calories)), h("small", {}, "kcal"))),
     h("button", { type: "button", class: "del", title: "Remove", "aria-label": `Remove ${name}`, onclick: () => quickDelete(x) }, ic('<path d="M5 12h14"/>')));
 }
