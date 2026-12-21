@@ -454,6 +454,11 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .wbar i{display:block;height:100%;background:var(--water);border-radius:5px;transition:width .2s}
 .wbtns{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:8px}
 .wbtns .btn{height:42px;padding:0;font-size:15px}
+.flhead{display:flex;align-items:center;gap:8px}
+.flhead .msum{flex:1;min-width:0}
+.flbtns{display:flex;gap:6px;flex:none}
+.flbtns .btn{height:36px;padding:0 12px;font-size:14px;border-radius:18px}
+.wgoal{margin-top:0!important}
 .wbtns.two{grid-template-columns:1fr 1fr}
 #fluCard{cursor:pointer}
 .linkb{background:none;border:0;padding:2px 0;height:auto;color:var(--link);font-weight:600;font-size:14px;cursor:pointer}
@@ -527,6 +532,27 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+.mtodayh{display:flex;align-items:center;gap:8px;width:100%;background:none;padding:2px 0;height:auto;color:var(--ink);font-size:14px;text-align:left}
+.mtodayh .mute{flex:1;font-size:13px;text-align:right}
+.mtodayh svg{transition:transform .15s;flex:none;color:var(--mute)}
+.mtodayh[aria-expanded=false] svg{transform:rotate(-90deg)}
+/* Phones: compact meal cards and fluids, to fit more of the day on screen */
+html:not(.desk) #meals{gap:8px!important}
+html:not(.desk) .mcard{border-radius:16px;padding:0 12px}
+html:not(.desk) .mcard .mhead{padding:8px 0;gap:6px}
+html:not(.desk) .mcard:not(.open) .mtoggle{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+html:not(.desk) .mname{font-size:16px}
+html:not(.desk) .mname svg{width:15px;height:15px}
+html:not(.desk) .mcard:not(.open) .msum{font-size:13px}
+html:not(.desk) .mcard:not(.open) .mmac{gap:7px;font-size:12px}
+html:not(.desk) .mcard:not(.open) .mmac span{gap:3px}
+html:not(.desk) .mcard:not(.open) .mmac i{width:6px;height:6px}
+html:not(.desk) .mcard .acts button{width:34px;height:34px}
+html:not(.desk) #fluCard{padding:10px 12px;gap:6px;border-radius:16px}
+html:not(.desk) #fluCard .wtitle{font-size:16px}
+html:not(.desk) #fluCard .wgoal{display:none}
+html:not(.desk) #fluCard .wbar{height:6px}
+html:not(.desk) #fluCard .flfood{display:none}
 .mchip{height:36px;padding:0 14px;border-radius:18px;background:var(--card);color:var(--mute);font-weight:500;font-size:14px;border:2px solid transparent}
 .mchip[aria-pressed=true]{background:var(--tint);color:var(--link);font-weight:700;border-color:var(--link)}
 .mtoggle{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:2px 0;border-radius:10px}
@@ -591,6 +617,8 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .mbtn:disabled{opacity:.6;cursor:default}
 .mbtn .ico{width:36px;height:36px;border-radius:18px;background:var(--tint);color:var(--link);display:flex;align-items:center;justify-content:center;flex:none}
 .mbtn .lbl{flex:1}
+.mbtn.mswitch{justify-content:flex-start;font-weight:500;cursor:pointer;font-size:16px;padding:0 6px;color:var(--ink)}
+.mbtn.mswitch .tog{transform:scale(.85);transform-origin:right center}
 .mbtn .ch{color:var(--mute);display:flex}
 
 .dots{display:flex;gap:8px}
@@ -801,7 +829,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="kbd">Shortcuts: / search · ← → change day · N quick add</p>
   </div>
   <div class="tcol tmid">
-  <div class="row" style="justify-content:space-between"><b style="font-size:14px">Meals today</b><span class="mute">Tap to show or hide</span></div>
+  <button type="button" class="mtodayh" id="mChipsToggle" aria-expanded="true" aria-controls="mealChips"><b>Meals today</b><span class="mute" id="mChipsHint">Choose which meals to show</span>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
   <div id="meals" class="stack" style="gap:14px"></div>
   </div>
@@ -822,10 +851,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div id="weekBanner" class="wkban" hidden></div>
   <section id="tipCard" class="ncard tipcard" aria-label="Tip" hidden></section>
   <section class="wcard" id="fluCard" aria-label="Fluids">
-    <div class="row" style="justify-content:space-between;align-items:baseline"><b class="wtitle">Fluids</b><span class="msum" id="wSum"></span></div>
-    <button type="button" class="wgoal" id="wGoalBtn"></button>
+    <div class="flhead"><b class="wtitle">Fluids</b><span class="msum" id="wSum"></span>
+      <span class="flbtns"><button type="button" class="btn soft" data-water="-1" id="wMinus"></button><button type="button" class="btn soft" data-water="1" id="wPlus"></button></span></div>
     <div class="wbar" aria-hidden="true"><i id="wFill"></i></div>
-    <div class="wbtns two"><button type="button" class="btn soft" data-water="-1" id="wMinus"></button><button type="button" class="btn soft" data-water="1" id="wPlus"></button></div>
+    <button type="button" class="wgoal" id="wGoalBtn"></button>
     <p class="flfood" id="fluFood" hidden></p>
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
@@ -1243,7 +1272,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-37";
+const APP_VERSION = "2026.12.21-38";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1590,6 +1619,7 @@ const ICON = {
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0"/>',
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
   pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
   out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'
@@ -1661,6 +1691,9 @@ function say(t = "") {
   const target = open ? open.querySelector(".smsg") : !$("authView").hidden ? $("authMsg") : (!$("scanner").hidden ? $("scanMsg") : S.tab === "today" && !$("appView").hidden ? $("findMsg") : $("msg"));
   target.textContent = t;
   target.classList.toggle("err", ERR.test(t));
+  // Confirmations ("Added to Lunch.") fade after 7 seconds; problems stay until the next action. Progress ("…") stays until replaced.
+  clearTimeout(say.t);
+  if (t && !ERR.test(t) && !/…$/.test(t)) say.t = setTimeout(() => { if (target.textContent === t) target.textContent = ""; }, 7000);
 }
 function fail(what, error) {
   const m = error?.message || String(error);
@@ -1858,10 +1891,11 @@ function renderFluids() {
   $("fluGoalBox").replaceChildren(
     h("div", { class: "flgoal" }, h("span", {}, h("b", {}, `${volTxt(total)} of ${volTxt(goal)}`), h("span", { class: "mute" }, ` · ${Math.min(999, Math.round(total / goal * 100))}%`)),
       h("button", { type: "button", class: "linkb", onclick: () => { closeSheet("fluSheet"); show("targets"); setTimeout(() => $("tWater").focus(), 200); } }, "Change goal")),
+    foodMl > 0 ? h("p", { style: "margin:0;font-size:13px" }, `Including water from food: ${volTxt(total + foodMl)} today.`) : null,
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, WATER_SET ? (sg && sg.oz !== WATER_GOAL ? `Your goal. Suggested for you: ${volTxt(sg.oz * ML_OZ)}.` : "Your goal.") : sg ? `Suggested for you: ${sg.why}. Set your own in Menu → Targets and goals.` : "Set your own goal in Menu → Targets and goals."));
   const step = UNITS === "metric" ? "250 ml" : "8 oz";
-  $("wMinus").textContent = `− ${step} water`; $("wMinus").setAttribute("aria-label", `Remove ${step} of water`);
-  $("wPlus").textContent = `+ ${step} water`;
+  $("wMinus").textContent = "−"; $("wMinus").setAttribute("aria-label", `Remove ${step} of water`);
+  $("wPlus").textContent = `+ ${step}`; $("wPlus").setAttribute("aria-label", `Add ${step} of water`);
   // breakdown: water first, then each drink with its fluid and hydration grade
   const pend = drinks.filter(d => !d.f).length;
   const row = (name, ml, g, note) => h("div", { class: "flrow", title: g[2] }, h("span", {}, name), h("b", {}, ml == null ? "…" : volTxt(ml)), h("span", { class: `grade g${g[0]}` }, g[1]), note || null);
@@ -3196,7 +3230,10 @@ $("find").onsubmit = ev => {
 $("prevDay").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
 $("nextDay").onclick = () => { S.day = addDays(S.day, 1); loadEntries(); loadDay(); };
 $("manualAdd").onclick = () => openEntry({ title: "Quick add", meal: S.meal, name: "", onSave: addToLog });
-const renderAdding = () => $("addingTo").textContent = `Adding to ${S.meal}`;
+$("mChipsToggle").onclick = () => { const o = $("mChipsToggle").getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("brimly.mchips", o ? "1" : "0"); } catch {} renderToday(); };
+// "Adding to Breakfast" shows when you pick a meal, then fades after 8 seconds.
+let addingTimer = null;
+const renderAdding = () => { $("addingTo").textContent = `Adding to ${S.meal}`; clearTimeout(addingTimer); addingTimer = setTimeout(() => $("addingTo").textContent = "", 8000); };
 
 function renderToday() {
   const t = S.targets, e = S.entries, cal = sum(e, "calories"), p = sum(e, "protein"), c = sum(e, "carbs"), f = sum(e, "fat");
@@ -3212,9 +3249,12 @@ function renderToday() {
     const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips();
+  renderNutrients(); renderFluids(); renderTips();
   if (!$("daySheet").hidden) renderDaySummary(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
+  { let o = true; try { o = localStorage.getItem("brimly.mchips") !== "0"; } catch {}
+    $("mealChips").hidden = !o; $("mChipsToggle").setAttribute("aria-expanded", String(o));
+    $("mChipsHint").textContent = o ? "Choose which meals to show" : `${shown.length} of ${MEALS.length} shown`; }
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
@@ -3224,14 +3264,14 @@ function renderToday() {
       ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${m}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
           onclick: () => { open ? S.open.delete(m) : S.open.add(m); renderToday(); } },
           h("span", { class: "mname" }, m, ic(ICON.down)),
-          h("span", { class: "msum" }, `${fmt(k)} kcal · ${rows.length} ${rows.length === 1 ? "item" : "items"}`),
+          h("span", { class: "msum" }, `${fmt(k)} kcal · ${rows.length}${document.documentElement.classList.contains("desk") || open ? ` ${rows.length === 1 ? "item" : "items"}` : ""}`),
           h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", "C", sum(rows, "carbs")), mac("var(--leaf)", "F", sum(rows, "fat")),
             rows.some(x => x.micros?.fiber !== undefined) ? mac("var(--water)", "Fiber", Math.round(rows.reduce((a, x) => a + num(x.micros?.fiber), 0) * 10) / 10) : null))
       : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, m), h("span", { class: "msum" }, "Nothing yet"));
     const head = h("div", { class: "mhead" }, left, h("div", { class: "acts" },
       rows.length ? null : h("button", { type: "button", class: "copy", title: "Copy from yesterday", "aria-label": `Copy ${m} from yesterday`, onclick: () => copyYesterday(m) }, ic(ICON.copy)),
       h("button", { type: "button", class: "plus", "aria-label": `Add to ${m}`, onclick: goAdd }, ic(ICON.plus))));
-    return h("section", { class: "mcard", "aria-label": m }, head, ...(open ? [...rows.map(entryRow),
+    return h("section", { class: "mcard" + (open ? " open" : ""), "aria-label": m }, head, ...(open ? [...rows.map(entryRow),
       h("div", { class: "msave" }, h("button", { type: "button", onclick: () => saveMealFrom(m) }, rows.length > 1 ? "Save these as a meal" : "Save as a meal"))] : []));
   }));
 }
@@ -4127,23 +4167,21 @@ async function delWeight(w) {
 function mbtn(icon, label, o = {}) {
   return h("button", { type: "button", class: "mbtn", disabled: !!o.soon, onclick: o.go }, h("span", { class: "ico" }, ic(ICON[icon])), h("span", { class: "lbl" }, label, o.soon ? h("span", { class: "tag" }, "Coming later") : null), o.soon ? null : h("span", { class: "ch" }, ic(ICON.chev)));
 }
+// A menu row with an on/off switch at the end, same look as the other rows.
+const mswitch = (icon, label, id, on, change) => h("label", { class: "mbtn switch mswitch" }, h("span", { class: "ico" }, ic(ICON[icon])), h("span", { class: "lbl" }, label),
+  h("input", { type: "checkbox", id, checked: on, onchange: change }), h("span", { class: "tog", "aria-hidden": "true" }));
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") })),
-  grp("Daily tip", h("div", { class: "betarow" },
-    h("label", { class: "switch" }, h("span", {}, "Show a tip every day"),
-      h("input", { type: "checkbox", id: "tipToggle", checked: tipsOn(), onchange: e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "Daily tip is on." : "Daily tip is off."); } }), h("span", { class: "tog", "aria-hidden": "true" })),
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "One short tip on Today each day, from simple to advanced. ✕ hides it until tomorrow."))),
-  grp("Beta features", h("div", { class: "betarow" },
-    h("label", { class: "switch" }, h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")),
-      h("input", { type: "checkbox", id: "liftToggle", checked: liftOn(), onchange: e => setLift(e.target.checked) }), h("span", { class: "tog", "aria-hidden": "true" })),
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Workouts, gym mode, cardio and training insights. Turning it off only hides them; your plan and history are kept."))),
+  grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+    mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
-  } })));
+  } })),
+  grp("Beta features", mswitch("lift", h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
+    h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Workouts, gym mode, cardio and training insights. Turning it off only hides them; your plan and history are kept.")));
 
 /* ---------- Targets and TDEE ---------- */
 $("tBasis").onchange = () => {
