@@ -1126,7 +1126,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-30";
+const APP_VERSION = "2026.12.20-31";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2680,7 +2680,7 @@ function renderToday() {
     const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderTips(); queueClassify(); if (typeof renderWeekBanner === "function") renderWeekBanner();
+  renderAdding(); renderNutrients(); renderTips(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
   $("meals").replaceChildren(...shown.map(m => {
@@ -2871,9 +2871,7 @@ function renderMacro() {
         h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Saturated fat limit: ${LIMITS[1][3]} g a day.`));
     }
     const missing = e.filter(x => !MX_NEEDS[k].every(z => x.micros?.[z] !== undefined));
-    if (missing.length) parts.push(h("div", { class: "row", style: "justify-content:space-between;align-items:center" },
-      h("p", { class: "mute", style: "margin:0;font-size:13px;flex:1" }, `${missing.length} ${missing.length === 1 ? "item doesn’t" : "items don’t"} list this detail.`),
-      h("button", { type: "button", class: "btn soft sm", onclick: ev => aiFill(ev.target) }, "✨ Estimate with AI")));
+    if (missing.length) parts.push(h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Filling in details for ${missing.length} ${missing.length === 1 ? "item" : "items"}…`));
   }
   const top = [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 6);
   $("mxBody").replaceChildren(...[
@@ -2885,32 +2883,35 @@ function renderMacro() {
     top.length ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(x => h("div", { class: "frow" }, h("span", {}, splitEntry(x.name).name), h("b", {}, `${nfmt(num(x[k]))} g · ${Math.round(num(x[k]) / tot * 100)}%`)))) : h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet today."),
   ].filter(Boolean));
 }
-// AI fills only what an item is missing (fiber, sugars, fat types, sodium) and marks it as an estimate. Logged calories and macros never change.
-async function aiFill(btn) {
-  const K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium",
-    "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate"];
-  const todo = S.entries.filter(x => K.some(z => x.micros?.[z] === undefined) && num(x.calories) > 0).slice(0, 20);
-  if (!todo.length) return say("Every item already has these details.");
-  if (!navigator.onLine) return say("Estimating needs a connection.");
-  const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "Estimating…"; }
-  let data, error;
-  try { ({ data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat })) } })); } catch (er) { error = er; }
-  if (btn) { btn.disabled = false; btn.textContent = label; }
-  if (error) return fail("Couldn’t estimate", error);
-  if (data?.error) return say(data.error === "not_configured" ? "AI needs the Anthropic key in Supabase." : data.error);
-  let n = 0;
-  for (const r of data.items || []) {
-    const x = todo[r.i]; if (!x) continue;
-    const m = { ...(x.micros || {}) }, added = [];
-    for (const [z, v] of Object.entries(r.est || {})) if (m[z] === undefined) { m[z] = v; added.push(z); }
-    if (!added.length) continue;
-    m.est = [...new Set([...(m.est || []), ...added])];
-    x.micros = m; n++;
-    await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
-  }
-  renderToday(); if (!$("macroSheet").hidden) renderMacro();
-  say(n ? `Added AI estimates to ${n} ${n === 1 ? "item" : "items"}. They’re marked “AI est.”` : "Nothing to add.");
+// Automatic: items without nutrient data get USDA's measured values for the matching plain food (scaled to the amount eaten),
+// and AI estimates only what USDA can't cover. Runs in the background after logging; nothing to press.
+const FILL_K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium",
+  "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate"];
+const needsFill = x => num(x.calories) > 0 && x.id && ["potassium", "calcium", "iron", "vit_c", "fiber"].some(z => x.micros?.[z] === undefined);
+let fillTimer = null, fillBusy = false, fillTried = new Set();
+function queueFill() { clearTimeout(fillTimer); fillTimer = setTimeout(autoFill, 2500); }
+const gramsIn = name => { const m = String(name).match(/([\d.]+)\s?g\b(?!\w)/i); return m ? num(m[1]) : 0; };
+async function autoFill() {
+  if (fillBusy || !navigator.onLine || !S.uid) return;
+  const todo = S.entries.filter(x => needsFill(x) && !fillTried.has(x.id)).slice(0, 20);
+  if (!todo.length) return;
+  fillBusy = true; todo.forEach(x => fillTried.add(x.id)); renderNutrients();
+  try {
+    const { data } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, grams: gramsIn(x.name) })) } });
+    for (const r of data?.items || []) {
+      const x = todo[r.i]; if (!x) continue;
+      const m = { ...(x.micros || {}) }, est = [];
+      for (const [z, v] of Object.entries(r.est || {})) if (m[z] === undefined) { m[z] = v; if (r.src?.[z] !== "usda") est.push(z); }
+      if (est.length) m.est = [...new Set([...(m.est || []), ...est])];
+      if (r.ref) m.ref = r.ref;
+      x.micros = m;
+      await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
+    }
+  } catch {} finally { fillBusy = false; renderToday(); if (!$("macroSheet").hidden) renderMacro(); }
 }
+// still used by the breakdown sheets for anything older that never got filled
+async function aiFill() { todoReset(); await autoFill(); }
+function todoReset() { for (const x of S.entries) if (needsFill(x)) fillTried.delete(x.id); }
 /* ---------- Fiber: total, soluble vs insoluble, and resistant starch ----------
    Soluble/insoluble are used when the food's data has them (some USDA foods and labels list them).
    Otherwise they're estimated from the kind of food; resistant starch is always an estimate (no food database lists it). */
@@ -2960,8 +2961,8 @@ function renderFiber() {
         h("div", { class: "fsub" }, h("em", { class: "frs" }), "of which resistant starch", h("b", {}, `~${nfmt(rs)} g`)))) : null,
     f > 0 ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${meas ? `Soluble and insoluble measured for ${meas} of ${rows.length} ${rows.length === 1 ? "food" : "foods"}; the rest estimated` : "Soluble and insoluble estimated"} from the type of food. Resistant starch is always an estimate.`) : null,
     top.length ? h("div", { class: "ftop" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(r => h("div", { class: "frow" }, h("span", {}, splitEntry(r.x.name).name), h("b", {}, `${nfmt(r.s.f)} g`)))) : null,
-    noData ? h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("p", { class: "mute", style: "margin:0;font-size:12px;flex:1" }, `${noData} ${noData === 1 ? "item has" : "items have"} no fiber data, so your real total may be higher.`),
-      h("button", { type: "button", class: "btn soft sm", onclick: e2 => aiFill(e2.target) }, "✨ Fill with AI")) : null,
+    noData ? h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("p", { class: "mute", style: "margin:0;font-size:12px;flex:1" }, `Filling in fiber for ${noData} ${noData === 1 ? "item" : "items"}…`),
+      null) : null,
   ].filter(Boolean));
 }
 function renderNutrients() {
@@ -2970,9 +2971,9 @@ function renderNutrients() {
   renderFiber();
   const hit = vits.filter(n => (t[n[0]] || 0) >= nutTarget(n)).length;
   $("nutSum").textContent = !e.length ? "Vitamins and minerals: log food to see them"
-    : !withData.length ? "No vitamin or mineral data yet for today’s items"
+    : !withData.length ? "Filling in…"
     : `${hit} of ${vits.length} met · Sodium ${fmt(Math.round(t.sodium || 0))}/${fmt(sod[3])} mg`;
-  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Foods from the database bring vitamins and minerals with them. Quick adds, AI estimates and items logged before this feature don’t have them."));
+  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, e.some(needsFill) && navigator.onLine ? "Filling in vitamins and minerals for today’s items…" : "Log food to see your vitamins and minerals."));
   // Each row: total, how many of today's items it's known for, AI-estimated share; tap for the foods behind the number.
   const row = (n, target, limit) => {
     const key = n[0], have = e.filter(x => x.micros?.[key] !== undefined), est = have.some(x => (x.micros.est || []).includes(key));
@@ -2983,17 +2984,16 @@ function renderNutrients() {
     r.onclick = () => {
       const open = r.querySelector(".nsrc"); if (open) { open.remove(); r.setAttribute("aria-expanded", "false"); return; }
       const top = have.filter(x => num(x.micros[key]) > 0).sort((a, b) => num(b.micros[key]) - num(a.micros[key])).slice(0, 5);
-      r.append(h("div", { class: "nsrc" }, ...(top.length ? top.map(x => h("div", {}, h("span", {}, splitEntry(x.name).name, (x.micros.est || []).includes(key) ? h("span", { class: "rtag" }, "AI est.") : null), h("b", {}, `${nfmt(num(x.micros[key]))} ${n[2]}`))) : [h("span", { class: "mute" }, "No logged food has this yet.")]),
+      r.append(h("div", { class: "nsrc" }, ...(top.length ? top.map(x => h("div", {}, h("span", {}, splitEntry(x.name).name, (x.micros.est || []).includes(key) ? h("span", { class: "rtag" }, "AI est.") : x.micros.ref ? h("span", { class: "rtag off", title: `USDA: ${x.micros.ref}` }, "USDA match") : null), h("b", {}, `${nfmt(num(x.micros[key]))} ${n[2]}`))) : [h("span", { class: "mute" }, "No logged food has this yet.")]),
         ...(e.length > have.length ? [h("span", { class: "mute" }, `Unknown for: ${e.filter(x => x.micros?.[key] === undefined).map(x => splitEntry(x.name).name).slice(0, 4).join(", ")}`)] : [])));
       r.setAttribute("aria-expanded", "true");
     };
     r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); r.onclick(); } };
     return r;
   };
-  const gaps = e.filter(x => vits.some(n => x.micros?.[n[0]] === undefined) && num(x.calories) > 0).length;
+  const gaps = e.filter(needsFill).length;
   $("nutBody").replaceChildren(...[
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, gaps ? `${gaps} of ${e.length} items are missing some vitamins or minerals, so those totals are too low.` : `Complete for all ${e.length} items.`),
-    gaps ? h("button", { type: "button", class: "btn soft sm", style: "align-self:flex-start", onclick: ev => aiFill(ev.target) }, "✨ Fill the gaps with AI") : null,
+    gaps ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, !navigator.onLine ? `${gaps} ${gaps === 1 ? "item is" : "items are"} waiting for nutrient data until you’re back online.` : `Filling in nutrients for ${gaps} ${gaps === 1 ? "item" : "items"}…`) : null,
     h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => row(n, nutTarget(n), false)),
     h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => row(n, n[3], true)),
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));
