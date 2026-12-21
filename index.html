@@ -273,7 +273,7 @@ html.desk #foodHint{text-align:left!important}
 html.desk .tmac{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 html.desk .tsum .legend{display:none}
 .tmac .nrow.mp .nb i{background:var(--peach)}.tmac .nrow.mc .nb i{background:var(--lemon)}.tmac .nrow.mf .nb i{background:var(--leaf)}
-#s-today .head{order:0}.tsum{order:1}#weekBanner{order:2}.tleft>*{order:3}.tmid>*{order:4}.tright>.wcard,.tright>#nutCard,.tright>#noteCard{order:5}#s-today>.ver{order:6}
+#s-today .head{order:0}.tsum{order:1}#weekBanner{order:2}.tleft>*{order:3}.tmid>*{order:4}.tright>.wcard,.tright>#nutCard,.tright>#fibCard,.tright>#noteCard{order:5}#s-today>.ver{order:6}
 /* ---------- desktop layout (wide screens, or forced in Appearance) ---------- */
 html.desk body{font-size:15px}
 html.desk.signedin .wrap{max-width:none;padding:0 32px 0 252px}
@@ -589,6 +589,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.fcard{padding:16px;display:flex;flex-direction:column;gap:10px}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fhead b{font:600 17px Outfit,sans-serif}
+.fnum{font:650 26px Outfit,sans-serif;letter-spacing:-.02em}.fnum small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
+.fbar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.fbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--green) 70%,#fff),var(--green));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.fsplit{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.fseg{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.fseg span{display:block}
+.fsol{background:var(--water)}.fins{background:var(--leaf)}.frs{background:repeating-linear-gradient(135deg,var(--leaf) 0 3px,color-mix(in srgb,var(--leaf) 45%,transparent) 3px 6px)}
+.fleg{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.fleg div{display:flex;align-items:center;gap:8px}.fleg b{margin-left:auto;font-weight:600}
+.fleg em{width:10px;height:10px;border-radius:3px;flex:none}
+.fleg .fsub{padding-left:18px;color:var(--mute);font-size:13px}
+.ftop{display:flex;flex-direction:column;gap:4px}
+.frow{display:flex;justify-content:space-between;gap:10px;font-size:14px}.frow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.nolift #tabs button[data-tab=lift],html.nolift #liftMenu,html.nolift #liftToday,html.nolift #s-progress section[aria-label=Training],html.nolift label:has(#clLift){display:none!important}
 .mbox .betarow{display:flex;flex-direction:column;gap:4px;padding:14px 0}
 .betarow .switch{font-weight:600}
@@ -735,7 +751,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="wbar" aria-hidden="true"><i id="wFill"></i></div>
     <div class="wbtns"><button type="button" class="btn soft" data-water="-8" aria-label="Remove 8 ounces">−8</button><button type="button" class="btn soft" data-water="8">+8 oz</button><button type="button" class="btn soft" data-water="16">+16 oz</button><button type="button" class="btn soft" data-water="24">+24 oz</button></div>
   </section>
-  <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Vitamins and minerals</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
+  <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
+  <section id="fibCard" class="ncard fcard" aria-label="Fiber"></section>
   <details id="noteCard" class="ncard"><summary><span class="ntop"><b>Note for the day</b><span class="msum" id="noteSum">How you felt, training, anything unusual</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <textarea id="dayNote" rows="4" placeholder="For example: slept badly, leg day, ate out" aria-label="Note for the day" style="width:100%;margin-bottom:14px"></textarea></details>
   </div>
@@ -801,8 +818,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div id="macroRows" class="stack" style="gap:12px"></div>
     <div><div class="mute" id="hitTxt" style="margin-bottom:6px"></div><div class="dots" id="dots" role="img" aria-label="Protein target by day"></div></div>
   </section>
-  <section class="card" aria-label="Vitamins and minerals">
-    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Vitamins and minerals</h2><span class="mute" id="pnCov"></span></div>
+  <section class="card" aria-label="Micronutrients">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Micronutrients</h2><span class="mute" id="pnCov"></span></div>
     <div id="pnRows" class="stack" style="gap:12px"></div>
   </section>
   <section class="card" aria-label="Smart calorie target">
@@ -889,7 +906,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <button class="btn">Save targets</button>
   </form>
   <section class="card">
-    <label>Vitamin and mineral targets<select id="tBasis">
+    <label>Micronutrient and fiber targets<select id="tBasis">
       <option value="dv">Nutrition label Daily Values</option>
       <option value="m">Men 19 to 50 (recommended amounts)</option>
       <option value="f">Women 19 to 50 (recommended amounts)</option></select></label>
@@ -1083,7 +1100,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-22";
+const APP_VERSION = "2026.12.20-23";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1461,12 +1478,12 @@ const NUTS = [
   ["b12", "Vitamin B12", "mcg", { dv: 2.4, m: 2.4, f: 2.4 }], ["folate", "Folate", "mcg", { dv: 400, m: 400, f: 400 }],
 ];
 const LIMITS = [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", 20], ["added_sugar", "Added sugars", "g", 50], ["chol", "Cholesterol", "mg", 300]];
-const OFF_MICRO = { fiber: ["fiber_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
+const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 1], insol_fiber: ["insoluble-fiber_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
   potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000], zinc: ["zinc_100g", 1000],
   vit_a: ["vitamin-a_100g", 1e6], vit_c: ["vitamin-c_100g", 1000], vit_d: ["vitamin-d_100g", 1e6], vit_e: ["vitamin-e_100g", 1000], vit_k: ["vitamin-k_100g", 1e6],
   b6: ["vitamin-b6_100g", 1000], b12: ["vitamin-b12_100g", 1e6], folate: ["folates_100g", 1e6] };
 const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(OFF_MICRO)) { const v = Number(n?.[f]); if (n?.[f] !== undefined && n[f] !== "" && Number.isFinite(v)) o[k] = Math.round(v * x * 100) / 100; } return Object.keys(o).length ? o : null; };
-const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
+const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
 const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, Math.round(Number(v) * k * 100) / 100])) : null;
 function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => t[k] = (t[k] || 0) + num(v))); return t; }
@@ -1480,7 +1497,7 @@ async function tryMicro(make, rows) {
   let r = await make(rows);
   if (r.error && /micros/i.test(r.error.message || "")) {
     r = await make(strip(rows));
-    if (!r.error && !warnedMicro) { warnedMicro = true; setTimeout(() => say("Saved, but without vitamins and minerals. Run setup5.sql in Supabase to keep them."), 50); }
+    if (!r.error && !warnedMicro) { warnedMicro = true; setTimeout(() => say("Saved, but without micronutrients. Run setup5.sql in Supabase to keep them."), 50); }
   }
   return r;
 }
@@ -2657,16 +2674,66 @@ function nutRow(label, val, target, unit, limit) {
     h("span", {}, label), h("span", { class: "nv" }, `${nfmt(val)} / ${nfmt(target)} ${unit} · ${Math.round(pct)}%`),
     h("span", { class: "nb" }, h("i", { style: `width:${Math.min(100, pct)}%` })));
 }
+/* ---------- Fiber: total, soluble vs insoluble, and resistant starch ----------
+   Soluble/insoluble are used when the food's data has them (some USDA foods and labels list them).
+   Otherwise they're estimated from the kind of food; resistant starch is always an estimate (no food database lists it). */
+const FIB_PROFILES = [
+  [/psyllium|metamucil|konsyl/i, 0.7, 0], [/oat|oatmeal|barley|bran flakes? oat/i, 0.45, 0.02],
+  [/\b(beans?|lentils?|chickpeas?|hummus|garbanzo|black-eyed|edamame|split peas?)\b/i, 0.3, 0.06],
+  [/chia|flax/i, 0.3, 0], [/potato salad|cold potato|cooled potato|cold rice|sushi|overnight/i, 0.3, 0.07],
+  [/\bpotato(es)?\b|sweet potato|yam/i, 0.35, 0.03], [/plantain|green banana/i, 0.3, 0.15], [/banana/i, 0.3, 0.03],
+  [/apple|pear|orange|citrus|berr|peach|plum|apricot|avocado|mango|kiwi|fig|prune|grape|melon/i, 0.4, 0],
+  [/\brice\b/i, 0.2, 0.02], [/pasta|spaghetti|noodle|macaroni/i, 0.3, 0.03], [/corn|tortilla|polenta|grits/i, 0.15, 0.04],
+  [/wheat bran|all-bran|fiber one/i, 0.1, 0], [/bread|bagel|toast|bun|roll|pita|wrap|cereal|cracker|whole wheat|whole grain/i, 0.25, 0.01],
+  [/almond|walnut|pecan|cashew|pistachio|peanut|nut butter|seed/i, 0.15, 0],
+  [/broccoli|carrot|spinach|kale|cabbage|brussels|pepper|tomato|onion|zucchini|squash|green beans?|peas?\b|salad|lettuce|veg/i, 0.35, 0],
+];
+function fiberSplit(x) {
+  const m = x.micros || {}, f = num(m.fiber);
+  if (!(f > 0)) return null;
+  const prof = FIB_PROFILES.find(([re]) => re.test(x.name || "")) || [null, 0.25, 0.01];
+  const measured = m.sol_fiber !== undefined || m.insol_fiber !== undefined;
+  let sol = m.sol_fiber !== undefined ? num(m.sol_fiber) : m.insol_fiber !== undefined ? Math.max(0, f - num(m.insol_fiber)) : f * prof[1];
+  sol = Math.min(sol, f);
+  const rs = Math.min(f - sol, Math.max(0, num(x.carbs) - f) * prof[2]); // resistant starch counts as insoluble fiber
+  return { f, sol, ins: f - sol, rs, measured };
+}
+function renderFiber() {
+  const e = S.entries, fib = NUTS[0], goal = nutTarget(fib);
+  const rows = e.map(x => ({ x, s: fiberSplit(x) })).filter(r => r.s);
+  const tot = k => rows.reduce((a, r) => a + r.s[k], 0);
+  const f = tot("f"), sol = tot("sol"), ins = tot("ins"), rs = tot("rs"), meas = rows.filter(r => r.s.measured).length;
+  const pct = Math.min(100, goal ? f / goal * 100 : 0), noData = e.filter(x => !hasMicro(x.micros)).length;
+  const card = $("fibCard");
+  if (!e.length) return card.replaceChildren(h("div", { class: "fhead" }, h("b", {}, "Fiber"), h("span", { class: "msum" }, `Goal ${goal} g a day`)));
+  const top = [...rows].sort((a, b) => b.s.f - a.s.f).slice(0, 3);
+  card.replaceChildren(...[
+    h("div", { class: "fhead" }, h("b", {}, "Fiber"), h("span", { class: "fnum" }, nfmt(f), h("small", {}, ` / ${goal} g`))),
+    h("div", { class: "fbar", role: "img", "aria-label": `${nfmt(f)} of ${goal} grams of fiber` }, h("i", { style: `width:${pct}%` })),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, f >= goal ? "Goal reached today." : `${nfmt(Math.max(0, goal - f))} g to go.`),
+    f > 0 ? h("div", { class: "fsplit" },
+      h("div", { class: "fseg" }, h("span", { class: "fsol", style: `flex:${sol || 0.0001}` }), h("span", { class: "fins", style: `flex:${Math.max(ins - rs, 0) || 0.0001}` }), rs > 0.05 ? h("span", { class: "frs", style: `flex:${rs}` }) : null),
+      h("div", { class: "fleg" },
+        h("div", {}, h("em", { class: "fsol" }), "Soluble", h("b", {}, `${nfmt(sol)} g`)),
+        h("div", {}, h("em", { class: "fins" }), "Insoluble", h("b", {}, `${nfmt(ins)} g`)),
+        h("div", { class: "fsub" }, h("em", { class: "frs" }), "of which resistant starch", h("b", {}, `~${nfmt(rs)} g`)))) : null,
+    f > 0 ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${meas ? `Soluble and insoluble measured for ${meas} of ${rows.length} ${rows.length === 1 ? "food" : "foods"}; the rest estimated` : "Soluble and insoluble estimated"} from the type of food. Resistant starch is always an estimate.`) : null,
+    top.length ? h("div", { class: "ftop" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(r => h("div", { class: "frow" }, h("span", {}, splitEntry(r.x.name).name), h("b", {}, `${nfmt(r.s.f)} g`)))) : null,
+    noData ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${noData} ${noData === 1 ? "item has" : "items have"} no fiber data (quick adds, AI estimates or older entries), so your real total may be higher.`) : null,
+  ].filter(Boolean));
+}
 function renderNutrients() {
   const e = S.entries, withData = e.filter(x => hasMicro(x.micros)), t = addMicros(e);
-  const fib = NUTS[0], sod = LIMITS[0];
-  $("nutSum").textContent = !e.length ? "Log food to see them"
-    : !withData.length ? "No nutrient data yet for today’s items"
-    : `Fiber ${nfmt(t.fiber || 0)}/${nutTarget(fib)} g · Sodium ${fmt(Math.round(t.sodium || 0))}/${fmt(sod[3])} mg`;
-  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Foods from the database bring vitamins and minerals with them. Quick adds and items logged before this update don’t have them."));
+  const sod = LIMITS[0], vits = NUTS.filter(n => n[0] !== "fiber");
+  renderFiber();
+  const hit = vits.filter(n => (t[n[0]] || 0) >= nutTarget(n)).length;
+  $("nutSum").textContent = !e.length ? "Vitamins and minerals: log food to see them"
+    : !withData.length ? "No vitamin or mineral data yet for today’s items"
+    : `${hit} of ${vits.length} met · Sodium ${fmt(Math.round(t.sodium || 0))}/${fmt(sod[3])} mg`;
+  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Foods from the database bring vitamins and minerals with them. Quick adds, AI estimates and items logged before this feature don’t have them."));
   $("nutBody").replaceChildren(
     h("p", { class: "mute", style: "margin:0" }, withData.length === e.length ? `From all ${e.length} items.` : `From ${withData.length} of ${e.length} items. The rest have no nutrient data (for example quick adds), so real totals may be higher.`),
-    h("div", { class: "nhead" }, "Get enough"), ...NUTS.map(n => nutRow(n[1], t[n[0]] || 0, nutTarget(n), n[2], false)),
+    h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => nutRow(n[1], t[n[0]] || 0, nutTarget(n), n[2], false)),
     h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => nutRow(n[1], t[n[0]] || 0, n[3], n[2], true)));
 }
 function toggleMeal(m) {
@@ -3254,7 +3321,7 @@ $("menuBox").replaceChildren(
 /* ---------- Targets and TDEE ---------- */
 $("tBasis").onchange = () => {
   BASIS = $("tBasis").value; try { localStorage.setItem("brimly.basis", BASIS); } catch {}
-  db.from("profiles").upsert({ user_id: S.uid, micro_basis: BASIS }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup5.sql to sync it." : "Vitamin and mineral targets updated."), () => {});
+  db.from("profiles").upsert({ user_id: S.uid, micro_basis: BASIS }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup5.sql to sync it." : "Micronutrient and fiber targets updated."), () => {});
   renderToday(); renderProgress();
 };
 function setWaterGoal(v) {
