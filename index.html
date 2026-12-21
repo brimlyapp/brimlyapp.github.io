@@ -586,6 +586,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.xform fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.xform legend{font:600 13px Outfit,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--link);margin-bottom:6px;padding:0}
+.xform legend .mute{text-transform:none;letter-spacing:0;font-weight:400}
+.xnote{margin:0;font-size:13px}
+.xplan{gap:16px;border:1px solid color-mix(in srgb,var(--green) 45%,transparent);background-image:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--green) 18%,transparent),transparent 60%)}
+.xplan .xk{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.xplan .xbig{font:650 52px/1 Outfit,sans-serif;letter-spacing:-.03em}
+.xplan .xbig small{font-size:18px;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:6px}
+.xplan .xsub{color:var(--mute)}
+.xplan .xdelta{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:10px;background:var(--tint)}
+.xmac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.xmac div{background:var(--tint);border-radius:14px;padding:12px}
+.xmac b{display:block;font:600 22px Outfit,sans-serif}
+.xmac span{font-size:13px;color:var(--mute);white-space:nowrap}
+.xmac i{display:block;height:5px;border-radius:3px;margin-top:8px;background:var(--track);overflow:hidden}
+.xmac i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c);border-radius:3px}
+.xbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.xbar span{display:block}
+.xleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}
+.xleg div{display:flex;align-items:center;gap:8px}
+.xleg em{width:9px;height:9px;border-radius:3px;flex:none}
+.xleg b{margin-left:auto;font-weight:600}
 .btn.dim{opacity:.5}
 .results li.brands,.brands{display:flex;gap:8px;overflow-x:auto;padding:10px 0;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .brands::-webkit-scrollbar{display:none}
@@ -867,18 +889,39 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <label>Water goal (fl oz per day)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat, added sugars and cholesterol are limits to stay under.</p>
   </section>
-  <details class="card">
-    <summary>Estimate my calories (TDEE)</summary>
-    <form id="xForm" class="stack">
-      <div class="row"><label style="flex:1">Sex<select id="xSex"><option value="m">Male</option><option value="f">Female</option></select></label><label style="flex:1">Age<input id="xAge" type="number" min="1" inputmode="numeric"></label></div>
-      <div class="row"><label style="flex:1">Height (inches)<input id="xHt" type="number" min="1" step="any" inputmode="decimal"></label><label style="flex:1">Weight (lb)<input id="xWt" type="number" min="1" step="any" inputmode="decimal"></label></div>
-      <label>Activity<select id="xAct"><option value="1.2">Mostly sitting</option><option value="1.375">Light exercise 1–3 days</option><option value="1.55" selected>Moderate exercise 3–5 days</option><option value="1.725">Hard exercise 6–7 days</option><option value="1.9">Very hard exercise or physical job</option></select></label>
-      <label>Goal<select id="xGoal"><option value="-0.15">Lose weight (about 15% below)</option><option value="0" selected>Maintain</option><option value="0.1">Gain (about 10% above)</option></select></label>
-      <button class="btn alt">Calculate</button>
+  <details class="card" id="xBox">
+    <summary><span class="ntop"><b>Calculate my targets</b><span class="msum">Based on your body, daily movement and training</span></span><span class="nchev" aria-hidden="true"></span></summary>
+    <form id="xForm" class="stack xform">
+      <fieldset><legend>About you</legend>
+        <div class="row"><label style="flex:1">Sex<select id="xSex"><option value="m">Male</option><option value="f">Female</option></select></label><label style="flex:1">Age<input id="xAge" type="number" min="13" max="100" inputmode="numeric"></label></div>
+        <div class="row"><label style="flex:1">Height (ft)<input id="xFt" type="number" min="3" max="8" inputmode="numeric"></label><label style="flex:1">(in)<input id="xIn" type="number" min="0" max="11.9" step="any" inputmode="decimal"></label><label style="flex:1.3">Weight (lb)<input id="xWt" type="number" min="60" step="any" inputmode="decimal"></label></div>
+        <label>Body fat % <span class="mute">(optional, more accurate)</span><input id="xBf" type="number" min="3" max="60" step="any" inputmode="decimal"></label>
+      </fieldset>
+      <fieldset><legend>Your normal day</legend>
+        <label>Work or main daytime activity<select id="xJob">
+          <option value="sit">Mostly sitting (desk, driving)</option><option value="mixed">Some standing and walking</option>
+          <option value="feet">On my feet most of the day</option><option value="labor">Physical work (construction, warehouse)</option></select></label>
+        <label>Average daily steps<select id="xSteps">
+          <option value="">I don’t track steps</option><option value="3500">Under 5,000</option><option value="6250">5,000–7,500</option><option value="8750">7,500–10,000</option>
+          <option value="11250">10,000–12,500</option><option value="13750">12,500–15,000</option><option value="17000">15,000+</option></select></label>
+        <div class="row" id="xWalkRow"><label style="flex:1">Walking (minutes a day)<input id="xWalk" type="number" min="0" max="600" inputmode="numeric" placeholder="0"></label><label style="flex:1">Pace<select id="xPace"><option value="3">Easy stroll</option><option value="4">Brisk</option><option value="5">Hilly or with a load</option></select></label></div>
+        <p class="mute xnote" id="xStepNote" hidden>Steps already include your walks and chores, so walking minutes aren’t asked.</p>
+      </fieldset>
+      <fieldset><legend>Training <span class="mute" id="xAutoNote"></span></legend>
+        <div class="row"><label style="flex:1">Lifting days a week<input id="xLift" type="number" min="0" max="14" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xLiftMin" type="number" min="0" max="300" inputmode="numeric" placeholder="60"></label></div>
+        <label>Lifting effort<select id="xLiftInt"><option value="3.5">Moderate (long rests, machines)</option><option value="5" selected>Hard (working sets, short rests)</option></select></label>
+        <div class="row"><label style="flex:1">Cardio sessions a week<input id="xCar" type="number" min="0" max="21" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xCarMin" type="number" min="0" max="300" inputmode="numeric" placeholder="30"></label></div>
+        <label>Main cardio<select id="xCarKind"><option value="5">Incline walking</option><option value="8.5">Running or jogging</option><option value="6.8">Cycling</option><option value="6">Elliptical or stair climber</option><option value="7">Rowing</option><option value="6.5">Swimming</option><option value="7.5">HIIT or sports</option></select></label>
+      </fieldset>
+      <fieldset><legend>Goal</legend>
+        <label>Pace<select id="xGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.75">Lose ¾ lb a week</option><option value="-0.5" selected>Lose ½ lb a week</option><option value="-0.25">Lose ¼ lb a week (recomp)</option>
+          <option value="0">Maintain</option><option value="0.25">Gain ¼ lb a week (lean bulk)</option><option value="0.5">Gain ½ lb a week</option></select></label>
+      </fieldset>
+      <button class="btn">Calculate</button>
     </form>
-    <div id="xOut" class="stack" hidden><p id="xText" style="margin:0"></p><button type="button" class="btn soft" id="xUse">Use these numbers</button></div>
-    <p class="mute" style="margin:0">Starting estimates only. Compare them with your weight trend after a few weeks and adjust.</p>
+    <p class="mute" style="margin:0;font-size:13px">A starting point. After 2–3 weeks, compare with your weight trend in Insights and adjust.</p>
   </details>
+  <section class="card xplan" id="xOut" hidden aria-live="polite"></section>
 </section>
 
 <!-- BACKUP -->
@@ -1033,7 +1076,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-20";
+const APP_VERSION = "2026.12.20-21";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -3211,29 +3254,84 @@ $("tWater").onchange = () => {
   db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : "Water goal saved."), () => {});
   renderDay();
 };
-function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = WATER_GOAL; $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; }
-$("tForm").onsubmit = async ev => {
-  ev.preventDefault();
-  const t = { calories: num($("tCal").value), protein: num($("tP").value), carbs: num($("tC").value), fat: num($("tF").value) };
-  if (!(t.calories > 0)) return say("Enter a calorie target above 0.");
+function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = WATER_GOAL; $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
+async function saveTargets(t) {
+  if (!(t.calories > 0)) { say("Enter a calorie target above 0."); return false; }
   const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-  if (error) return fail("Not saved", error);
-  S.targets = t; renderToday(); renderProgress(); say("Targets saved.");
+  if (error) { fail("Not saved", error); return false; }
+  S.targets = t; renderToday(); renderProgress(); say(`Targets saved: ${fmt(t.calories)} kcal, protein ${t.protein} g, carbs ${t.carbs} g, fat ${t.fat} g.`); return true;
+}
+$("tForm").onsubmit = ev => {
+  ev.preventDefault();
+  saveTargets({ calories: num($("tCal").value), protein: num($("tP").value), carbs: num($("tC").value), fat: num($("tF").value) });
 };
+/* ---------- calculate my targets: resting burn + daily movement + training + digestion ---------- */
 let X = null;
+const XF = ["xSex", "xAge", "xFt", "xIn", "xWt", "xBf", "xJob", "xSteps", "xWalk", "xPace", "xLift", "xLiftMin", "xLiftInt", "xCar", "xCarMin", "xCarKind", "xGoal"];
+function fillTdee() {
+  let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.tdee")) || {}; } catch {}
+  XF.forEach(id => { if (p[id] !== undefined && p[id] !== "") $(id).value = p[id]; });
+  const lb = lastLb(); if (lb) $("xWt").value = lb;
+  // Training from what you actually logged in the last 4 weeks
+  const since = addDays(todayStr(), -27), done = doneSessions().filter(s => s.day >= since);
+  const lifts = done.filter(s => s.day_key !== "cardio"), cardio = done.filter(s => s.choices?.cardio);
+  const mins = lifts.filter(s => s.started_at && s.finished_at).map(s => (new Date(s.finished_at) - new Date(s.started_at)) / 6e4).filter(m => m >= 5 && m < 300);
+  const notes = [];
+  if (lifts.length) { $("xLift").value = r1(lifts.length / 4); if (mins.length) $("xLiftMin").value = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length); notes.push("lifting"); }
+  if (cardio.length) { $("xCar").value = r1(cardio.length / 4); $("xCarMin").value = Math.round(cardio.reduce((a, s) => a + num(s.choices.cardio.minutes), 0) / cardio.length); notes.push("cardio"); }
+  $("xAutoNote").textContent = notes.length ? `· ${notes.join(" and ")} filled in from your last 4 weeks` : "";
+  xSteps();
+}
+function xSteps() { const has = !!$("xSteps").value; $("xWalkRow").hidden = has; $("xStepNote").hidden = !has; }
+$("xSteps").onchange = xSteps;
 $("xForm").onsubmit = ev => {
   ev.preventDefault();
-  const sex = $("xSex").value, age = num($("xAge").value), inch = num($("xHt").value), lb = num($("xWt").value), act = num($("xAct").value), goal = num($("xGoal").value);
-  if (!(age > 0 && inch > 0 && lb > 0)) return say("Enter your age, height and weight.");
-  const bmr = 10 * lb * 0.45359237 + 6.25 * inch * 2.54 - 5 * age + (sex === "m" ? 5 : -161), tdee = Math.round(bmr * act);
-  let cal = Math.round(tdee * (1 + goal) / 10) * 10, note = ""; const floor = sex === "m" ? 1500 : 1200;
-  if (cal < floor) { cal = floor; note = " (raised to a common minimum)"; }
-  const protein = Math.round(lb * 0.8 / 5) * 5, fat = Math.round(cal * 0.25 / 9 / 5) * 5, carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4 / 5) * 5);
+  const v = id => num($(id).value), sex = $("xSex").value, age = v("xAge"), inch = v("xFt") * 12 + v("xIn"), lb = v("xWt"), bf = v("xBf");
+  if (!(age >= 13 && inch > 36 && lb > 60)) return say("Enter your age, height and weight.");
+  try { localStorage.setItem("brimly.tdee", JSON.stringify(Object.fromEntries(XF.map(id => [id, $(id).value])))); } catch {}
+  const kg = lb * 0.45359237, cm = inch * 2.54;
+  // Resting burn: Katch-McArdle when body fat is known (uses lean mass), otherwise Mifflin-St Jeor
+  const bmr = bf > 0 ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+  // Daily movement (not exercise): job baseline, plus steps above what that job already covers, or walking minutes
+  const job = $("xJob").value, JOB = { sit: [0.12, 3000], mixed: [0.25, 5000], feet: [0.4, 8000], labor: [0.6, 9000] }[job];
+  const steps = v("xSteps");
+  const walk = steps ? Math.max(0, steps - JOB[1]) * 0.00022 * lb : v("xWalk") * (v("xPace") - 1) * kg / 60;
+  const neat = bmr * JOB[0] + walk;
+  // Training averaged over the week: (MET - 1) x kg x hours, so resting burn isn't counted twice
+  const lift = v("xLift") * (v("xLiftMin") || 60) / 60 * (v("xLiftInt") - 1) * kg / 7;
+  const cardio = v("xCar") * (v("xCarMin") || 30) / 60 * (v("xCarKind") - 1) * kg / 7;
+  const tef = (bmr + neat + lift + cardio) / 9; // digestion is about 10% of the total
+  const tdee = Math.round((bmr + neat + lift + cardio + tef) / 10) * 10;
+  const rate = v("xGoal"); let adj = rate * 500, note = "";
+  if (adj < -tdee * 0.25) { adj = -Math.round(tdee * 0.25); note = "Capped at 25% below maintenance, so the pace may be a little slower."; }
+  let cal = Math.round((tdee + adj) / 10) * 10; const floor = sex === "m" ? 1500 : 1200;
+  if (cal < floor) { cal = floor; note = "Raised to a common minimum; talk to a doctor before eating less than this."; }
+  // Protein: higher when lifting or losing; based on lean mass when body fat is known, capped for heavier bodies
+  const base = bf > 0 ? lb * (1 - bf / 100) * 1.1 : Math.min(lb, 230) * (v("xLift") >= 2 || rate < 0 ? 0.9 : 0.75);
+  const protein = Math.round(base / 5) * 5, fat = Math.round(Math.max(lb * 0.3, cal * 0.27 / 9) / 5) * 5;
+  const carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4 / 5) * 5);
   X = { calories: cal, protein, carbs, fat };
-  $("xText").textContent = `Estimated maintenance: ${fmt(tdee)} kcal a day. Suggested target: ${fmt(cal)} kcal${note}, protein ${protein} g, carbs ${carbs} g, fat ${fat} g.`;
-  $("xOut").hidden = false; say();
+  const parts = [["Resting body", bmr, "var(--leaf)"], ["Daily movement", neat, "var(--water)"], ["Training", lift + cardio, "var(--peach)"], ["Digestion", tef, "var(--lemon)"]];
+  const goalTxt = rate < 0 ? `to lose about ${$("xGoal").selectedOptions[0].text.replace(/^Lose /, "")}` : rate > 0 ? `to gain about ${$("xGoal").selectedOptions[0].text.replace(/^Gain /, "").replace(/ \(.*\)/, "")}` : "to maintain your weight";
+  const d = cal - num(S.targets.calories), kc = protein * 4 + carbs * 4 + fat * 9;
+  const mac = (k, g, c) => h("div", { style: `--c:${c};--w:${Math.round(g * (k === "Fat" ? 9 : 4) / kc * 100)}%` }, h("b", {}, `${g} g`), h("span", {}, `${k} · ${Math.round(g * (k === "Fat" ? 9 : 4) / kc * 100)}%`), h("i"));
+  $("xOut").replaceChildren(...[
+    h("div", {}, h("div", { class: "xk" }, "Your daily target"), h("div", { class: "xbig" }, fmt(cal), h("small", {}, "kcal")),
+      h("div", { class: "xsub" }, `${goalTxt}. Maintenance is about ${fmt(tdee)} kcal.`),
+      S.targets.calories ? h("span", { class: "xdelta" }, d === 0 ? "Same as your current target" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} vs your current ${fmt(num(S.targets.calories))}`) : null),
+    h("div", { class: "xmac" }, mac("Protein", protein, "var(--peach)"), mac("Carbs", carbs, "var(--lemon)"), mac("Fat", fat, "var(--leaf)")),
+    h("div", { class: "stack", style: "gap:8px" }, h("div", { class: "xk" }, "Where your maintenance calories go"),
+      h("div", { class: "xbar" }, ...parts.map(([, k, c]) => h("span", { style: `flex:${Math.max(k, 1)};background:${c}` }))),
+      h("div", { class: "xleg" }, ...parts.map(([n, k, c]) => h("div", {}, h("em", { style: `background:${c}` }), n, h("b", {}, fmt(Math.round(k))))))),
+    note ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, note) : null,
+    h("div", { class: "stack", style: "gap:10px" }, h("button", { type: "button", class: "btn", onclick: async e => {
+      e.target.disabled = true; const ok = await saveTargets(X); e.target.disabled = false;
+      if (ok) { e.target.textContent = "✓ Saved"; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; }
+    } }, "Use these as my targets"),
+      h("button", { type: "button", class: "btn alt", onclick: () => { $("xBox").open = true; $("xBox").scrollIntoView({ behavior: "smooth", block: "start" }); } }, "Adjust my answers"))].filter(Boolean));
+  $("xOut").hidden = false; $("xBox").open = false;
+  $("xOut").scrollIntoView({ behavior: "smooth", block: "start" }); say();
 };
-$("xUse").onclick = () => { if (!X) return; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; say("Numbers filled in. Press Save targets to keep them."); };
 
 /* ---------- Backup and restore ---------- */
 /* ---------- clear logged data over a period ---------- */
