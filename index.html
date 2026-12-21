@@ -532,6 +532,8 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+#chips{transition:opacity .5s ease,max-height .5s ease,margin .5s ease;max-height:200px}
+#chips.away{opacity:0;max-height:0;margin:0!important;padding:0!important;border:0!important;overflow:hidden;pointer-events:none}
 .mtodayh{display:flex;align-items:center;gap:8px;width:100%;background:none;padding:2px 0;height:auto;color:var(--ink);font-size:14px;text-align:left}
 .mtodayh .mute{flex:1;font-size:13px;text-align:right}
 .mtodayh svg{transition:transform .15s;flex:none;color:var(--mute)}
@@ -553,6 +555,12 @@ html:not(.desk) #fluCard .wtitle{font-size:16px}
 html:not(.desk) #fluCard .wgoal{display:none}
 html:not(.desk) #fluCard .wbar{height:6px}
 html:not(.desk) #fluCard .flfood{display:none}
+html:not(.desk) .ncard{border-radius:16px;padding:0 12px}
+html:not(.desk) .ncard summary{padding:9px 0}
+html:not(.desk) .ncard:not([open]) .ntop{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px;font-size:16px}
+html:not(.desk) .ncard[open] .ntop{font-size:16px}
+html:not(.desk) .ncard .nchev{width:8px;height:8px}
+html:not(.desk) .tcol.tright{gap:8px}
 .mchip{height:36px;padding:0 14px;border-radius:18px;background:var(--card);color:var(--mute);font-weight:500;font-size:14px;border:2px solid transparent}
 .mchip[aria-pressed=true]{background:var(--tint);color:var(--link);font-weight:700;border-color:var(--link)}
 .mtoggle{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:2px 0;border-radius:10px}
@@ -850,8 +858,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </div>
   <div id="weekBanner" class="wkban" hidden></div>
   <section id="tipCard" class="ncard tipcard" aria-label="Tip" hidden></section>
-  <section class="wcard" id="fluCard" aria-label="Fluids">
-    <div class="flhead"><b class="wtitle">Fluids</b><span class="msum" id="wSum"></span>
+  <section class="wcard" id="fluCard" aria-label="Hydration">
+    <div class="flhead"><b class="wtitle">Hydration</b><span class="msum" id="wSum"></span>
       <span class="flbtns"><button type="button" class="btn soft" data-water="-1" id="wMinus"></button><button type="button" class="btn soft" data-water="1" id="wPlus"></button></span></div>
     <div class="wbar" aria-hidden="true"><i id="wFill"></i></div>
     <button type="button" class="wgoal" id="wGoalBtn"></button>
@@ -1214,7 +1222,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="smsg" role="status"></p><div id="dsBody" class="dsum"></div>
 </div></div>
 <div class="sheet" id="fluSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="fluTitle">
-  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fluTitle" style="margin:0">Fluids</h2><button type="button" class="round" data-close="fluSheet" aria-label="Close">✕</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fluTitle" style="margin:0">Hydration</h2><button type="button" class="round" data-close="fluSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="fluGoalBox" class="stack" style="gap:6px"></div><div class="flbody" id="fluBody"></div>
 </div></div>
 <div class="sheet" id="macroSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
@@ -1272,7 +1280,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-38";
+const APP_VERSION = "2026.12.21-40";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1827,7 +1835,7 @@ async function loadRecent() {
   }
   if (navigator.onLine) { C.recent = out.slice(0, 3000); saveCache(); }
   const cut = addDays(todayStr(), -60);
-  S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderChips(); renderProgress();
+  S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderChips(); renderProgress(); if (!chipsTimer) chipsShow();
 }
 async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My foods", error); S.foods = data; renderFoods(); }
 async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
@@ -2163,7 +2171,7 @@ function renderDaySummary() {
     sup.length ? h("div", { class: "mute", style: "font-size:12px" }, "Includes your supplements.") : null);
   // fluids
   const fx = fluidStats();
-  const flu = sec("Fluids",
+  const flu = sec("Hydration",
     row("Drinks and water", `${volTxt(fx.total)} / ${volTxt(fx.goal)}`, [fx.total >= fx.goal ? "ok" : "low", `${pct(fx.total, fx.goal)}%`]),
     fx.foodMl > 0 ? row("Including food", volTxt(fx.total + fx.foodMl)) : null,
     fx.top ? h("div", { class: "mute", style: "font-size:13px" }, `Most from: ${fx.top}`) : null,
@@ -3194,7 +3202,7 @@ async function addToLog(row) {
   const { error } = await write({ t: "entries", op: "insert", row: { ...row, id: uuid(), eaten_on: S.day } });
   if (error) { fail("Not saved", error); return false; }
   await Promise.all([loadEntries(), loadRecent()]);
-  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); setTimeout(() => say(`Added to ${row.meal}.`), 0);
+  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); chipsShow(); setTimeout(() => say(`Added to ${row.meal}.`), 0);
   return true;
 }
 /* ---------- favorites (snapshots of logged items; one tap to log again) ---------- */
@@ -3258,7 +3266,7 @@ function renderToday() {
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
-    const goAdd = () => { S.meal = m; renderAdding(); scrollTo(0, 0); $("q").focus(); };
+    const goAdd = () => { S.meal = m; renderAdding(); chipsShow(); scrollTo(0, 0); $("q").focus(); };
     const mac = (c, l, v) => h("span", {}, h("i", { style: `background:${c}` }), `${l} ${fmt(v)}`);
     const left = rows.length
       ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${m}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
@@ -3643,6 +3651,15 @@ async function copyYesterday(m) {
   if (r.error) return fail("Not saved", r.error);
   S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]); say(`Copied ${rows.length} ${rows.length === 1 ? "item" : "items"} to ${m}.`);
 }
+// Recent foods under the search bar: there when you're adding (search focused, a meal's +, just added),
+// then they fade away after a minute of not being used, to keep Today clean. Tapping the search bar brings them back.
+let chipsTimer = null, chipsAway = false;
+function chipsShow(ms = 60000) {
+  chipsAway = false; $("chips").classList.remove("away"); clearTimeout(chipsTimer);
+  chipsTimer = setTimeout(() => { if (document.activeElement === $("q") || $("chips").matches(":hover")) return chipsShow(15000); chipsAway = true; $("chips").classList.add("away"); }, ms);
+}
+$("q").addEventListener("focus", () => chipsShow());
+$("chips").addEventListener("click", () => chipsShow());
 function renderChips() {
   const by = new Map();
   S.recent.filter(r => r.name !== "Quick add").forEach((r, i) => { const o = by.get(r.name) || { row: r, n: 0, first: i }; o.n++; by.set(r.name, o); });
