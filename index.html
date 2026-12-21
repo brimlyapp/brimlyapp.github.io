@@ -454,6 +454,25 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .wbar i{display:block;height:100%;background:var(--water);border-radius:5px;transition:width .2s}
 .wbtns{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:8px}
 .wbtns .btn{height:42px;padding:0;font-size:15px}
+.wbtns.two{grid-template-columns:1fr 1fr}
+.fldet{border-top:1px solid var(--line);padding-top:8px}
+.fldet>summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--green);display:flex;justify-content:space-between;align-items:center}
+.fldet>summary::-webkit-details-marker{display:none}
+.fldet>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.fldet[open]>summary::after{transform:rotate(-135deg)}
+.flbody{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.flrow{display:flex;align-items:center;gap:10px;font-size:14px}
+.flrow>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flrow b{font-variant-numeric:tabular-nums;font-weight:600}
+.grade{font-size:11px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:10px;flex:none}
+.grade.g3{background:color-mix(in srgb,var(--leaf) 22%,transparent);color:var(--leaf)}
+.grade.g2{background:color-mix(in srgb,var(--water) 20%,transparent);color:var(--water)}
+.grade.g1{background:color-mix(in srgb,var(--peach) 22%,transparent);color:var(--peach)}
+.flfood{margin:0;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.ugrp{display:flex;gap:6px;background:var(--tint);border-radius:22px;padding:4px;align-self:flex-start}
+.ugrp button{height:34px;padding:0 14px;border-radius:18px;background:transparent;color:var(--mute);font-weight:600;font-size:14px}
+.ugrp button[aria-pressed=true]{background:var(--solid);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.xreset{background:none;color:var(--mute);font-size:14px;text-decoration:underline;align-self:center;height:auto;padding:4px}
 .chip.smeal::before{content:"🍽 "}
 .msave{display:flex;justify-content:flex-end;padding:4px 0 12px}
 .msave button{color:var(--link);font-weight:600;font-size:14px}
@@ -767,11 +786,13 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </div>
   <div id="weekBanner" class="wkban" hidden></div>
   <section id="tipCard" class="ncard tipcard" aria-label="Tip" hidden></section>
-  <section class="wcard" aria-label="Water">
-    <div class="row" style="justify-content:space-between;align-items:baseline"><b class="wtitle">Water</b><span class="msum" id="wSum"></span></div>
+  <section class="wcard" id="fluCard" aria-label="Fluids">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><b class="wtitle">Fluids</b><span class="msum" id="wSum"></span></div>
     <button type="button" class="wgoal" id="wGoalBtn"></button>
     <div class="wbar" aria-hidden="true"><i id="wFill"></i></div>
-    <div class="wbtns"><button type="button" class="btn soft" data-water="-8" aria-label="Remove 8 ounces">−8</button><button type="button" class="btn soft" data-water="8">+8 oz</button><button type="button" class="btn soft" data-water="16">+16 oz</button><button type="button" class="btn soft" data-water="24">+24 oz</button></div>
+    <div class="wbtns two"><button type="button" class="btn soft" data-water="-1" id="wMinus"></button><button type="button" class="btn soft" data-water="1" id="wPlus"></button></div>
+    <details class="fldet" id="fluDet"><summary>Drinks, hydration and electrolytes</summary><div class="flbody" id="fluBody"></div></details>
+    <p class="flfood" id="fluFood" hidden></p>
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
   <details id="fibCard" class="ncard"><summary><span class="ntop"><b>Fiber</b><span class="msum" id="fibSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="fibBody" class="fcard"></div></details>
@@ -945,32 +966,35 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <details class="card" id="xBox">
     <summary><span class="ntop"><b>Calculate my targets</b><span class="msum">Based on your body, daily movement and training</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <form id="xForm" class="stack xform">
+      <div class="ugrp" role="group" aria-label="Units" id="xUnits"><button type="button" data-u="imperial">lb · ft · in</button><button type="button" data-u="metric">kg · cm</button></div>
       <fieldset><legend>About you</legend>
         <div class="row"><label style="flex:1">Sex<select id="xSex"><option value="m">Male</option><option value="f">Female</option></select></label><label style="flex:1">Age<input id="xAge" type="number" min="13" max="100" inputmode="numeric"></label></div>
-        <div class="row"><label style="flex:1">Height (ft)<input id="xFt" type="number" min="3" max="8" inputmode="numeric"></label><label style="flex:1">(in)<input id="xIn" type="number" min="0" max="11.9" step="any" inputmode="decimal"></label><label style="flex:1.3">Weight (lb)<input id="xWt" type="number" min="60" step="any" inputmode="decimal"></label></div>
+        <div class="row"><label style="flex:1" class="ximp">Height (ft)<input id="xFt" type="number" min="3" max="8" inputmode="numeric"></label><label style="flex:1" class="ximp">(in)<input id="xIn" type="number" min="0" max="11.9" step="any" inputmode="decimal"></label><label style="flex:1.5" class="xmet" hidden>Height (cm)<input id="xCm" type="number" min="90" max="250" step="any" inputmode="decimal"></label><label style="flex:1.3"><span id="xWtL">Weight (lb)</span><input id="xWt" type="number" min="25" step="any" inputmode="decimal"></label></div>
         <label>Body fat % <span class="mute">(optional, more accurate)</span><input id="xBf" type="number" min="3" max="60" step="any" inputmode="decimal"></label>
       </fieldset>
       <fieldset><legend>Your normal day</legend>
         <label>Work or main daytime activity<select id="xJob">
           <option value="sit">Mostly sitting (desk, driving)</option><option value="mixed">Some standing and walking</option>
-          <option value="feet">On my feet most of the day</option><option value="labor">Physical work (construction, warehouse)</option></select></label>
+          <option value="feet">On my feet most of the day</option><option value="labor">Physical work (construction, warehouse)</option><option value="sit">Not working / not applicable</option></select></label>
         <label>Average daily steps<select id="xSteps">
           <option value="">I don’t track steps</option><option value="3500">Under 5,000</option><option value="6250">5,000–7,500</option><option value="8750">7,500–10,000</option>
           <option value="11250">10,000–12,500</option><option value="13750">12,500–15,000</option><option value="17000">15,000+</option></select></label>
-        <div class="row" id="xWalkRow"><label style="flex:1">Walking (minutes a day)<input id="xWalk" type="number" min="0" max="600" inputmode="numeric" placeholder="0"></label><label style="flex:1">Pace<select id="xPace"><option value="3">Easy stroll</option><option value="4">Brisk</option><option value="5">Hilly or with a load</option></select></label></div>
+        <div class="row" id="xWalkRow"><label style="flex:1">Walks<select id="xPace"><option value="0">No regular walks</option><option value="3">Easy stroll</option><option value="4">Brisk</option><option value="5">Hilly or with a load</option></select></label><label style="flex:1" id="xWalkL">Minutes a day<input id="xWalk" type="number" min="0" max="600" inputmode="numeric" placeholder="0"></label></div>
         <p class="mute xnote" id="xStepNote" hidden>Steps already include your walks and chores, so walking minutes aren’t asked.</p>
       </fieldset>
       <fieldset><legend>Training <span class="mute" id="xAutoNote"></span></legend>
-        <div class="row"><label style="flex:1">Lifting days a week<input id="xLift" type="number" min="0" max="14" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xLiftMin" type="number" min="0" max="300" inputmode="numeric" placeholder="60"></label></div>
-        <label>Lifting effort<select id="xLiftInt"><option value="3.5">Moderate (long rests, machines)</option><option value="5" selected>Hard (working sets, short rests)</option></select></label>
-        <div class="row"><label style="flex:1">Cardio sessions a week<input id="xCar" type="number" min="0" max="21" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xCarMin" type="number" min="0" max="300" inputmode="numeric" placeholder="30"></label></div>
-        <label>Main cardio<select id="xCarKind"><option value="5">Incline walking</option><option value="8.5">Running or jogging</option><option value="6.8">Cycling</option><option value="6">Elliptical or stair climber</option><option value="7">Rowing</option><option value="6.5">Swimming</option><option value="7.5">HIIT or sports</option></select></label>
+        <label>Weight training<select id="xLiftDo"><option value="0">I don’t lift / not applicable</option><option value="1">Yes</option></select></label>
+        <div class="row xlift"><label style="flex:1">Lifting days a week<input id="xLift" type="number" min="0" max="14" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xLiftMin" type="number" min="0" max="300" inputmode="numeric" placeholder="60"></label></div>
+        <label class="xlift">Lifting effort<select id="xLiftInt"><option value="3.5">Moderate (long rests, machines)</option><option value="5" selected>Hard (working sets, short rests)</option></select></label>
+        <label>Main cardio<select id="xCarKind"><option value="0">No cardio / not applicable</option><option value="5">Incline walking</option><option value="8.5">Running or jogging</option><option value="6.8">Cycling</option><option value="6">Elliptical or stair climber</option><option value="7">Rowing</option><option value="6.5">Swimming</option><option value="7.5">HIIT or sports</option></select></label>
+        <div class="row xcar"><label style="flex:1">Cardio sessions a week<input id="xCar" type="number" min="0" max="21" step="any" inputmode="decimal" placeholder="0"></label><label style="flex:1">Minutes each<input id="xCarMin" type="number" min="0" max="300" inputmode="numeric" placeholder="30"></label></div>
       </fieldset>
       <fieldset><legend>Goal</legend>
         <label>Pace<select id="xGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.75">Lose ¾ lb a week</option><option value="-0.5" selected>Lose ½ lb a week</option><option value="-0.25">Lose ¼ lb a week (recomp)</option>
           <option value="0">Maintain</option><option value="0.25">Gain ¼ lb a week (lean bulk)</option><option value="0.5">Gain ½ lb a week</option></select></label>
       </fieldset>
       <button class="btn">Calculate</button>
+      <button type="button" class="xreset" id="xReset">Clear my answers</button>
     </form>
     <p class="mute" style="margin:0;font-size:13px">A starting point. After 2–3 weeks, compare with your weight trend in Insights and adjust.</p>
   </details>
@@ -1133,7 +1157,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-32";
+const APP_VERSION = "2026.12.21-33";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1520,7 +1544,7 @@ const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(O
 const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["trans", "Trans fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["sugar", "Total sugars g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
 const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, typeof v === "number" || (typeof v === "string" && v !== "" && !isNaN(v)) ? Math.round(Number(v) * k * 100) / 100 : v])) : null;
-function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q") t[k] = (t[k] || 0) + num(v); })); return t; }
+function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q" && k !== "filled") t[k] = (t[k] || 0) + num(v); })); return t; }
 let BASIS = "dv"; try { BASIS = localStorage.getItem("brimly.basis") || "dv"; } catch {}
 const nutTarget = n => n[3][BASIS] ?? n[3].dv;
 const nfmt = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
@@ -1696,6 +1720,68 @@ async function loadTargets() {
   if (data[0]) S.targets = { calories: num(data[0].calories), protein: num(data[0].protein), carbs: num(data[0].carbs), fat: num(data[0].fat) };
   renderToday(); renderProgress();
 }
+/* ---------- units (TDEE calculator and fluids) ---------- */
+let UNITS = "imperial"; try { UNITS = localStorage.getItem("brimly.units") === "metric" ? "metric" : "imperial"; } catch {}
+const ML_OZ = 29.5735;
+function setUnits(u) { UNITS = u; try { localStorage.setItem("brimly.units", u); } catch {} renderFluids(); xUnitsShow(); }
+const volTxt = ml => UNITS === "metric" ? (ml >= 1000 ? `${Math.round(ml / 100) / 10} L` : `${fmt(Math.round(ml / 10) * 10)} ml`) : `${fmt(Math.round(ml / ML_OZ))} oz`;
+
+/* ---------- Fluids: water you tap in + the water in every drink you log ----------
+   A drink's fluid is its water content (USDA lists it; AI estimates it otherwise), not its full volume.
+   Hydration grade from the Beverage Hydration Index (Maughan et al., AJCN 2016): milk and oral rehydration drinks
+   are kept ~1.5x better than water; tea, coffee, cola, diet cola, juice, lager and sports drinks ~ the same as water.
+   Kefir is rated like milk (not tested); wine and spirits are rated lower (not tested; alcohol increases urine). */
+const DRINK_RE = /\b(water|milk|kefir|lassi|coffee|espresso|americano|latte|cappuccino|macchiato|mocha|cold brew|tea|chai|matcha|soda|cola|coke|pepsi|sprite|dr\.? pepper|mountain dew|seltzer|sparkling|la ?croix|bubly|kombucha|juice|lemonade|smoothie|shake|beer|lager|ale|ipa|stout|wine|champagne|prosecco|cider|vodka|whisk(e)?y|bourbon|scotch|rum|gin|tequila|cocktail|margarita|martini|sake|gatorade|powerade|electrolyte|pedialyte|liquid i\.?v|sports drink|energy drink|red bull|monster|celsius|drink|beverage|broth)\b/i;
+const NOT_DRINK_RE = /\b(chocolate bar|candy|powder|cookie|cake|bread|ice cream|cereal|bar\b|chip|cracker|muffin|pudding|cheese|butter|yogurt|sauce|dressing|marinade|chicken|beef|pork|fish|salmon|rice|pasta|noodle|in tomato juice|in juice|in water|packed in|canned in)/i;
+const isDrink = x => x.micros?.q?.k === "drink" || (DRINK_RE.test(x.name || "") && !NOT_DRINK_RE.test(x.name || ""));
+const mlIn = name => { const s = String(name); let m = s.match(/([\d.]+)\s?ml\b/i); if (m) return num(m[1]); m = s.match(/([\d.]+)\s?fl\.?\s?oz\b/i); if (m) return num(m[1]) * ML_OZ; m = s.match(/([\d.]+)\s?l\b/i); return m ? num(m[1]) * 1000 : 0; };
+function drinkFluid(x) { // ml of water in a logged drink, or null while unknown
+  const m = x.micros || {};
+  if (m.water !== undefined) return { ml: num(m.water), est: (m.est || []).includes("water") };
+  const g = gramsIn(x.name) || mlIn(x.name);
+  if (g > 0) return { ml: Math.max(0, g - num(x.protein) - num(x.carbs) - num(x.fat) - num(m.fiber)), est: true };
+  return null;
+}
+function drinkGrade(name) {
+  const n = String(name || "");
+  if (/\b(wine|champagne|prosecco|vodka|whisk(e)?y|bourbon|scotch|rum|gin|tequila|liquor|spirits?|cocktail|margarita|martini|sake|shot)\b/i.test(n)) return [1, "Lower", "Alcohol makes you pass more water, so less of it stays with you."];
+  if (/\b(almond|oat|rice|coconut|cashew|soy|hemp)\s+(milk|beverage)/i.test(n)) return [2, "Good", "Hydrates about as well as water (plant milks weren’t tested for extra benefit)."];
+  if (/\b(milk|kefir|lassi|pedialyte|liquid i\.?v|electrolyte|oral rehydration|ors|nurri|fairlife|core power|muscle milk|premier protein|protein shake|milkshake)\b/i.test(n)) return [3, "Excellent", "Protein, fat and electrolytes slow emptying and help you keep more of it than water."];
+  return [2, "Good", "Hydrates about as well as water."];
+}
+function renderFluids() {
+  if (!$("fluCard")) return;
+  const e = S.entries || [], plain = num(S.dayRow?.water_oz) * ML_OZ;
+  const drinks = e.filter(isDrink).map(x => ({ x, f: drinkFluid(x), g: drinkGrade(x.name) }));
+  const drinkMl = drinks.reduce((a, d) => a + (d.f ? d.f.ml : 0), 0), total = plain + drinkMl, goal = WATER_GOAL * ML_OZ;
+  const foodMl = e.filter(x => !isDrink(x)).reduce((a, x) => a + num(x.micros?.water), 0);
+  $("wSum").textContent = `${volTxt(total)} of ${volTxt(goal)}`;
+  $("wFill").style.width = Math.min(100, total / goal * 100) + "%";
+  $("wGoalBtn").textContent = `Daily fluid goal ${volTxt(goal)} · change`;
+  const step = UNITS === "metric" ? "250 ml" : "8 oz";
+  $("wMinus").textContent = `− ${step} water`; $("wMinus").setAttribute("aria-label", `Remove ${step} of water`);
+  $("wPlus").textContent = `+ ${step} water`;
+  // breakdown: water first, then each drink with its fluid and hydration grade
+  const pend = drinks.filter(d => !d.f).length;
+  const row = (name, ml, g, note) => h("div", { class: "flrow", title: g[2] }, h("span", {}, name), h("b", {}, ml == null ? "…" : volTxt(ml)), h("span", { class: `grade g${g[0]}` }, g[1]), note || null);
+  const list = [plain > 0 ? row("Water", plain, [2, "Good", "The baseline every drink is compared with."]) : null,
+    ...drinks.sort((a, b) => b.g[0] - a.g[0] || (b.f?.ml || 0) - (a.f?.ml || 0)).map(d => row(splitEntry(d.x.name).name, d.f ? d.f.ml : null, d.g))].filter(Boolean);
+  const ex = drinks.filter(d => d.g[0] === 3 && d.f).reduce((a, d) => a + d.f.ml, 0), low = drinks.filter(d => d.g[0] === 1 && d.f).reduce((a, d) => a + d.f.ml, 0);
+  const t = addMicros(e), na = num(t.sodium), k = num(t.potassium);
+  const elec = [["sodium", "Sodium", "mg", 2300, true], ["potassium", "Potassium", "mg", nutTarget(NUTS[1]), false], ["magnesium", "Magnesium", "mg", nutTarget(NUTS[4]), false], ["calcium", "Calcium", "mg", nutTarget(NUTS[2]), false]];
+  $("fluBody").replaceChildren(...[
+    list.length ? h("div", { class: "nhead" }, "What you drank") : h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Tap + water, or log a drink like coffee, milk or a shake. Drinks count here automatically."),
+    ...list,
+    pend ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, fillNote(pend).replace("nutrients", "fluid")) : null,
+    ex || low ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, [ex ? `${volTxt(ex)} came from drinks your body holds on to better than water (Excellent).` : "", low ? `${volTxt(low)} came from alcohol, which counts for less.` : ""].filter(Boolean).join(" ")) : null,
+    list.length ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Grades: Excellent ≈ 1.5× water (milk, kefir, electrolyte drinks) · Good ≈ water (tea, coffee, soda, juice) · Lower (wine, spirits). Fluid is each drink’s water content, not its full volume.") : null,
+    h("div", { class: "nhead" }, "Electrolytes"),
+    ...elec.map(([key, label, unit, target, limit]) => nutRow(label, num(t[key]), target, unit, limit)),
+    k > 0 && na > 0 ? h("p", { style: "margin:0;font-size:13px" }, h("b", {}, `Sodium to potassium ${Math.round(na / k * 10) / 10} : 1`), h("span", { class: "mute" }, na / k <= 1 ? " · good: more potassium than sodium." : " · aim for 1 : 1 or lower; fruit, vegetables, beans and dairy add potassium.")) : null,
+  ].filter(Boolean));
+  $("fluFood").hidden = !(foodMl > 0);
+  $("fluFood").textContent = `Total fluid intake, including solid food today: ${UNITS === "metric" ? `${Math.round((total + foodMl) / 100) / 10} L` : `${fmt(Math.round((total + foodMl) / ML_OZ))} oz (${Math.round((total + foodMl) / 100) / 10} L)`}`;
+}
 /* ---------- day row: water and note (setup6.sql) ---------- */
 let WATER_GOAL = 64; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; } catch {}
 let warned6 = false;
@@ -1714,16 +1800,15 @@ function saveDay() {
   dayTimer = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
 }
 function renderDay() {
-  const w = num(S.dayRow?.water_oz), pct = Math.min(100, w / WATER_GOAL * 100);
-  $("wSum").textContent = `${fmt(w)} of ${fmt(WATER_GOAL)} oz · ${Math.round(w / 8 * 10) / 10} cups`;
-  $("wFill").style.width = pct + "%"; $("wGoalBtn").textContent = `Goal ${fmt(WATER_GOAL)} oz · change`;
+  renderFluids();
   if (document.activeElement !== $("dayNote")) $("dayNote").value = S.dayRow?.note || "";
   const n = (S.dayRow?.note || "").trim();
   $("noteSum").textContent = n ? (n.length > 60 ? n.slice(0, 60) + "…" : n) : "How you felt, training, anything unusual";
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-water]"); if (!b || !S.dayRow) return;
-  S.dayRow.water_oz = Math.max(0, num(S.dayRow.water_oz) + num(b.dataset.water)); renderDay(); saveDay();
+  const step = UNITS === "metric" ? 250 / ML_OZ : 8; // 250 ml or 8 oz; stored as ounces
+  S.dayRow.water_oz = Math.max(0, Math.round((num(S.dayRow.water_oz) + num(b.dataset.water) * step) * 1000) / 1000); renderDay(); saveDay();
 });
 $("dayNote").addEventListener("input", () => { if (!S.dayRow) return; S.dayRow.note = $("dayNote").value; renderDay(); saveDay(); });
 
@@ -2506,6 +2591,18 @@ function renderResults(list, items, onPick, limit = 5, tail = null) {
   list.replaceChildren(...lis);
 }
 const EST_RE = /^\s*(?:estimate|est|e)\s*:\s*(.*)$/i;
+/* Your foods first: everything you've logged from search or a barcode is remembered on this device,
+   so typing a couple of letters ("nur") brings it back at the top, most-used first. */
+let HIST = []; try { HIST = JSON.parse(localStorage.getItem("brimly.hist") || "[]"); } catch {}
+function remember(f) {
+  if (!f || !f.name || f.tag === "My food" || /^Recipe/.test(f.tag || "")) return; // those are already searched first
+  const key = f.name.toLowerCase(), old = HIST.find(x => x.k === key);
+  const food = { ...f, tag: "" };
+  if (old) { old.n++; old.t = Date.now(); old.f = food; } else HIST.push({ k: key, n: 1, t: Date.now(), f: food });
+  HIST.sort((a, b) => b.n - a.n || b.t - a.t); HIST = HIST.slice(0, 300);
+  try { localStorage.setItem("brimly.hist", JSON.stringify(HIST)); } catch {}
+}
+const histFood = x => ({ ...x.f, tag: "Logged before" });
 function makeSearcher(input, list, onPick, onMissing = null) {
   let seq = 0, timer; const cache = new Map();
   const lsGet = k => { try { const all = JSON.parse(localStorage.getItem("brimly.sc") || "{}"), x = all[k]; return x && Date.now() - x.t < 864e5 ? x : null; } catch { return null; } };
@@ -2513,7 +2610,9 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const keys = Object.keys(all).sort((a, b) => all[b].t - all[a].t); keys.slice(60).forEach(x => delete all[x]); localStorage.setItem("brimly.sc", JSON.stringify(all)); } catch {} };
   const local = q => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = n => words.every(w => n.toLowerCase().includes(w));
-    return [...S.foods.filter(f => hit(f.name)).map(customToFood), ...S.recipes.filter(r => hit(r.name)).map(recipeToFood)];
+    const mine = [...S.foods.filter(f => hit(f.name)).map(customToFood), ...S.recipes.filter(r => hit(r.name)).map(recipeToFood)];
+    const seen = new Set(mine.map(f => f.name.toLowerCase()));
+    return [...mine, ...HIST.filter(x => hit(x.k) && !seen.has(x.k)).slice(0, 4).map(histFood)];
   };
   async function run(q) {
     // "Estimate: …" or "Est: …" goes straight to AI (on Enter or tap, not on every letter)
@@ -2546,7 +2645,8 @@ function makeSearcher(input, list, onPick, onMissing = null) {
       if (!data.warn) { cache.set(key, foods); lsPut(key, data); } else foods.warn = data.warn;
     }
     if (mine !== seq) return;
-    const all = [...local(q), ...foods];
+    const loc2 = local(q), seen2 = new Set(loc2.map(f => f.name.toLowerCase()));
+    const all = [...loc2, ...foods.filter(f => !seen2.has(f.name.toLowerCase()))];
     say(all.length ? (foods.warn ? `Food database hiccup (${foods.warn}); showing what the other sources found.` : "") : foods.warn ? `No matches. The USDA database had a problem (${foods.warn}). Try again in a moment.` : `No matches for “${q}”.`);
     const hasFs = foods.some(f => f.fs);
     const tail = onMissing ? () => [
@@ -2684,7 +2784,7 @@ $("eFav").onclick = () => {
   else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. It stays at the front of your quick picks.`); }
   saveFavs(); favLabel();
 };
-const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: addToLog });
+const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async (...a) => { remember(f); return addToLog(...a); } });
 const editEntry = e => openEntry({
   title: "Edit entry", meal: mealOf(e), name: e.name, macros: e, saveLabel: "Save changes", deleteLabel: "Delete entry", favable: true,
   onSave: async row => { const { error } = await write({ t: "entries", op: "update", id: e.id, row }); if (error) { fail("Not saved", error); return false; } await Promise.all([loadEntries(), loadRecent()]); return true; },
@@ -2717,7 +2817,7 @@ function renderToday() {
     const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderTips(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
   $("meals").replaceChildren(...shown.map(m => {
@@ -2923,8 +3023,8 @@ function renderMacro() {
 // Automatic: items without nutrient data get USDA's measured values for the matching plain food (scaled to the amount eaten),
 // and AI estimates only what USDA can't cover. Runs in the background after logging; nothing to press.
 const FILL_K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium",
-  "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate"];
-const needsFill = x => num(x.calories) > 0 && x.id && ["potassium", "calcium", "iron", "vit_c", "fiber"].some(z => x.micros?.[z] === undefined);
+  "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate", "water"];
+const needsFill = x => x.id && x.micros?.filled !== true && (num(x.calories) > 0 ? ["potassium", "calcium", "iron", "vit_c", "fiber", "water"] : isDrink(x) ? ["water"] : []).some(z => x.micros?.[z] === undefined);
 let fillTimer = null, fillBusy = false, fillTried = new Set(), fillFailed = "";
 function queueFill() { clearTimeout(fillTimer); fillTimer = setTimeout(autoFill, 2500); }
 const gramsIn = name => { const m = String(name).match(/([\d.]+)\s?g\b(?!\w)/i); return m ? num(m[1]) : 0; };
@@ -2934,7 +3034,7 @@ async function autoFill() {
   if (!todo.length) return;
   fillBusy = true; todo.forEach(x => fillTried.add(x.id)); renderNutrients();
   try {
-    const { data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, grams: gramsIn(x.name) })) } });
+    const { data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, grams: gramsIn(x.name) || mlIn(x.name) })) } });
     fillFailed = error ? "Couldn’t reach food-search." : data?.error ? data.error : !Array.isArray(data?.items) ? "Your deployed food-search is older than this app." : "";
     for (const r of data?.items || []) {
       const x = todo[r.i]; if (!x) continue;
@@ -2942,6 +3042,7 @@ async function autoFill() {
       for (const [z, v] of Object.entries(r.est || {})) if (m[z] === undefined) { m[z] = v; if (r.src?.[z] !== "usda") est.push(z); }
       if (est.length) m.est = [...new Set([...(m.est || []), ...est])];
       if (r.ref) m.ref = r.ref;
+      m.filled = true; // tried once: don't ask again for what the sources simply don't have
       x.micros = m;
       await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
     }
@@ -3642,8 +3743,9 @@ function setWaterGoal(v) {
   renderDay(); if (S.tab === "targets") $("tWater").value = v;
 }
 $("wGoalBtn").onclick = () => {
-  const v = prompt("Daily water goal in fluid ounces (64 oz is 8 cups; many active adults aim for 80–120):", WATER_GOAL);
-  if (v === null) return; const n = num(v); if (!(n > 0)) return say("Enter a water goal above 0."); setWaterGoal(Math.round(n));
+  const met = UNITS === "metric";
+  const v = prompt(met ? "Daily fluid goal in liters, from all drinks (about 2.7 L for women and 3.7 L for men in total, a fifth of it from food; more when active):" : "Daily fluid goal in fluid ounces, from all drinks (64 oz is 8 cups; many active adults aim for 80–120):", met ? Math.round(WATER_GOAL * ML_OZ / 100) / 10 : WATER_GOAL);
+  if (v === null) return; const n = num(v); if (!(n > 0)) return say("Enter a fluid goal above 0."); setWaterGoal(met ? Math.round(n * 1000 / ML_OZ) : Math.round(n));
 };
 $("tWater").onchange = () => {
   const v = num($("tWater").value); if (!(v > 0)) return say("Enter a water goal above 0."); return setWaterGoal(v);
@@ -3664,39 +3766,83 @@ $("tForm").onsubmit = ev => {
 };
 /* ---------- calculate my targets: resting burn + daily movement + training + digestion ---------- */
 let X = null;
-const XF = ["xSex", "xAge", "xFt", "xIn", "xWt", "xBf", "xJob", "xSteps", "xWalk", "xPace", "xLift", "xLiftMin", "xLiftInt", "xCar", "xCarMin", "xCarKind", "xGoal"];
+const XF = ["xSex", "xAge", "xFt", "xIn", "xWt", "xBf", "xJob", "xSteps", "xWalk", "xPace", "xLiftDo", "xLift", "xLiftMin", "xLiftInt", "xCar", "xCarMin", "xCarKind", "xGoal"];
+// Body size is saved in pounds and feet/inches; metric only changes what's shown.
+let xLast = null; // exact values behind the last conversion, so switching units back and forth doesn't drift
+const xShownKey = () => [UNITS, $("xWt").value, $("xCm").value, $("xFt").value, $("xIn").value].join("|");
+const xBody = () => xLast && xLast.key === xShownKey() ? { lb: xLast.lb, inch: xLast.inch } : UNITS === "metric"
+  ? { lb: num($("xWt").value) / 0.45359237, inch: num($("xCm").value) / 2.54 }
+  : { lb: num($("xWt").value), inch: num($("xFt").value) * 12 + num($("xIn").value) };
+function xBodySet(lb, inch) {
+  const r = v => Math.round(v * 10) / 10;
+  if (UNITS === "metric") { $("xWt").value = lb ? r(lb * 0.45359237) : ""; $("xCm").value = inch ? Math.round(inch * 2.54) : ""; }
+  else { $("xWt").value = lb ? r(lb) : ""; if (inch) { $("xFt").value = Math.floor(inch / 12); $("xIn").value = r(inch % 12); } else { $("xFt").value = ""; $("xIn").value = ""; } }
+  xLast = { key: xShownKey(), lb, inch };
+}
+let xShown = null;
+function xUnitsShow() {
+  if (!$("xUnits")) return;
+  const b = xShown ? (() => { const u = UNITS; UNITS = xShown; const v = xBody(); UNITS = u; return v; })() : null; // values typed in the old units
+  document.querySelectorAll("#xUnits button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.u === UNITS)));
+  document.querySelectorAll("#xForm .ximp").forEach(x => x.hidden = UNITS === "metric");
+  document.querySelectorAll("#xForm .xmet").forEach(x => x.hidden = UNITS !== "metric");
+  $("xWtL").textContent = UNITS === "metric" ? "Weight (kg)" : "Weight (lb)";
+  [...$("xGoal").options].forEach(o => { const lbw = Math.abs(num(o.value)); o.textContent = o.textContent.replace(/(Lose|Gain) [^a-z(]*(lb|kg) a week/, (m, w) => `${w} ${UNITS === "metric" ? `${Math.round(lbw * 0.4536 * 100) / 100} kg` : { 1: "1", .75: "¾", .5: "½", .25: "¼" }[lbw] + " lb"} a week`); });
+  if (b && xShown !== UNITS) xBodySet(b.lb, b.inch);
+  xShown = UNITS;
+}
+$("xUnits").onclick = ev => { const b = ev.target.closest("[data-u]"); if (b && b.dataset.u !== UNITS) setUnits(b.dataset.u); };
+function xToggles() {
+  const lift = $("xLiftDo").value === "1", car = $("xCarKind").value !== "0", walk = $("xPace").value !== "0";
+  document.querySelectorAll("#xForm .xlift").forEach(x => x.hidden = !lift);
+  document.querySelectorAll("#xForm .xcar").forEach(x => x.hidden = !car);
+  $("xWalkL").hidden = !walk;
+}
+["xLiftDo", "xCarKind", "xPace"].forEach(id => $(id).addEventListener("change", xToggles));
+$("xReset").onclick = () => {
+  XF.forEach(id => { const el = $(id); el.value = el.tagName === "SELECT" ? el.options[0].value : ""; });
+  $("xCm").value = ""; $("xGoal").value = "-0.5"; $("xLiftInt").value = "5";
+  try { localStorage.removeItem("brimly.tdee"); } catch {}
+  $("xAutoNote").textContent = ""; xSteps(); xToggles(); say("Answers cleared.");
+};
 function fillTdee() {
   let p = {}; try { p = JSON.parse(localStorage.getItem("brimly.tdee")) || {}; } catch {}
-  XF.forEach(id => { if (p[id] !== undefined && p[id] !== "") $(id).value = p[id]; });
-  const lb = lastLb(); if (lb) $("xWt").value = lb;
+  xShown = null; xUnitsShow();
+  XF.forEach(id => { if (p[id] !== undefined && p[id] !== "" && !["xFt", "xIn", "xWt"].includes(id)) $(id).value = p[id]; });
+  // answers saved before the N/A choices existed
+  if (p.xLiftDo === undefined && num(p.xLift) > 0) $("xLiftDo").value = "1";
+  if (p.xCarKind !== undefined && p.xCar !== undefined && !(num(p.xCar) > 0) && p.xCarKind !== "0") $("xCarKind").value = "0";
+  if (p.xPace !== undefined && p.xWalk !== undefined && !(num(p.xWalk) > 0)) $("xPace").value = "0";
+  xBodySet(lastLb() || num(p.xWt), num(p.xFt) * 12 + num(p.xIn));
   // Training from what you actually logged in the last 4 weeks
   const since = addDays(todayStr(), -27), done = liftOn() ? doneSessions().filter(s => s.day >= since) : [];
   const lifts = done.filter(s => s.day_key !== "cardio"), cardio = done.filter(s => s.choices?.cardio);
   const mins = lifts.filter(s => s.started_at && s.finished_at).map(s => (new Date(s.finished_at) - new Date(s.started_at)) / 6e4).filter(m => m >= 5 && m < 300);
   const notes = [];
-  if (lifts.length) { $("xLift").value = r1(lifts.length / 4); if (mins.length) $("xLiftMin").value = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length); notes.push("lifting"); }
-  if (cardio.length) { $("xCar").value = r1(cardio.length / 4); $("xCarMin").value = Math.round(cardio.reduce((a, s) => a + num(s.choices.cardio.minutes), 0) / cardio.length); notes.push("cardio"); }
+  if (lifts.length) { $("xLiftDo").value = "1"; $("xLift").value = r1(lifts.length / 4); if (mins.length) $("xLiftMin").value = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length); notes.push("lifting"); }
+  if (cardio.length) { if ($("xCarKind").value === "0") $("xCarKind").value = "5"; $("xCar").value = r1(cardio.length / 4); $("xCarMin").value = Math.round(cardio.reduce((a, s) => a + num(s.choices.cardio.minutes), 0) / cardio.length); notes.push("cardio"); }
   $("xAutoNote").textContent = notes.length ? `· ${notes.join(" and ")} filled in from your last 4 weeks` : "";
-  xSteps();
+  xSteps(); xToggles();
 }
 function xSteps() { const has = !!$("xSteps").value; $("xWalkRow").hidden = has; $("xStepNote").hidden = !has; }
 $("xSteps").onchange = xSteps;
 $("xForm").onsubmit = ev => {
   ev.preventDefault();
-  const v = id => num($(id).value), sex = $("xSex").value, age = v("xAge"), inch = v("xFt") * 12 + v("xIn"), lb = v("xWt"), bf = v("xBf");
+  const v = id => num($(id).value), sex = $("xSex").value, age = v("xAge"), { lb, inch } = xBody(), bf = v("xBf");
   if (!(age >= 13 && inch > 36 && lb > 60)) return say("Enter your age, height and weight.");
-  try { localStorage.setItem("brimly.tdee", JSON.stringify(Object.fromEntries(XF.map(id => [id, $(id).value])))); } catch {}
+  const doLift = $("xLiftDo").value === "1", doCar = $("xCarKind").value !== "0", doWalk = v("xPace") > 0;
+  try { localStorage.setItem("brimly.tdee", JSON.stringify({ ...Object.fromEntries(XF.map(id => [id, $(id).value])), xWt: String(Math.round(lb * 10) / 10), xFt: String(Math.floor(inch / 12)), xIn: String(Math.round(inch % 12 * 10) / 10) })); } catch {}
   const kg = lb * 0.45359237, cm = inch * 2.54;
   // Resting burn: Katch-McArdle when body fat is known (uses lean mass), otherwise Mifflin-St Jeor
   const bmr = bf > 0 ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
   // Daily movement (not exercise): job baseline, plus steps above what that job already covers, or walking minutes
   const job = $("xJob").value, JOB = { sit: [0.12, 3000], mixed: [0.25, 5000], feet: [0.4, 8000], labor: [0.6, 9000] }[job];
   const steps = v("xSteps");
-  const walk = steps ? Math.max(0, steps - JOB[1]) * 0.00022 * lb : v("xWalk") * (v("xPace") - 1) * kg / 60;
+  const walk = steps ? Math.max(0, steps - JOB[1]) * 0.00022 * lb : doWalk ? v("xWalk") * (v("xPace") - 1) * kg / 60 : 0;
   const neat = bmr * JOB[0] + walk;
   // Training averaged over the week: (MET - 1) x kg x hours, so resting burn isn't counted twice
-  const lift = v("xLift") * (v("xLiftMin") || 60) / 60 * (v("xLiftInt") - 1) * kg / 7;
-  const cardio = v("xCar") * (v("xCarMin") || 30) / 60 * (v("xCarKind") - 1) * kg / 7;
+  const lift = doLift ? v("xLift") * (v("xLiftMin") || 60) / 60 * (v("xLiftInt") - 1) * kg / 7 : 0;
+  const cardio = doCar ? v("xCar") * (v("xCarMin") || 30) / 60 * (v("xCarKind") - 1) * kg / 7 : 0;
   const tef = (bmr + neat + lift + cardio) / 9; // digestion is about 10% of the total
   const tdee = Math.round((bmr + neat + lift + cardio + tef) / 10) * 10;
   const rate = v("xGoal"); let adj = rate * 500, note = "";
@@ -3704,12 +3850,12 @@ $("xForm").onsubmit = ev => {
   let cal = Math.round((tdee + adj) / 10) * 10; const floor = sex === "m" ? 1500 : 1200;
   if (cal < floor) { cal = floor; note = "Raised to a common minimum; talk to a doctor before eating less than this."; }
   // Protein: higher when lifting or losing; based on lean mass when body fat is known, capped for heavier bodies
-  const base = bf > 0 ? lb * (1 - bf / 100) * 1.1 : Math.min(lb, 230) * (v("xLift") >= 2 || rate < 0 ? 0.9 : 0.75);
+  const base = bf > 0 ? lb * (1 - bf / 100) * 1.1 : Math.min(lb, 230) * ((doLift && v("xLift") >= 2) || rate < 0 ? 0.9 : 0.75);
   const protein = Math.round(base / 5) * 5, fat = Math.round(Math.max(lb * 0.3, cal * 0.27 / 9) / 5) * 5;
   const carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4 / 5) * 5);
   X = { calories: cal, protein, carbs, fat };
   const parts = [["Resting body", bmr, "var(--leaf)"], ["Daily movement", neat, "var(--water)"], ["Training", lift + cardio, "var(--peach)"], ["Digestion", tef, "var(--lemon)"]];
-  const goalTxt = rate < 0 ? `to lose about ${$("xGoal").selectedOptions[0].text.replace(/^Lose /, "")}` : rate > 0 ? `to gain about ${$("xGoal").selectedOptions[0].text.replace(/^Gain /, "").replace(/ \(.*\)/, "")}` : "to maintain your weight";
+  const goalTxt = rate < 0 ? `to lose about ${$("xGoal").selectedOptions[0].text.replace(/^Lose /, "").replace(/ \(.*\)/, "")}` : rate > 0 ? `to gain about ${$("xGoal").selectedOptions[0].text.replace(/^Gain /, "").replace(/ \(.*\)/, "")}` : "to maintain your weight";
   const d = cal - num(S.targets.calories), kc = protein * 4 + carbs * 4 + fat * 9;
   const mac = (k, g, c) => h("div", { style: `--c:${c};--w:${Math.round(g * (k === "Fat" ? 9 : 4) / kc * 100)}%` }, h("b", {}, `${g} g`), h("span", {}, `${k} · ${Math.round(g * (k === "Fat" ? 9 : 4) / kc * 100)}%`), h("i"));
   $("xOut").replaceChildren(...[
