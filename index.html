@@ -538,6 +538,12 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+.seg.seg4 button{font-size:14px;padding:0 6px}
+#s-progress[data-pv=day] .pv-range,#s-progress[data-pv=day] .pv-more,#s-progress[data-pv=day] .streak{display:none}
+#s-progress[data-pv=all] .pv-range{display:none}
+.jbars{display:flex;align-items:flex-end;gap:4px;height:90px}
+.jbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mute);height:100%;justify-content:flex-end}
+.jbars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--green);min-height:2px}
 .nabtn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;padding:0;font:700 12px/1 Outfit,sans-serif;background:var(--tint);color:var(--link);vertical-align:1px}
 .nabtn.warn{background:color-mix(in srgb,var(--peach) 25%,transparent);color:var(--peach)}
 .nainfo{margin:6px 0 0;font-size:13px;color:var(--mute);background:var(--tint);border-radius:10px;padding:8px 10px}
@@ -607,6 +613,9 @@ html:not(.desk) .tcol.tright{gap:8px}
 .dc small{font-size:11px;font-weight:600}
 .dc.today{outline:2px dashed var(--green);outline-offset:-2px;background:var(--card)}
 .dc.none{background:var(--tint);color:var(--mute);font-weight:500}
+.dc.future{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:500;opacity:.6}
+.fibdots i.on{background:var(--water)!important}
+#wCard{cursor:pointer}
 .g-ok{background:#6CCB8F}.g-mid{background:#F2C14E}.g-bad{background:#EE7F6D}
 .mbar{height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
 .mbar div{height:100%;border-radius:5px}
@@ -920,42 +929,51 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <!-- PROGRESS -->
 <section id="s-progress" class="screen" data-screen hidden>
   <div><h1>Insights</h1><div class="mute" id="pvSub"></div></div>
-  <div class="seg" role="group" aria-label="Range"><button id="rg7" aria-pressed="true">7 days</button><button id="rg30" aria-pressed="false">30 days</button></div>
-  <section class="card" aria-label="Week in review" id="weekCard">
+  <div class="seg seg4" role="group" aria-label="Range"><button id="rgD" aria-pressed="false">Day</button><button id="rg7" aria-pressed="true">7 days</button><button id="rg30" aria-pressed="false">30 days</button><button id="rgJ" aria-pressed="false">Journey</button></div>
+  <section class="card pv-day" aria-label="Day" id="pvDayCard" hidden>
+    <div class="row" style="justify-content:space-between;align-items:center"><button type="button" class="round" id="pvPrev" aria-label="Previous day">‹</button><h2 style="font-size:19px;text-align:center;flex:1" id="pvDayTitle"></h2><button type="button" class="round" id="pvNext" aria-label="Next day">›</button></div>
+    <div id="pvDayBody" class="dsum"></div>
+  </section>
+  <section class="card pv-all" aria-label="Your journey" id="jvCard" hidden>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Your journey</h2><span class="mute" id="jvSub"></span></div>
+    <div id="jvBody" class="dsum"></div>
+  </section>
+  <section class="card pv-range" aria-label="Week in review" id="weekCard">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Week in review</h2><span class="mute" id="wkRange"></span></div>
     <div class="seg" role="group" aria-label="Which week"><button type="button" id="wkLast" aria-pressed="true">Last week</button><button type="button" id="wkThis" aria-pressed="false">This week</button></div>
     <div id="wkBody" class="wkgrid"></div>
   </section>
-  <section class="card" aria-label="Days on track">
+  <section class="card pv-range" aria-label="Days on track">
     <h2 style="font-size:19px">Days on track</h2>
     <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Off track</div></div>
     <div id="dayGrid" class="dgrid" role="list"></div>
-    <p class="mute" style="margin:0">On track is within 10% of your calorie target. Close is 10 to 20% away. Off track is more than 20% away. Grey means nothing was logged. Today is shown dashed until the day is over.</p>
+    <p class="mute" style="margin:0">On track is within 10% of your calorie target. Close is 10 to 20% away. Off track is more than 20% away. Grey means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
   </section>
-  <section class="card" aria-label="Calories by day">
+  <section class="card pv-range" aria-label="Calories by day">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Calories by day</h2><span class="mute" id="calAvg"></span></div>
     <div id="calChart"></div>
   </section>
-  <section class="card" aria-label="Average macros">
+  <section class="card pv-range" aria-label="Average macros">
     <h2 style="font-size:19px">Average per logged day</h2>
     <div id="macroRows" class="stack" style="gap:12px"></div>
     <div><div class="mute" id="hitTxt" style="margin-bottom:6px"></div><div class="dots" id="dots" role="img" aria-label="Protein target by day"></div></div>
+    <div><div class="mute" id="fibHitTxt" style="margin-bottom:6px"></div><div class="dots fibdots" id="fibDots" role="img" aria-label="Fiber goal by day"></div></div>
   </section>
-  <section class="card" aria-label="Micronutrients">
+  <section class="card pv-range" aria-label="Micronutrients">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Micronutrients</h2><span class="mute" id="pnCov"></span></div>
     <div id="pnRows" class="stack" style="gap:12px"></div>
   </section>
-  <section class="card" aria-label="Smart calorie target">
+  <section class="card pv-more" aria-label="Smart calorie target">
     <h2 style="font-size:19px">Smart calorie target</h2>
     <p class="mute" style="margin:0">Compares what you ate with how your weight actually moved, to estimate what you really burn.</p>
     <label>My goal<select id="stGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.5">Lose ½ lb a week</option><option value="0">Maintain</option><option value="0.5">Gain ½ lb a week</option></select></label>
     <div id="stBody" class="stack" style="gap:10px"></div>
   </section>
-  <section class="card" aria-label="Training">
+  <section class="card pv-more" aria-label="Training">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Training</h2><span class="mute" id="trSub"></span></div>
     <div id="trBody"></div>
   </section>
-  <section class="card" aria-label="Body weight trend">
+  <section class="card pv-more" aria-label="Body weight trend. Tap to log your weight" id="wCard" role="button" tabindex="0">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Body weight</h2><span class="mute" id="trend"></span></div>
     <div id="wChart"></div>
   </section>
@@ -1291,7 +1309,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-44";
+const APP_VERSION = "2026.12.21-46";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 // Returns the version on the site, or null if it couldn't be reached.
@@ -2171,7 +2189,7 @@ const OPEN_SUPPS = new URLSearchParams(location.search).has("supps");
 let openedSupps = false;
 
 /* ---------- Day summary: tap "Today" (title, the Summary chip, or the Today tab again) ---------- */
-function renderDaySummary() {
+function renderDaySummary(target = $("dsBody")) {
   const e = S.entries, T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
   const kcal = sum("calories"), P = sum("protein"), Cc = sum("carbs"), F = sum("fat");
   const sup = suppRows(), t = addMicros([...e, ...sup]), lim = LIM(), fib = NUTS[0], fGoal = nutTarget(fib);
@@ -2180,7 +2198,7 @@ function renderDaySummary() {
   const row = (a, b, pill) => h("div", { class: "drow" }, h("span", {}, a), h("span", {}, h("b", {}, b), pill ? h("span", { class: `dpill ${pill[0]}`, style: "margin-left:6px" }, pill[1]) : null));
   const d = parseDay(S.day);
   $("dsTitle").textContent = S.day === todayStr() ? "Today" : d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  if (!e.length && !sup.length && !num(S.dayRow?.water_oz)) return $("dsBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet for this day."));
+  if (!e.length && !sup.length && !num(S.dayRow?.water_oz)) return target.replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet for this day."));
   const kcalTxt = (k) => `${fmt(Math.round(k))} kcal`;
   const mE = k => kcal > 0 ? Math.round(k / kcal * 100) : 0;
   // calories and macros
@@ -2237,7 +2255,7 @@ function renderDaySummary() {
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
-  $("dsBody").replaceChildren(...[cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
+  target.replaceChildren(...[cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
 function openDay() { renderDaySummary(); openSheet("daySheet"); }
 $("sumChip").onclick = openDay;
@@ -3309,7 +3327,8 @@ function renderToday() {
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
   renderNutrients(); renderFluids(); renderTips();
-  if (!$("daySheet").hidden) renderDaySummary(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
+  if (!$("daySheet").hidden) renderDaySummary();
+  if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
   { let o = true; try { o = localStorage.getItem("brimly.mchips") !== "0"; } catch {}
     $("mealChips").hidden = !o; $("mChipsToggle").setAttribute("aria-expanded", String(o));
@@ -4059,8 +4078,88 @@ function dayStatus(cal, target) {
   return off <= 0.10 ? "ok" : off <= 0.20 ? "mid" : "bad";
 }
 const GLYPH = { ok: "✓", mid: "~", bad: "!", none: "" };
-function setRange(n) { S.range = n; $("rg7").setAttribute("aria-pressed", n === 7); $("rg30").setAttribute("aria-pressed", n === 30); renderProgress(); }
-$("rg7").onclick = () => setRange(7); $("rg30").onclick = () => setRange(30);
+// Insights range: one day (the same summary as Today's), 7 days, 30 days, or the whole journey.
+function setRange(n) {
+  S.range = n; try { localStorage.setItem("brimly.range", String(n)); } catch {}
+  [["rgD", "day"], ["rg7", 7], ["rg30", 30], ["rgJ", "all"]].forEach(([id, v]) => $(id).setAttribute("aria-pressed", String(n === v)));
+  $("s-progress").dataset.pv = n === "day" ? "day" : n === "all" ? "all" : "range";
+  if (n === "all") loadJourney();
+  renderProgress();
+}
+try { const r0 = localStorage.getItem("brimly.range"); S.range = r0 === "day" || r0 === "all" ? r0 : Number(r0) || 7; } catch {}
+$("wCard").onclick = () => { show("weight"); setTimeout(() => $("wIn").focus(), 150); };
+$("wCard").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("wCard").onclick(); } };
+$("rgD").onclick = () => setRange("day"); $("rg7").onclick = () => setRange(7); $("rg30").onclick = () => setRange(30); $("rgJ").onclick = () => setRange("all");
+$("pvPrev").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
+$("pvNext").onclick = () => { if (S.day < todayStr()) { S.day = addDays(S.day, 1); loadEntries(); loadDay(); } };
+/* ---------- Journey: everything since your first log ---------- */
+let JLOAD = 0;
+async function loadJourney(force = false) {
+  if (!S.uid || (!force && S.journey && Date.now() - JLOAD < 10 * 60e3)) return;
+  JLOAD = Date.now(); $("jvSub").textContent = "Loading your history…";
+  const rows = [];
+  for (let i = 0; i < 30; i++) {
+    const { data, error } = await db.from("entries").select("eaten_on,name,calories,protein,carbs,fat,fiber:micros->fiber").order("eaten_on").range(i * 1000, i * 1000 + 999);
+    if (error) { if (!rows.length) { S.journey = null; JLOAD = 0; $("jvSub").textContent = navigator.onLine ? "Couldn’t load your full history." : "Offline: showing the last 60 days."; return renderJourney(); } break; }
+    rows.push(...data); if (data.length < 1000) break;
+  }
+  const w = await db.from("weights").select("weighed_on,pounds").order("weighed_on");
+  S.journey = rows; S.allWeights = w.error ? null : w.data;
+  renderJourney();
+}
+function renderJourney() {
+  if (S.range !== "all") return;
+  const rows = S.journey || S.recent.map(r => ({ ...r, fiber: r.micros?.fiber })), t = S.targets, today = todayStr();
+  const ws = [...(S.allWeights || S.weights)].sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1);
+  if (!rows.length) { $("jvSub").textContent = ""; return $("jvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log for a few days and your journey shows up here.")); }
+  const by = {};
+  rows.forEach(r => { const o = by[r.eaten_on] ||= { cal: 0, p: 0, c: 0, f: 0, fib: 0, fibN: 0 }; o.cal += num(r.calories); o.p += num(r.protein); o.c += num(r.carbs); o.f += num(r.fat); if (r.fiber != null) { o.fib += num(r.fiber); o.fibN++; } });
+  const days = Object.keys(by).filter(d => by[d].cal > 0).sort(), first = days[0], span = daysBetween(first, today) + 1, done = days.filter(d => d !== today);
+  const avg = k => done.length ? done.reduce((a, d) => a + by[d][k], 0) / done.length : 0;
+  // streaks
+  let longest = 0, run = 0, prev = null;
+  for (const d of days) { run = prev && daysBetween(prev, d) === 1 ? run + 1 : 1; longest = Math.max(longest, run); prev = d; }
+  let cur = 0, d0 = by[today]?.cal > 0 ? today : addDays(today, -1); while (by[d0]?.cal > 0) { cur++; d0 = addDays(d0, -1); }
+  const ok = done.filter(d => dayStatus(by[d].cal, t.calories) === "ok").length;
+  const md = d => parseDay(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  $("jvSub").textContent = `Since ${md(first)}`;
+  const sec = (title, ...kids) => h("section", { class: "dsec" }, h("h3", {}, title), ...kids.filter(Boolean));
+  const row = (a, b, note) => h("div", { class: "drow" }, h("span", {}, a), h("span", {}, h("b", {}, b), note ? h("span", { class: "mute", style: "margin-left:6px;font-size:12px" }, note) : null));
+  const overview = sec("Overview",
+    row("Days since you started", fmt(span)), row("Days logged", fmt(days.length), `${Math.round(days.length / span * 100)}%`),
+    row("Longest streak", `${longest} ${longest === 1 ? "day" : "days"}`), row("Current streak", `${cur} ${cur === 1 ? "day" : "days"}`),
+    row("Days on track", `${ok} of ${done.length}`, done.length ? `${Math.round(ok / done.length * 100)}%` : ""),
+    row("Protein target hit", `${done.filter(d => by[d].p >= t.protein).length} days`, done.length ? `${Math.round(done.filter(d => by[d].p >= t.protein).length / done.length * 100)}%` : ""),
+    (() => { const fd = done.filter(d => by[d].fibN > 0), fh = fd.filter(d => by[d].fib >= nutTarget(NUTS[0])).length; return fd.length ? row("Fiber goal hit", `${fh} days`, `${Math.round(fh / fd.length * 100)}%`) : null; })());
+  const fibDays = done.filter(d => by[d].fibN > 0);
+  const avgs = sec("Average per logged day",
+    row("Calories", `${fmt(Math.round(avg("cal")))} kcal`, `target ${fmt(t.calories)}`), row("Protein", `${r1(avg("p"))} g`, `target ${fmt(t.protein)} g`),
+    row("Carbs", `${r1(avg("c"))} g`, `target ${fmt(t.carbs)} g`), row("Fat", `${r1(avg("f"))} g`, `target ${fmt(t.fat)} g`),
+    fibDays.length ? row("Fiber", `${r1(fibDays.reduce((a, d) => a + by[d].fib, 0) / fibDays.length)} g`, `goal ${nutTarget(NUTS[0])} g`) : null);
+  // weight over the whole journey
+  let wsec = null;
+  if (ws.length >= 2) {
+    const a = ws[0], b = ws.at(-1), ch = num(b.pounds) - num(a.pounds), wk = Math.max(1, daysBetween(a.weighed_on, b.weighed_on) / 7);
+    const lo = Math.min(...ws.map(w => num(w.pounds))), hi = Math.max(...ws.map(w => num(w.pounds)));
+    wsec = sec("Weight", row("Start", `${r1(num(a.pounds))} lb`, md(a.weighed_on)), row("Now", `${r1(num(b.pounds))} lb`, md(b.weighed_on)),
+      row("Change", `${ch > 0 ? "+" : ""}${r1(ch)} lb`, `${ch / wk > 0 ? "+" : ""}${(ch / wk).toFixed(2)} lb a week`), row("Lowest · highest", `${r1(lo)} · ${r1(hi)} lb`));
+  }
+  // month by month
+  const months = {};
+  done.forEach(d => { const m = d.slice(0, 7), o = months[m] ||= { n: 0, cal: 0, p: 0, ok: 0 }; o.n++; o.cal += by[d].cal; o.p += by[d].p; if (dayStatus(by[d].cal, t.calories) === "ok") o.ok++; });
+  const mk = Object.keys(months).sort().slice(-12), mxc = Math.max(t.calories, ...mk.map(m => months[m].cal / months[m].n));
+  const mname = m => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" });
+  const best = mk.length > 1 ? mk.reduce((a, m) => months[m].ok / months[m].n > months[a].ok / months[a].n ? m : a) : null;
+  const msec = mk.length ? sec("Month by month",
+    h("div", { class: "jbars", role: "img", "aria-label": "Average calories per month" }, ...mk.map(m => h("div", {}, h("span", {}, fmt(Math.round(months[m].cal / months[m].n))), h("i", { style: `height:${Math.round(months[m].cal / months[m].n / mxc * 70)}px` }), mname(m)))),
+    ...mk.slice().reverse().map(m => row(new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }), `${months[m].n}d · ${fmt(Math.round(months[m].p / months[m].n))} g P`, `${Math.round(months[m].ok / months[m].n * 100)}% on track`)),
+    best ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Most consistent: ${new Date(best + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}.`) : null) : null;
+  // most logged foods
+  const cnt = {}; rows.forEach(r => { if (!r.name || r.name === "Quick add") return; const k = splitEntry(r.name).name; cnt[k] = (cnt[k] || 0) + 1; });
+  const topF = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const fsec = topF.length ? sec("Your staples", ...topF.map(([n, c]) => row(n, `${c}×`))) : null;
+  $("jvBody").replaceChildren(...[overview, avgs, wsec, msec, fsec].filter(Boolean));
+}
 function renderProgressNutrients(days) {
   const set = new Set(days), rows = S.recent.filter(r => set.has(r.eaten_on));
   const logged = [...new Set(rows.map(r => r.eaten_on))];
@@ -4196,24 +4295,37 @@ function renderTraining() {
       x.diff === null ? h("small", { class: "mute" }, "new") : h("span", { class: x.diff > 0 ? "up" : "dn" }, x.diff > 0 ? `+${x.diff} lb est. max` : x.diff < 0 ? `−${-x.diff} lb est. max` : "holding")))] : []));
 }
 function renderProgress() {
-  renderWeek(); renderSmart(); renderTraining();
-  const t = S.targets, today = todayStr(), n = S.range || 7;
+  const mode = S.range || 7;
+  $("pvDayCard").hidden = mode !== "day"; $("jvCard").hidden = mode !== "all";
+  if (mode === "day") {
+    $("pvDayTitle").textContent = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+    $("pvNext").disabled = S.day >= todayStr();
+    $("pvSub").textContent = longDate(S.day);
+    return renderDaySummary($("pvDayBody"));
+  }
+  renderSmart(); renderTraining();
+  if (mode === "all") { renderJourney(); $("pvSub").textContent = `Everything since you started · target ${fmt(S.targets.calories)} kcal`; renderWeightTrend(true); return; }
+  renderWeek();
+  const t = S.targets, today = todayStr(), n = mode;
   const by = {};
   S.recent.forEach(r => { const o = by[r.eaten_on] || (by[r.eaten_on] = { cal: 0, p: 0, c: 0, f: 0 }); o.cal += num(r.calories); o.p += num(r.protein); o.c += num(r.carbs); o.f += num(r.fat); });
   const days = Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1)));
   renderProgressNutrients(days);
   const st = days.map(d => d === today ? "today" : dayStatus(by[d]?.cal, t.calories));
-  const count = k => st.filter(x => x === k).length;
+  // The grid keeps today in the middle: the days before it, today, and the days still to come.
+  const half = Math.floor(n / 2), gdays = Array.from({ length: n }, (_, i) => addDays(today, i - half));
+  const gst = gdays.map(d => d === today ? "today" : d > today ? "future" : dayStatus(by[d]?.cal, t.calories));
+  const count = k => gst.filter(x => x === k).length;
   $("pvSub").textContent = `Last ${n} days · target ${fmt(t.calories)} kcal`;
   $("nOk").textContent = count("ok"); $("nMid").textContent = count("mid"); $("nBad").textContent = count("bad");
   const cols = n === 7 ? 7 : 10;
   $("dayGrid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   const wd = d => parseDay(d).toLocaleDateString("en-US", { weekday: "short" });
-  const label = { ok: "on track", mid: "close", bad: "off track", none: "nothing logged", today: "in progress" };
-  $("dayGrid").replaceChildren(...days.map((d, i) => {
-    const k = st[i], cal = by[d]?.cal, cls = k === "today" ? "dc today" : k === "none" ? "dc none" : "dc g-" + k;
+  const label = { ok: "on track", mid: "close", bad: "off track", none: "nothing logged", today: "in progress", future: "still to come" };
+  $("dayGrid").replaceChildren(...gdays.map((d, i) => {
+    const k = gst[i], cal = by[d]?.cal, cls = k === "today" ? "dc today" : k === "none" ? "dc none" : k === "future" ? "dc future" : "dc g-" + k;
     return h("div", { class: cls, role: "listitem", "aria-label": `${longDate(d)}: ${label[k]}${cal ? ", " + fmt(cal) + " kilocalories" : ""}` },
-      n === 7 ? h("small", {}, wd(d)) : null, parseDay(d).getDate(), h("small", {}, k === "today" ? "" : GLYPH[k]));
+      n === 7 ? h("small", {}, wd(d)) : null, parseDay(d).getDate(), h("small", {}, k === "today" || k === "future" ? "" : GLYPH[k]));
   }));
   // calories chart
   const logged = days.filter(d => d !== today && by[d]), avg = k => logged.length ? logged.reduce((s, d) => s + by[d][k], 0) / logged.length : 0;
@@ -4237,9 +4349,21 @@ function renderProgress() {
   const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && by[d].p >= t.protein));
   $("hitTxt").textContent = `Protein target hit on ${hit.filter(Boolean).length} of the last 7 days`;
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
-  // weight trend (read only)
-  const ws = S.weights.filter(w => daysBetween(w.weighed_on, today) <= 56 && daysBetween(w.weighed_on, today) >= 0);
-  let trend = "", chart = h("p", { class: "mute", style: "margin:0" }, "Weigh-ins from Menu → Weight check show up here.");
+  const fibBy = {}; S.recent.forEach(r => { if (r.micros?.fiber != null) fibBy[r.eaten_on] = (fibBy[r.eaten_on] || 0) + num(r.micros.fiber); });
+  const fGoal = nutTarget(NUTS[0]), fhit = w7.map(d => (fibBy[d] || 0) >= fGoal);
+  $("fibHitTxt").textContent = `Fiber goal (${fGoal} g) hit on ${fhit.filter(Boolean).length} of the last 7 days`;
+  $("fibDots").replaceChildren(...fhit.map(x => h("i", { class: x ? "on" : "" })));
+  renderWeightTrend(false);
+  // streak
+  let streak = 0, d = by[today] ? today : addDays(today, -1);
+  while (by[d] && streak < 61) { streak++; d = addDays(d, -1); }
+  $("streakTxt").textContent = streak ? `${streak}${streak > 60 ? "+" : ""} ${streak === 1 ? "day" : "days"} logged in a row` : "Log something today to start a streak";
+  $("streakSub").textContent = streak ? "Keep it going" : "";
+}
+function renderWeightTrend(all) {
+  const today = todayStr(), src = all ? (S.allWeights || S.weights) : S.weights;
+  const ws = [...src].sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1).filter(w => (all || daysBetween(w.weighed_on, today) <= 56) && daysBetween(w.weighed_on, today) >= 0);
+  let trend = "", chart = h("p", { class: "mute", style: "margin:0" }, "Tap to log your weight. Two weigh-ins and your trend shows here.");
   if (ws.length >= 2) {
     const d0 = ws[0].weighed_on, xs = ws.map(w => daysBetween(d0, w.weighed_on)), ys = ws.map(w => num(w.pounds)), k = ws.length;
     const mxx = xs.reduce((a, b) => a + b, 0) / k, my = ys.reduce((a, b) => a + b, 0) / k;
@@ -4250,11 +4374,6 @@ function renderProgress() {
     chart = svg(`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Weight from ${ys[0]} to ${ys[k - 1]} pounds"><polyline points="${pts.join(" ")}" fill="none" style="stroke:var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${lp[0]}" cy="${lp[1]}" r="5" style="fill:var(--green)"/></svg>`);
   }
   $("trend").textContent = trend; $("wChart").replaceChildren(chart);
-  // streak
-  let streak = 0, d = by[today] ? today : addDays(today, -1);
-  while (by[d] && streak < 61) { streak++; d = addDays(d, -1); }
-  $("streakTxt").textContent = streak ? `${streak}${streak > 60 ? "+" : ""} ${streak === 1 ? "day" : "days"} logged in a row` : "Log something today to start a streak";
-  $("streakSub").textContent = streak ? "Keep it going" : "";
 }
 function renderWeight() {
   const today = todayStr(), ws = S.weights;
