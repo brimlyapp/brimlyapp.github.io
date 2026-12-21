@@ -915,6 +915,13 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="mute" style="margin:0">Asks your Supabase food-search function which keys it can see. It only answers yes or no; keys are never shown.</p>
   <div id="hlList" class="stack" style="gap:8px"></div>
   <button type="button" class="btn" id="hlRun">Check again</button>
+  <section class="card" id="libCard" aria-label="Food library">
+    <h2 style="font-size:19px">Food library</h2>
+    <p class="mute" style="margin:0">Your own copy of USDA’s plain foods (about 13,000, with all vitamins and minerals), kept in your Supabase. Search reads it instantly, and nutrients are filled from it. One-time setup: run setup10.sql, then build it here (a few minutes; you can leave and continue later).</p>
+    <div id="libStat" class="mute" style="font-size:14px"></div>
+    <div class="fbar" id="libBarWrap" hidden><i id="libBar" style="width:0%"></i></div>
+    <button type="button" class="btn soft" id="libGo">Build food library</button>
+  </section>
 </section>
 <section id="s-targets" class="screen" data-screen hidden>
   <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Targets and goals</h1></div>
@@ -1126,7 +1133,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-31";
+const APP_VERSION = "2026.12.20-32";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1812,9 +1819,39 @@ async function runHealth() {
     row(data.usda, "USDA food database", data.usda ? "Key found." : "USDA_API_KEY is missing."),
     row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
     row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? `Run setup8.sql in the SQL Editor.${data.membersWhy ? " Database said: " + data.membersWhy : ""}` : "Redeploy food-search with the latest code."),
+    row(data.library > 1000, "Food library", data.library == null ? "Run setup10.sql, then build it below." : data.library > 1000 ? `${fmt(data.library)} foods. Search and nutrients use it.` : "Not built yet. Build it below for instant search and complete nutrients."),
     row(data.fatsecret, "fatsecret restaurants and brands", data.fatsecret ? "Keys found." : "FATSECRET_KEY and FATSECRET_SECRET not set yet (fine while you wait for approval)."));
 }
 $("hlRun").onclick = runHealth;
+/* ---------- Food library: build it once (owner). Resumable: each step imports 200 foods. ---------- */
+let LIB_RUN = false;
+async function libStatusShow() {
+  const d = await inv("lib_status");
+  if (d.error === "setup" || d.setup === false) { $("libStat").textContent = "Run setup10.sql in the Supabase SQL Editor first, and deploy the latest food-search.ts."; $("libGo").disabled = true; return d; }
+  if (d.error) { $("libStat").textContent = d.error; return d; }
+  $("libGo").disabled = false;
+  $("libStat").textContent = d.done ? `Ready: ${fmt(d.total)} foods.` : d.total ? `${fmt(d.total)} foods so far. Tap Continue to finish.` : "Not built yet.";
+  $("libGo").textContent = d.done ? "Refresh from USDA" : d.total ? "Continue building" : "Build food library";
+  return d;
+}
+$("libGo").onclick = async () => {
+  if (LIB_RUN) { LIB_RUN = false; return; }
+  const st = await libStatusShow(); if (st.error || st.setup === false) return;
+  if (st.done && !confirm("Re-import every food from USDA? Takes a few minutes. Your food log isn’t touched.")) return;
+  if (st.done) { const r = await inv("lib_reset"); if (r.error) return say(r.error); }
+  LIB_RUN = true; $("libGo").textContent = "Pause"; $("libBarWrap").hidden = false;
+  const EST = 13500; let added = st.done ? 0 : st.total || 0;
+  while (LIB_RUN) {
+    const r = await inv("lib_step");
+    if (r.error) { say(`Food library: ${r.error}`); break; }
+    if (r.done) { say("Food library is ready. Search and nutrients now use it."); break; }
+    added += r.added || 0;
+    $("libBar").style.width = `${Math.min(99, added / EST * 100)}%`;
+    $("libStat").textContent = `Importing ${r.dataset}… ${fmt(added)} foods so far. Keep this screen open, or pause and continue later.`;
+    await new Promise(ok => setTimeout(ok, 400));
+  }
+  LIB_RUN = false; $("libBarWrap").hidden = true; libStatusShow();
+};
 async function estimateMeal(text) {
   if (!navigator.onLine) return say("AI estimates need a connection.");
   say("Estimating…");
@@ -2412,7 +2449,7 @@ function show(id) {
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
   const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan", "health", "invite"].includes(id) ? "menu" : id;
-  if (id === "health") runHealth();
+  if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
   if (id === "invite") renderInvite();
   if (id === "liftplan") renderLiftPlan();
   if (id === "clear") renderClear();
@@ -2871,7 +2908,7 @@ function renderMacro() {
         h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Saturated fat limit: ${LIMITS[1][3]} g a day.`));
     }
     const missing = e.filter(x => !MX_NEEDS[k].every(z => x.micros?.[z] !== undefined));
-    if (missing.length) parts.push(h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Filling in details for ${missing.length} ${missing.length === 1 ? "item" : "items"}…`));
+    if (missing.length) parts.push(h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(missing.length)));
   }
   const top = [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 6);
   $("mxBody").replaceChildren(...[
@@ -2888,7 +2925,7 @@ function renderMacro() {
 const FILL_K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium",
   "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate"];
 const needsFill = x => num(x.calories) > 0 && x.id && ["potassium", "calcium", "iron", "vit_c", "fiber"].some(z => x.micros?.[z] === undefined);
-let fillTimer = null, fillBusy = false, fillTried = new Set();
+let fillTimer = null, fillBusy = false, fillTried = new Set(), fillFailed = "";
 function queueFill() { clearTimeout(fillTimer); fillTimer = setTimeout(autoFill, 2500); }
 const gramsIn = name => { const m = String(name).match(/([\d.]+)\s?g\b(?!\w)/i); return m ? num(m[1]) : 0; };
 async function autoFill() {
@@ -2897,7 +2934,8 @@ async function autoFill() {
   if (!todo.length) return;
   fillBusy = true; todo.forEach(x => fillTried.add(x.id)); renderNutrients();
   try {
-    const { data } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, grams: gramsIn(x.name) })) } });
+    const { data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, grams: gramsIn(x.name) })) } });
+    fillFailed = error ? "Couldn’t reach food-search." : data?.error ? data.error : !Array.isArray(data?.items) ? "Your deployed food-search is older than this app." : "";
     for (const r of data?.items || []) {
       const x = todo[r.i]; if (!x) continue;
       const m = { ...(x.micros || {}) }, est = [];
@@ -2907,7 +2945,15 @@ async function autoFill() {
       x.micros = m;
       await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
     }
-  } catch {} finally { fillBusy = false; renderToday(); if (!$("macroSheet").hidden) renderMacro(); }
+  } catch (e) { fillFailed = "Couldn’t reach food-search."; } finally { fillBusy = false; renderToday(); if (!$("macroSheet").hidden) renderMacro(); }
+}
+// What the cards say about missing data: filling now, waiting for a connection, failed (and why), or nothing.
+function fillNote(n) {
+  if (!n) return "";
+  if (!navigator.onLine) return `${n} ${n === 1 ? "item is" : "items are"} waiting for nutrient data until you’re back online.`;
+  if (fillBusy || S.entries.some(x => needsFill(x) && !fillTried.has(x.id))) return `Filling in nutrients for ${n} ${n === 1 ? "item" : "items"}…`;
+  if (fillFailed) return `Couldn’t fill nutrients for ${n} ${n === 1 ? "item" : "items"}: ${fillFailed} Check connections shows what’s missing; it retries next time you open Brimly.`;
+  return `${n} ${n === 1 ? "item has" : "items have"} no data for some nutrients, so those totals may be low.`;
 }
 // still used by the breakdown sheets for anything older that never got filled
 async function aiFill() { todoReset(); await autoFill(); }
@@ -2961,7 +3007,7 @@ function renderFiber() {
         h("div", { class: "fsub" }, h("em", { class: "frs" }), "of which resistant starch", h("b", {}, `~${nfmt(rs)} g`)))) : null,
     f > 0 ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${meas ? `Soluble and insoluble measured for ${meas} of ${rows.length} ${rows.length === 1 ? "food" : "foods"}; the rest estimated` : "Soluble and insoluble estimated"} from the type of food. Resistant starch is always an estimate.`) : null,
     top.length ? h("div", { class: "ftop" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(r => h("div", { class: "frow" }, h("span", {}, splitEntry(r.x.name).name), h("b", {}, `${nfmt(r.s.f)} g`)))) : null,
-    noData ? h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("p", { class: "mute", style: "margin:0;font-size:12px;flex:1" }, `Filling in fiber for ${noData} ${noData === 1 ? "item" : "items"}…`),
+    noData ? h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("p", { class: "mute", style: "margin:0;font-size:12px;flex:1" }, fillNote(noData)),
       null) : null,
   ].filter(Boolean));
 }
@@ -2973,7 +3019,7 @@ function renderNutrients() {
   $("nutSum").textContent = !e.length ? "Vitamins and minerals: log food to see them"
     : !withData.length ? "Filling in…"
     : `${hit} of ${vits.length} met · Sodium ${fmt(Math.round(t.sodium || 0))}/${fmt(sod[3])} mg`;
-  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, e.some(needsFill) && navigator.onLine ? "Filling in vitamins and minerals for today’s items…" : "Log food to see your vitamins and minerals."));
+  if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, e.some(needsFill) ? fillNote(e.filter(needsFill).length) : "Log food to see your vitamins and minerals."));
   // Each row: total, how many of today's items it's known for, AI-estimated share; tap for the foods behind the number.
   const row = (n, target, limit) => {
     const key = n[0], have = e.filter(x => x.micros?.[key] !== undefined), est = have.some(x => (x.micros.est || []).includes(key));
@@ -2993,7 +3039,7 @@ function renderNutrients() {
   };
   const gaps = e.filter(needsFill).length;
   $("nutBody").replaceChildren(...[
-    gaps ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, !navigator.onLine ? `${gaps} ${gaps === 1 ? "item is" : "items are"} waiting for nutrient data until you’re back online.` : `Filling in nutrients for ${gaps} ${gaps === 1 ? "item" : "items"}…`) : null,
+    gaps ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(gaps)) : null,
     h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => row(n, nutTarget(n), false)),
     h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => row(n, n[3], true)),
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));

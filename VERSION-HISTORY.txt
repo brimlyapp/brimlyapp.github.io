@@ -10,6 +10,61 @@ notes, so a change may sit one build earlier or later than it actually
 shipped.
 
 ==============================================================================
+App 2026.12.20-32   |   Function 2026.12.20-23   |   SQL setup10.sql (new)
+  - Your own food library in Supabase: USDA's plain foods with every
+    vitamin and mineral. Built once from Menu > Check connections (owner
+    only), in steps of 200 foods, resumable, with a progress bar.
+  - Search reads the library first for plain foods (instant, no USDA
+    hourly limit, tomato and tomatoes both match). Household sizes are
+    looked up once and saved into the library.
+  - Nutrient filling and recipe grounding read the library first.
+  - No more stuck "Filling in nutrients…": the card says when you're
+    offline, when food-search couldn't be reached, or when the deployed
+    function is older than the app, and retries next time.
+  - Check connections shows the library size.
+
+==============================================================================
+App 2026.12.20-17 to -31   |   Function -14 to -22
+  (Grouped: these shipped in quick succession in one session.)
+  - Invites: create a 7-day link (no email needed), share or copy it,
+    cancel open links; people list with per-person AI daily limit,
+    remove and restore. Invite sign-up page; open sign-up removed.
+  - Today: lifting card can shrink to a small pill for the day; desktop
+    Today in two columns with the summary on the right, centered header.
+  - Insights: Training card fed by workouts (no weight-logging prompt).
+  - New Midnight icon set, home-screen icon, sign-in page and link
+    preview image for brimly.fit.
+  - Recipes: Calculate with AI, "One serving is" field.
+  - Label photo: read a Nutrition Facts label into the food form.
+  - Search: produce and plain foods first (relevance scoring), singular
+    and plural both searched, canned/juice/paste pushed down unless asked
+    for, natural sizes (1 crepe, 1 medium), brand chips, faster repeats.
+  - Clear logged data: says what to pick, two taps instead of three.
+  - Target calculator: detailed activity questions (job, steps, walks,
+    lifting and cardio, prefilled from your logs) and a clear result card
+    with "Use these as my targets".
+  - Lifting moved behind Menu > Beta features (off by default).
+  - Micronutrients: renamed, coverage and sources per nutrient, Fiber
+    card (soluble, insoluble, resistant starch), fiber in meal headers.
+  - Protein, carbs and fat breakdown sheets with food quality (complete
+    protein, glycemic load, fat types), AI-classified once and cached.
+  - Daily tip: 180 tips, one a day, simple to complex, random topic order.
+  - Missing nutrients fill automatically, USDA first, AI as fallback.
+
+==============================================================================
+App 2026.12.20-16   |   Function 2026.12.20-13   |   SQL setup9.sql (new)
+  - Recipes: "Calculate with AI". Paste or type a recipe the way you'd
+    write it; AI works out each ingredient's calories and macros, and the
+    number of servings and what one serving is (1 bowl, 1/8 of the pan).
+    If you say how many it makes, AI uses exactly that.
+  - "One serving is" field on recipes, shown in My foods and when logging.
+  - AI ingredients are tagged "AI"; Recalculate replaces only those and
+    keeps ingredients you added yourself. AI's assumptions are shown.
+  - The recipe text is saved with the recipe so you can edit and
+    recalculate later (needs setup9.sql; without it, recipes still save).
+  - Recipe AI counts toward members' daily AI limit.
+
+==============================================================================
 App 2026.12.20-15
   - Desktop Today is now two columns: search, quick picks and meals on the
     left; summary on the right, staying in place while you scroll.
