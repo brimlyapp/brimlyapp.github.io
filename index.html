@@ -25,6 +25,9 @@ function brimlyTheme() {
   return { mode, light, dark, snow: p.snow !== false, theme: dark ? "midnight" : light };
 }
 document.documentElement.dataset.theme = brimlyTheme().theme;
+// Lifting is in beta: off unless turned on in Menu (saved per device).
+function liftOn() { try { return localStorage.getItem("brimly.lift") === "on"; } catch (e) { return false; } }
+document.documentElement.classList.toggle("nolift", !liftOn());
 // Layout: Auto uses the desktop layout on wide screens (laptops, desktops); phones always get the app layout.
 function brimlyLayout() { let p = "auto"; try { p = localStorage.getItem("brimly.layout") || "auto"; } catch (e) {} return { pref: p, desk: p === "desktop" || (p === "auto" && innerWidth >= 1024) }; }
 document.documentElement.classList.toggle("desk", brimlyLayout().desk);
@@ -586,6 +589,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+html.nolift #tabs button[data-tab=lift],html.nolift #liftMenu,html.nolift #liftToday,html.nolift #s-progress section[aria-label=Training],html.nolift label:has(#clLift){display:none!important}
+.mbox .betarow{display:flex;flex-direction:column;gap:4px;padding:14px 0}
+.betarow .switch{font-weight:600}
+.btag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:8px;margin-left:8px;background:color-mix(in srgb,var(--lemon) 25%,transparent);color:var(--ink);vertical-align:2px}
 .xform fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .xform legend{font:600 13px Outfit,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--link);margin-bottom:6px;padding:0}
 .xform legend .mute{text-transform:none;letter-spacing:0;font-weight:400}
@@ -1076,7 +1083,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-21";
+const APP_VERSION = "2026.12.20-22";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -2350,7 +2357,14 @@ const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loa
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
 $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => show(id) }, h("span", {}, ic(ICON[i])), label)));
+function setLift(on) {
+  try { localStorage.setItem("brimly.lift", on ? "on" : "off"); } catch {}
+  document.documentElement.classList.toggle("nolift", !on);
+  if (on) { renderLiftToday(); renderProgress(); }
+  say(on ? "Lifting is on: the Lift tab is back." : "Lifting is off. Your plan and workouts are kept for when you turn it back on.");
+}
 function show(id) {
+  if (!liftOn() && (id === "lift" || id === "liftplan")) id = "today";
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
   const hi = ["targets", "backup", "weight", "theme", "clear", "liftplan", "health", "invite"].includes(id) ? "menu" : id;
@@ -3225,9 +3239,13 @@ function mbtn(icon, label, o = {}) {
 }
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
-  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), mbtn("lift", "Lifting plan", { go: () => show("liftplan") })),
+  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") })),
+  grp("Beta features", h("div", { class: "betarow" },
+    h("label", { class: "switch" }, h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")),
+      h("input", { type: "checkbox", id: "liftToggle", checked: liftOn(), onchange: e => setLift(e.target.checked) }), h("span", { class: "tog", "aria-hidden": "true" })),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Workouts, gym mode, cardio and training insights. Turning it off only hides them; your plan and history are kept."))),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
@@ -3273,7 +3291,7 @@ function fillTdee() {
   XF.forEach(id => { if (p[id] !== undefined && p[id] !== "") $(id).value = p[id]; });
   const lb = lastLb(); if (lb) $("xWt").value = lb;
   // Training from what you actually logged in the last 4 weeks
-  const since = addDays(todayStr(), -27), done = doneSessions().filter(s => s.day >= since);
+  const since = addDays(todayStr(), -27), done = liftOn() ? doneSessions().filter(s => s.day >= since) : [];
   const lifts = done.filter(s => s.day_key !== "cardio"), cardio = done.filter(s => s.choices?.cardio);
   const mins = lifts.filter(s => s.started_at && s.finished_at).map(s => (new Date(s.finished_at) - new Date(s.started_at)) / 6e4).filter(m => m >= 5 && m < 300);
   const notes = [];
