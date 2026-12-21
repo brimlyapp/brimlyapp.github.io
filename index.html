@@ -589,6 +589,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
+.ncov{grid-column:1/-1;color:var(--mute);font-size:12px;margin-top:-2px}
+.ntap{cursor:pointer;border-radius:10px}.ntap:hover{background:var(--tint)}
+.nsrc{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;padding:8px 10px;margin-top:4px;border-radius:10px;background:var(--tint);font-size:13px}
+.nsrc div{display:flex;justify-content:space-between;gap:10px}.nsrc b{font-weight:600;white-space:nowrap}
 .tipcard{padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid color-mix(in srgb,var(--lemon) 35%,transparent)}
 .tiphead{display:flex;justify-content:space-between;align-items:center}
 .tipk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -1122,7 +1126,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-29";
+const APP_VERSION = "2026.12.20-30";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1508,8 +1512,8 @@ const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 
 const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(OFF_MICRO)) { const v = Number(n?.[f]); if (n?.[f] !== undefined && n[f] !== "" && Number.isFinite(v)) o[k] = Math.round(v * x * 100) / 100; } return Object.keys(o).length ? o : null; };
 const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["trans", "Trans fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["sugar", "Total sugars g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
-const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, Math.round(Number(v) * k * 100) / 100])) : null;
-function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => t[k] = (t[k] || 0) + num(v))); return t; }
+const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, typeof v === "number" || (typeof v === "string" && v !== "" && !isNaN(v)) ? Math.round(Number(v) * k * 100) / 100 : v])) : null;
+function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q") t[k] = (t[k] || 0) + num(v); })); return t; }
 let BASIS = "dv"; try { BASIS = localStorage.getItem("brimly.basis") || "dv"; } catch {}
 const nutTarget = n => n[3][BASIS] ?? n[3].dv;
 const nfmt = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
@@ -2796,8 +2800,10 @@ function tipsFor(topic) {
   const lib = tipOrder().slice(0, upto + 1).filter(x => TIP_TOPIC[x[1]] === topic).map(x => [topic, x[2]]);
   return [...d, ...lib.slice(-1)];
 }
+function tipsOn() { try { return localStorage.getItem("brimly.tips") !== "off"; } catch { return true; } }
 function renderTips() {
   const card = $("tipCard"); if (!card) return;
+  if (!tipsOn()) return card.hidden = true;
   let off = ""; try { off = localStorage.getItem("brimly.tipOff") || ""; } catch {}
   if (off === todayStr()) return card.hidden = true;
   const i = tipNumber(), [lvl, topic, text, id] = tipOrder()[i];
@@ -2881,8 +2887,9 @@ function renderMacro() {
 }
 // AI fills only what an item is missing (fiber, sugars, fat types, sodium) and marks it as an estimate. Logged calories and macros never change.
 async function aiFill(btn) {
-  const K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium"];
-  const todo = S.entries.filter(x => K.some(z => x.micros?.[z] === undefined) && (num(x.carbs) + num(x.fat) > 0)).slice(0, 30);
+  const K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium",
+    "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate"];
+  const todo = S.entries.filter(x => K.some(z => x.micros?.[z] === undefined) && num(x.calories) > 0).slice(0, 20);
   if (!todo.length) return say("Every item already has these details.");
   if (!navigator.onLine) return say("Estimating needs a connection.");
   const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "Estimating…"; }
@@ -2966,10 +2973,30 @@ function renderNutrients() {
     : !withData.length ? "No vitamin or mineral data yet for today’s items"
     : `${hit} of ${vits.length} met · Sodium ${fmt(Math.round(t.sodium || 0))}/${fmt(sod[3])} mg`;
   if (!withData.length) return $("nutBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Foods from the database bring vitamins and minerals with them. Quick adds, AI estimates and items logged before this feature don’t have them."));
-  $("nutBody").replaceChildren(
-    h("p", { class: "mute", style: "margin:0" }, withData.length === e.length ? `From all ${e.length} items.` : `From ${withData.length} of ${e.length} items. The rest have no nutrient data (for example quick adds), so real totals may be higher.`),
-    h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => nutRow(n[1], t[n[0]] || 0, nutTarget(n), n[2], false)),
-    h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => nutRow(n[1], t[n[0]] || 0, n[3], n[2], true)));
+  // Each row: total, how many of today's items it's known for, AI-estimated share; tap for the foods behind the number.
+  const row = (n, target, limit) => {
+    const key = n[0], have = e.filter(x => x.micros?.[key] !== undefined), est = have.some(x => (x.micros.est || []).includes(key));
+    const r = nutRow(n[1], t[key] || 0, target, n[2], limit);
+    const note = have.length < e.length ? `from ${have.length} of ${e.length} items` : "";
+    if (note || est) r.append(h("small", { class: "ncov" }, [note, est ? "includes AI estimates" : ""].filter(Boolean).join(" · ")));
+    r.classList.add("ntap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-expanded", "false");
+    r.onclick = () => {
+      const open = r.querySelector(".nsrc"); if (open) { open.remove(); r.setAttribute("aria-expanded", "false"); return; }
+      const top = have.filter(x => num(x.micros[key]) > 0).sort((a, b) => num(b.micros[key]) - num(a.micros[key])).slice(0, 5);
+      r.append(h("div", { class: "nsrc" }, ...(top.length ? top.map(x => h("div", {}, h("span", {}, splitEntry(x.name).name, (x.micros.est || []).includes(key) ? h("span", { class: "rtag" }, "AI est.") : null), h("b", {}, `${nfmt(num(x.micros[key]))} ${n[2]}`))) : [h("span", { class: "mute" }, "No logged food has this yet.")]),
+        ...(e.length > have.length ? [h("span", { class: "mute" }, `Unknown for: ${e.filter(x => x.micros?.[key] === undefined).map(x => splitEntry(x.name).name).slice(0, 4).join(", ")}`)] : [])));
+      r.setAttribute("aria-expanded", "true");
+    };
+    r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); r.onclick(); } };
+    return r;
+  };
+  const gaps = e.filter(x => vits.some(n => x.micros?.[n[0]] === undefined) && num(x.calories) > 0).length;
+  $("nutBody").replaceChildren(...[
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, gaps ? `${gaps} of ${e.length} items are missing some vitamins or minerals, so those totals are too low.` : `Complete for all ${e.length} items.`),
+    gaps ? h("button", { type: "button", class: "btn soft sm", style: "align-self:flex-start", onclick: ev => aiFill(ev.target) }, "✨ Fill the gaps with AI") : null,
+    h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => row(n, nutTarget(n), false)),
+    h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => row(n, n[3], true)),
+    h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));
 }
 function toggleMeal(m) {
   if (S.meals.includes(m)) {
@@ -3544,6 +3571,10 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") })),
+  grp("Daily tip", h("div", { class: "betarow" },
+    h("label", { class: "switch" }, h("span", {}, "Show a tip every day"),
+      h("input", { type: "checkbox", id: "tipToggle", checked: tipsOn(), onchange: e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "Daily tip is on." : "Daily tip is off."); } }), h("span", { class: "tog", "aria-hidden": "true" })),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "One short tip on Today each day, from simple to advanced. ✕ hides it until tomorrow."))),
   grp("Beta features", h("div", { class: "betarow" },
     h("label", { class: "switch" }, h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")),
       h("input", { type: "checkbox", id: "liftToggle", checked: liftOn(), onchange: e => setLift(e.target.checked) }), h("span", { class: "tog", "aria-hidden": "true" })),
