@@ -203,6 +203,11 @@ html.desk .prow.two{flex-wrap:nowrap}html.desk .prow.two .pmain{flex:1}
 #msgbar{position:sticky;top:0;z-index:15;background:var(--bg)}
 #msg,.smsg,#scanMsg{margin:0;font-weight:600}
 #msg{padding:8px 0}
+.backbtn{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 14px 0 8px;border-radius:18px;background:var(--card);border:1px solid var(--hair);color:var(--link);font-weight:600;font-size:15px;flex:none}
+.backbtn+h1{margin-left:4px}
+.inlmsg{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--green);color:var(--ink);font-size:14px;font-weight:500;animation:inlin .2s ease}
+.inlmsg.err{border-left-color:var(--peach)}
+@keyframes inlin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #msg:empty,.smsg:empty{display:none}
 .err{color:var(--err)}
 
@@ -959,7 +964,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- WEIGHT -->
 <section id="s-weight" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Weight check</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Weight check</h1></div>
   <section class="card">
     <div style="font:600 40px Outfit,sans-serif"><span id="wNow">—</span> <span class="mute" style="font:500 14px Outfit,sans-serif" id="wWhen"></span></div>
     <form id="wForm" class="row"><input id="wIn" inputmode="decimal" placeholder="Today's weight (lb)" aria-label="Today's weight in pounds"><button class="btn" style="flex:none">Log weight</button></form>
@@ -978,7 +983,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- TARGETS -->
 <section id="s-theme" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Appearance</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Appearance</h1></div>
   <section class="card">
     <h2 style="font-size:19px">Mode</h2>
     <div class="seg" role="group" aria-label="Light or dark"><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button><button type="button" data-mode="system">Match my phone</button></div>
@@ -998,16 +1003,16 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <p class="mute" style="margin:0">Falling snow, the sled, waves, the aurora and stars. Turned off automatically if your phone is set to reduce motion.</p></section>
 </section>
 <section id="s-liftplan" class="screen" data-screen hidden>
-  <div id="lpHead" class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Lifting plan</h1></div>
+  <div id="lpHead" class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Lifting plan</h1></div>
   <div id="lpSum" class="stack" style="gap:14px"></div>
   <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
 </section>
 <section id="s-invite" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Invite family and friends</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Invite family and friends</h1></div>
   <div id="invBox" class="stack" style="gap:14px"></div>
 </section>
 <section id="s-supps" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Supplements</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Supplements</h1></div>
   <p class="mute" style="margin:0">Set up what you take once. Each day you check them off on Today, and their vitamins and minerals count toward your Micronutrients.</p>
   <div id="sRegList" class="stack" style="gap:10px"></div>
   <section class="card stack" id="sForm" aria-label="Add a supplement">
@@ -1042,7 +1047,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
 </section>
 <section id="s-health" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Check connections</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Check connections</h1></div>
   <p class="mute" style="margin:0">Asks your Supabase food-search function which keys it can see. It only answers yes or no; keys are never shown.</p>
   <div id="hlList" class="stack" style="gap:8px"></div>
   <button type="button" class="btn" id="hlRun">Check again</button>
@@ -1055,7 +1060,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
 </section>
 <section id="s-targets" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Targets and goals</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Targets and goals</h1></div>
   <form id="tForm" class="card">
     <label>Calories per day<input id="tCal" type="number" min="1" step="any" inputmode="decimal" required></label>
     <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -1114,7 +1119,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- BACKUP -->
 <section id="s-clear" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Clear logged data</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Clear logged data</h1></div>
   <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and lifting plan stay.</p>
   <section class="card">
     <b>How far back</b>
@@ -1139,7 +1144,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
 </section>
 <section id="s-backup" class="screen" data-screen hidden>
-  <div class="row"><button class="round" data-go="menu" aria-label="Back to menu">‹</button><h1 style="font-size:26px">Backup and export</h1></div>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Backup and export</h1></div>
   <div class="card">
     <button class="btn" id="bJson">Download everything (JSON)</button>
     <button class="btn alt" id="bCsv">Download food log (CSV)</button>
@@ -1286,7 +1291,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-43";
+const APP_VERSION = "2026.12.21-44";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 // Returns the version on the site, or null if it couldn't be reached.
@@ -1715,8 +1720,28 @@ try { savedMeals = cleanMeals(JSON.parse(localStorage.getItem("brimly.meals")));
 if (!savedMeals || !savedMeals.length) savedMeals = [...DEFAULT_MEALS];
 const ERR = /couldn|failed|not saved|isn’t|enter |invalid|doesn’t|needs|timed out|unexpected|unreadable|too short|missing|must be/i;
 
+// Where you last tapped or typed, so messages on Menu screens appear next to it instead of at the top.
+let LASTEL = null;
+document.addEventListener("pointerdown", e => LASTEL = e.target, true);
+document.addEventListener("focusin", e => LASTEL = e.target, true);
+function sayInline(t) {
+  document.querySelectorAll(".inlmsg").forEach(x => x.remove());
+  if (!t) return true;
+  let tb = null; try { tb = S.tab; } catch {} const scr = document.getElementById(`s-${tb}`); if (!scr || scr.hidden) return false;
+  let a = LASTEL && scr.contains(LASTEL) ? LASTEL.closest(".card, form, .sreg, details, .mgroup") : null;
+  if (!a || !scr.contains(a)) a = scr.querySelector(".card, form, .mgroup");
+  if (!a) return false;
+  const p = h("p", { class: "inlmsg" + (ERR.test(t) ? " err" : ""), role: "status" }, t);
+  a.after(p);
+  clearTimeout(say.t);
+  if (!ERR.test(t) && !/…$/.test(t)) say.t = setTimeout(() => p.remove(), 7000);
+  return true;
+}
 function say(t = "") {
   const open = [...document.querySelectorAll(".sheet:not([hidden])")].pop();
+  let tab = null; try { tab = S.tab; } catch {} // say() can run before the app state exists
+  if (tab && !open && !$("appView").hidden && $("authView").hidden && !["today", "menu"].includes(tab) && $("scanner").hidden) { $("msg").textContent = ""; if (sayInline(t)) return; }
+  document.querySelectorAll(".inlmsg").forEach(x => x.remove());
   document.querySelectorAll(".smsg").forEach(e => e.textContent = "");
   $("msg").textContent = ""; $("scanMsg").textContent = ""; $("findMsg").textContent = ""; $("authMsg").textContent = "";
   const target = open ? open.querySelector(".smsg") : !$("authView").hidden ? $("authMsg") : (!$("scanner").hidden ? $("scanMsg") : S.tab === "today" && !$("appView").hidden ? $("findMsg") : $("msg"));
@@ -4026,7 +4051,7 @@ $("wForm").onsubmit = async ev => {
   if (!(lb > 40 && lb < 900)) return say("Enter your weight in pounds, for example 182.4.");
   const { error } = await write({ t: "weights", op: "upsert", row: { user_id: S.uid, weighed_on: todayStr(), pounds: lb }, conflict: "user_id,weighed_on" });
   if (error) return fail("Not saved", error);
-  $("wIn").value = ""; await loadWeights(); say("Weight saved.");
+  $("wIn").value = ""; await loadWeights(); say("Weight saved."); backToMenu();
 };
 function dayStatus(cal, target) {
   if (!(cal > 0)) return "none";
@@ -4310,10 +4335,12 @@ async function saveTargets(t) {
   if (error) { fail("Not saved", error); return false; }
   S.targets = t; renderToday(); renderProgress(); say(`Targets saved: ${fmt(t.calories)} kcal, protein ${t.protein} g, carbs ${t.carbs} g, fat ${t.fat} g.`); return true;
 }
-$("tForm").onsubmit = ev => {
+$("tForm").onsubmit = async ev => {
   ev.preventDefault();
-  saveTargets({ calories: num($("tCal").value), protein: num($("tP").value), carbs: num($("tC").value), fat: num($("tF").value) });
+  if (await saveTargets({ calories: num($("tCal").value), protein: num($("tP").value), carbs: num($("tC").value), fat: num($("tF").value) })) backToMenu();
 };
+// After saving on a Menu screen, show the confirmation for a moment, then go back to the Menu.
+function backToMenu(ms = 1400) { const from = S.tab; setTimeout(() => { if (S.tab === from && !document.querySelector(".sheet:not([hidden])")) show("menu"); }, ms); }
 /* ---------- calculate my targets: resting burn + daily movement + training + digestion ---------- */
 let X = null;
 const XF = ["xSex", "xAge", "xFt", "xIn", "xWt", "xBf", "xJob", "xSteps", "xWalk", "xPace", "xLiftDo", "xLift", "xLiftMin", "xLiftInt", "xCar", "xCarMin", "xCarKind", "xGoal"];
@@ -4419,7 +4446,7 @@ $("xForm").onsubmit = ev => {
     note ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, note) : null,
     h("div", { class: "stack", style: "gap:10px" }, h("button", { type: "button", class: "btn", onclick: async e => {
       e.target.disabled = true; const ok = await saveTargets(X); e.target.disabled = false;
-      if (ok) { e.target.textContent = "✓ Saved"; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; }
+      if (ok) { e.target.textContent = "✓ Saved"; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; backToMenu(1800); }
     } }, "Use these as my targets"),
       h("button", { type: "button", class: "btn alt", onclick: () => { $("xBox").open = true; $("xBox").scrollIntoView({ behavior: "smooth", block: "start" }); } }, "Adjust my answers"))].filter(Boolean));
   $("xOut").hidden = false; $("xBox").open = false;
