@@ -64,6 +64,7 @@ b,.msum,.nv,.lwclock,.lstats b,.wkgrid b,#rbTime{font-variant-numeric:tabular-nu
 .panel{background:var(--bg)}
 input,select,textarea{background:var(--solid)!important}
 .dtitle{display:inline-flex;align-items:center;gap:6px}
+#s-today .head>div{flex:1;min-width:0;text-align:center}
 #seasonBtn{color:var(--ink);background:var(--card);border:1px solid var(--hair);font-size:24px;line-height:1;width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s}
 #seasonBtn:active{transform:scale(.9)}
 #seasonBtn.off{opacity:.4;filter:grayscale(.6)}
@@ -532,6 +533,11 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+.nabtn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;padding:0;font:700 12px/1 Outfit,sans-serif;background:var(--tint);color:var(--link);vertical-align:1px}
+.nabtn.warn{background:color-mix(in srgb,var(--peach) 25%,transparent);color:var(--peach)}
+.nainfo{margin:6px 0 0;font-size:13px;color:var(--mute);background:var(--tint);border-radius:10px;padding:8px 10px}
+.nrow.naok .nb i{background:var(--lemon)}
+.mxnote{margin:6px 0 0;font-size:14px}
 #chips{transition:opacity .5s ease,max-height .5s ease,margin .5s ease;max-height:200px}
 #chips.away{opacity:0;max-height:0;margin:0!important;padding:0!important;border:0!important;overflow:hidden;pointer-events:none}
 .mtodayh{display:flex;align-items:center;gap:8px;width:100%;background:none;padding:2px 0;height:auto;color:var(--ink);font-size:14px;text-align:left}
@@ -867,8 +873,6 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
   <details id="fibCard" class="ncard"><summary><span class="ntop"><b>Fiber</b><span class="msum" id="fibSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="fibBody" class="fcard"></div></details>
-  <details id="noteCard" class="ncard"><summary><span class="ntop"><b>Note for the day</b><span class="msum" id="noteSum">How you felt, training, anything unusual</span></span><span class="nchev" aria-hidden="true"></span></summary>
-    <textarea id="dayNote" rows="4" placeholder="For example: slept badly, leg day, ate out" aria-label="Note for the day" style="width:100%;margin-bottom:14px"></textarea></details>
   </div>
   <p class="ver" data-ver></p>
 </section>
@@ -1220,6 +1224,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <div class="sheet" id="daySheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dsTitle" style="margin:0">Today</h2><button type="button" class="round" data-close="daySheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="dsBody" class="dsum"></div>
+  <section class="dsec" style="margin-top:14px"><h3>Note for the day</h3><span class="mute" id="noteSum" hidden></span>
+    <textarea id="dayNote" rows="3" placeholder="How you felt, training, anything unusual" aria-label="Note for the day" style="width:100%"></textarea></section>
 </div></div>
 <div class="sheet" id="fluSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="fluTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fluTitle" style="margin:0">Hydration</h2><button type="button" class="round" data-close="fluSheet" aria-label="Close">✕</button></div>
@@ -1280,7 +1286,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-40";
+const APP_VERSION = "2026.12.21-42";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1552,7 +1558,7 @@ const ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const ICON_MOON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
 function renderSeasonBtn() {
   const b = document.getElementById("seasonBtn"); if (!b) return;
-  const t = brimlyTheme(); b.hidden = false; b.innerHTML = t.dark ? ICON_SUN : ICON_MOON;
+  const t = brimlyTheme(); b.hidden = true; b.innerHTML = t.dark ? ICON_SUN : ICON_MOON;
   const label = t.dark ? `Switch to light (${SEASON_NAME[t.light]})` : "Switch to dark (Midnight)";
   b.setAttribute("aria-label", label); b.title = label;
 }
@@ -1628,6 +1634,7 @@ const ICON = {
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
   pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
   out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'
@@ -1659,9 +1666,9 @@ const NUTS = [
   ["vit_k", "Vitamin K", "mcg", { dv: 120, m: 120, f: 90 }], ["b6", "Vitamin B6", "mg", { dv: 1.7, m: 1.3, f: 1.3 }],
   ["b12", "Vitamin B12", "mcg", { dv: 2.4, m: 2.4, f: 2.4 }], ["folate", "Folate", "mcg", { dv: 400, m: 400, f: 400 }],
 ];
-// Limits follow your own calorie target (Dietary Guidelines: saturated fat and added sugars each under 10% of calories);
+// Saturated fat follows your own calorie target (Dietary Guidelines: under 10% of calories); added sugars are a flat 25 g;
 // sodium is a flat 2,300 mg for adults. Your calorie target already comes from your age, sex, weight and activity.
-const LIM = () => { const cal = num(S.targets?.calories) || 2000; return [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", Math.round(cal * 0.1 / 9)], ["added_sugar", "Added sugars", "g", Math.round(cal * 0.1 / 4)], ["chol", "Cholesterol", "mg", 300]]; };
+const LIM = () => { const cal = num(S.targets?.calories) || 2000; return [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", Math.round(cal * 0.1 / 9)], ["added_sugar", "Added sugars", "g", 25]]; }; // added sugars: 25 g (American Heart Association's stricter limit) // cholesterol left out: current guidelines set no daily limit
 const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 1], insol_fiber: ["insoluble-fiber_100g", 1], sugar: ["sugars_100g", 1],
   mufa: ["monounsaturated-fat_100g", 1], pufa: ["polyunsaturated-fat_100g", 1], trans: ["trans-fat_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
   potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000], zinc: ["zinc_100g", 1000],
@@ -1919,7 +1926,7 @@ function renderFluids() {
     ex || low ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, [ex ? `${volTxt(ex)} came from drinks your body holds on to better than water (Excellent).` : "", low ? `${volTxt(low)} came from alcohol, which counts for less.` : ""].filter(Boolean).join(" ")) : null,
     list.length ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Grades: Excellent ≈ 1.5× water (milk, kefir, electrolyte drinks) · Good ≈ water (tea, coffee, soda, juice) · Lower (wine, spirits). Fluid is each drink’s water content, not its full volume.") : null,
     h("div", { class: "nhead" }, "Electrolytes"),
-    ...elec.map(([key, label, unit, target, limit]) => nutRow(label, num(t[key]), target, unit, limit)),
+    ...elec.map(([key, label, unit, target, limit]) => key === "sodium" ? sodiumRow(label, num(t[key]), target, unit, t) : nutRow(label, num(t[key]), target, unit, limit)),
     k > 0 && na > 0 ? h("p", { style: "margin:0;font-size:13px" }, h("b", {}, `Sodium to potassium ${Math.round(na / k * 10) / 10} : 1`), h("span", { class: "mute" }, na / k <= 1 ? " · good: more potassium than sodium." : " · aim for 1 : 1 or lower; fruit, vegetables, beans and dairy add potassium.")) : null,
   ].filter(Boolean));
   $("fluFood").hidden = !(foodMl > 0);
@@ -2159,7 +2166,7 @@ function renderDaySummary() {
     gl.length ? row("Glycemic load", `${Math.round(glDay)}`, [glBand(glDay, true) === "high" ? "hi" : "ok", glBand(glDay, true)]) : null,
     t.sat_fat !== undefined ? row("Saturated fat", `${r1(num(t.sat_fat))} / ${lim[1][3]} g`, [num(t.sat_fat) > lim[1][3] ? "hi" : "ok", num(t.sat_fat) > lim[1][3] ? "over" : "under"]) : null,
     t.mufa !== undefined || t.pufa !== undefined ? row("Unsaturated fat", `${r1(num(t.mufa) + num(t.pufa))} g`) : null,
-    row("Sodium", `${fmt(Math.round(num(t.sodium)))} / ${fmt(lim[0][3])} mg`, [num(t.sodium) > lim[0][3] ? "hi" : "ok", num(t.sodium) > lim[0][3] ? "over" : "under"])) : null;
+    (() => { const c = sodiumCtx(t); return row("Sodium", `${fmt(Math.round(num(t.sodium)))} / ${fmt(lim[0][3])} mg`, [c.flag ? "hi" : "ok", c.flag ? "watch: drink and add potassium" : c.over ? "fine: hydrated, potassium good" : "under"]); })()) : null;
   // micronutrients
   const vits = NUTS.filter(n => n[0] !== "fiber"), met = vits.filter(n => num(t[n[0]]) >= nutTarget(n)), low = vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.5);
   const warn = supWarnings(t, sup);
@@ -2186,7 +2193,6 @@ function renderDaySummary() {
   const est = e.filter(x => (x.micros?.est || []).length).length, pend = e.filter(needsFill).length;
   const misc = sec("Notes",
     w ? row("Weight", `${r1(num(w.pounds))} lb`) : null,
-    S.dayRow?.note ? h("div", { style: "font-size:14px" }, S.dayRow.note) : null,
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
@@ -2226,7 +2232,7 @@ function saveDay() {
   dayTimer = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
 }
 function renderDay() {
-  renderFluids(); renderSupps();
+  renderFluids(); renderSupps(); renderNutrients(); // sodium's context depends on today's fluids
   if (document.activeElement !== $("dayNote")) $("dayNote").value = S.dayRow?.note || "";
   const n = (S.dayRow?.note || "").trim();
   $("noteSum").textContent = n ? (n.length > 60 ? n.slice(0, 60) + "…" : n) : "How you felt, training, anything unusual";
@@ -3238,6 +3244,9 @@ $("find").onsubmit = ev => {
 $("prevDay").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
 $("nextDay").onclick = () => { S.day = addDays(S.day, 1); loadEntries(); loadDay(); };
 $("manualAdd").onclick = () => openEntry({ title: "Quick add", meal: S.meal, name: "", onSave: addToLog });
+[["segP", "protein"], ["segC", "carbs"], ["segF", "fat"]].forEach(([id, mx]) => { $(id).style.cursor = "pointer"; $(id).onclick = () => openMacro(mx); });
+$("segP").parentElement.style.cursor = "pointer";
+$("segP").parentElement.addEventListener("click", ev => { if (ev.target === ev.currentTarget) openMacro("protein"); });
 $("mChipsToggle").onclick = () => { const o = $("mChipsToggle").getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("brimly.mchips", o ? "1" : "0"); } catch {} renderToday(); };
 // "Adding to Breakfast" shows when you pick a meal, then fades after 8 seconds.
 let addingTimer = null;
@@ -3254,7 +3263,8 @@ function renderToday() {
   const mk = p * 4 + c * 4 + f * 9, scale = mk > 0 ? Math.min(1, cal / t.calories) * 100 / mk : 0;
   $("segP").style.width = p * 4 * scale + "%"; $("segC").style.width = c * 4 * scale + "%"; $("segF").style.width = f * 9 * scale + "%";
   $("tMac").replaceChildren(...[["Protein", p, t.protein, "mp", "protein"], ["Carbs", c, t.carbs, "mc", "carbs"], ["Fat", f, t.fat, "mf", "fat"]].map(([l, v, tg, k, mx]) => {
-    const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
+    const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap");
+    if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
   renderNutrients(); renderFluids(); renderTips();
@@ -3282,6 +3292,26 @@ function renderToday() {
     return h("section", { class: "mcard" + (open ? " open" : ""), "aria-label": m }, head, ...(open ? [...rows.map(entryRow),
       h("div", { class: "msave" }, h("button", { type: "button", onclick: () => saveMealFrom(m) }, rows.length > 1 ? "Save these as a meal" : "Save as a meal"))] : []));
   }));
+}
+/* Sodium in context: over 2,300 mg isn't flagged when you're well hydrated and getting enough potassium
+   (sodium-to-potassium balance matters more than sodium alone for healthy people eating mostly whole foods). */
+function sodiumCtx(t) {
+  const na = num(t.sodium), k = num(t.potassium), lim = LIM()[0][3], kT = nutTarget(NUTS[1]), fx = fluidStats();
+  const hyd = fx.total >= fx.goal * 0.8, kGood = k >= kT * 0.6 || (k > 0 && na / k <= 1);
+  return { na, over: na > lim, flag: na > lim && !(hyd && kGood), hyd, kGood };
+}
+const NA_INFO = c => c.flag
+  ? `Sodium is over ${fmt(LIM()[0][3])} mg${!c.hyd ? " and you’re under 80% of your fluid goal" : ""}${!c.kGood ? `${!c.hyd ? "," : " and"} potassium is low compared with sodium` : ""}. Drink up and add potassium-rich foods (fruit, vegetables, potatoes, beans, dairy); then it isn’t a concern.`
+  : `Sodium is over ${fmt(LIM()[0][3])} mg, but you’re well hydrated and getting plenty of potassium. For healthy people eating mostly whole foods, that balance matters more than the sodium number. If you have high blood pressure, or a kidney or heart condition, follow your doctor’s sodium limit.`;
+// A sodium row: red only when it's a concern; otherwise neutral with a "!" that explains.
+function sodiumRow(label, val, target, unit, t) {
+  const c = sodiumCtx(t), r = nutRow(label, val, target, unit, c.flag || !c.over);
+  if (!c.over) return r;
+  if (!c.flag) r.classList.add("naok");
+  const info = h("p", { class: "nainfo", hidden: true }, NA_INFO(c));
+  const btn = h("button", { type: "button", class: "nabtn" + (c.flag ? " warn" : ""), "aria-label": "About sodium", onclick: ev => { ev.stopPropagation(); info.hidden = !info.hidden; } }, "!");
+  r.firstChild.append(" ", btn);
+  return h("div", {}, r, info);
 }
 function nutRow(label, val, target, unit, limit) {
   const pct = target > 0 ? val / target * 100 : 0;
@@ -3399,6 +3429,26 @@ document.querySelectorAll(".lgb").forEach(b => b.onclick = () => openMacro(b.dat
 let MX = "protein";
 const MX_NEEDS = { protein: [], carbs: ["fiber", "sugar"], fat: ["sat_fat"] };
 function openMacro(k) { MX = k; renderMacro(); openSheet("macroSheet"); }
+// Encouraging notes for macros: a little over is fine (food choices matter more than a few grams),
+// and fat under target is fine down to a floor that supports hormone health (20% of calories, US AMDR).
+function fatFloor() { return Math.round(num(S.targets.calories || 2000) * 0.2 / 9); }
+function macroNote(k, tot, goal) {
+  if (!goal || !tot) return "";
+  const over = tot - goal, ok = Math.max(20, goal * 0.15);
+  if (k === "fat") {
+    const lo = fatFloor();
+    if (tot < lo) return `Aim for at least ${lo} g of fat a day (about 20% of calories); dietary fat supports hormone health and vitamin absorption.`;
+    if (tot < goal) return `Under target is fine. ${lo}–${goal} g a day supports hormone health.`;
+    return over <= ok ? "A little over: no problem." : `${nfmt(over)} g over target; mostly unsaturated fats (olive oil, nuts, fish, avocado) make that a fine day.`;
+  }
+  if (k === "protein") return over > 0 ? "Over is fine: extra protein helps fullness and muscle." : "";
+  if (k === "carbs") {
+    if (over <= 0) return "";
+    const sug = num(addMicros(S.entries).added_sugar);
+    return over <= ok ? `A little over${sug > LIM()[2][3] ? ", but watch added sugar" : ": no problem, especially from fruit, grains, beans and vegetables"}.` : `${nfmt(over)} g over target. Fine on active days; whole-food carbs are the ones to keep.`;
+  }
+  return "";
+}
 function renderMacro() {
   const k = MX, e = S.entries, name = { protein: "Protein", carbs: "Carbs", fat: "Fat" }[k], color = { protein: "var(--peach)", carbs: "var(--lemon)", fat: "var(--leaf)" }[k];
   const tot = e.reduce((a, x) => a + num(x[k]), 0), goal = num(S.targets[k]), pct = goal ? Math.min(100, tot / goal * 100) : 0;
@@ -3458,7 +3508,8 @@ function renderMacro() {
   $("mxBody").replaceChildren(...[
     h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(tot)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
       h("div", { class: "fbar", style: "margin-top:10px" }, h("i", { style: `width:${pct}%;background:${color}` })),
-      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : `${nfmt(goal - tot)} g to go.`)),
+      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : `${nfmt(goal - tot)} g to go.`),
+      macroNote(k, tot, goal) ? h("p", { class: "mxnote" }, macroNote(k, tot, goal)) : null),
     ...parts,
     ...tipsFor(k).slice(0, k === "carbs" ? 3 : 2).concat(k === "carbs" ? tipsFor("fiber").slice(0, 1) : []).map(([, t]) => h("div", { class: "tipmini" }, h("span", {}, "💡"), h("p", {}, t))),
     top.length ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(x => h("div", { class: "frow" }, h("span", {}, splitEntry(x.name).name), h("b", {}, `${nfmt(num(x[k]))} g · ${Math.round(num(x[k]) / tot * 100)}%`)))) : h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet today."),
@@ -3588,7 +3639,10 @@ function renderNutrients() {
     ...warn.map(w => h("p", { class: "supwarn" }, w)),
     gaps ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(gaps)) : null,
     h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => row(n, nutTarget(n), false)),
-    h("div", { class: "nhead" }, "Keep under"), ...LIM().map(n => row(n, n[3], true)),
+    h("div", { class: "nhead" }, "Keep under"), ...LIM().map(n => n[0] === "sodium" ? (() => { const c = sodiumCtx(t), r = row(n, n[3], c.flag || !c.over); if (!c.over) return r;
+      const info = h("p", { class: "nainfo", hidden: true }, NA_INFO(c)), rr = r.querySelector(".nrow") || r; if (!c.flag) rr.classList.add("naok");
+      (rr.firstChild).append(" ", h("button", { type: "button", class: "nabtn" + (c.flag ? " warn" : ""), "aria-label": "About sodium", onclick: ev => { ev.stopPropagation(); info.hidden = !info.hidden; } }, "!"));
+      return h("div", {}, r, info); })() : row(n, n[3], true)),
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));
 }
 function toggleMeal(m) {
@@ -4192,6 +4246,7 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+    mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
