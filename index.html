@@ -589,7 +589,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .nrow .nb i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #tabs button[aria-current=page] span{background:color-mix(in srgb,var(--green) 16%,transparent);box-shadow:inset 0 1px 0 var(--hair)}
 .kring{display:none}
-.fcard{padding:16px;display:flex;flex-direction:column;gap:10px}
+.lgb{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:none;border:0;padding:4px 2px;color:inherit;font:inherit;cursor:pointer;border-bottom:1px dashed transparent}
+.lgb:hover em,.lgb:focus-visible em{border-bottom:1px dashed var(--mute)}
+.mxtap{cursor:pointer;border-radius:10px}.mxtap:hover{background:var(--tint)}
+.mxrow{display:grid;grid-template-columns:12px 1fr auto 44px;align-items:center;gap:10px;font-size:15px}
+.mxrow em{width:10px;height:10px;border-radius:3px}.mxrow b{font-weight:600}.mxrow small{color:var(--mute);text-align:right}
+.mxrow.sub{font-size:13px;color:var(--mute);padding-left:18px}
+.mxnet{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--tint);font-size:14px}
+.mxmeal{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:10px;font-size:14px}.mxmeal b{text-align:right}
+.mxbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.mxbar i{display:block;height:100%;border-radius:4px}
+.fcard{padding:0 0 16px;display:flex;flex-direction:column;gap:10px}
 .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .fhead b{font:600 17px Outfit,sans-serif}
 .fnum{font:650 26px Outfit,sans-serif;letter-spacing:-.02em}.fnum small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
@@ -741,7 +750,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
       <b style="font-size:14px" id="kcalLeft"></b>
     </div>
     <div class="bar" aria-hidden="true"><div id="segP" style="background:var(--peach)"></div><div id="segC" style="background:var(--lemon)"></div><div id="segF" style="background:var(--leaf)"></div></div>
-    <div class="legend"><span><i style="background:var(--peach)"></i><em id="lgP" style="font-style:normal"></em></span><span><i style="background:var(--lemon)"></i><em id="lgC" style="font-style:normal"></em></span><span><i style="background:var(--leaf)"></i><em id="lgF" style="font-style:normal"></em></span></div>
+    <div class="legend"><button type="button" class="lgb" data-mx="protein"><i style="background:var(--peach)"></i><em id="lgP" style="font-style:normal"></em></button><button type="button" class="lgb" data-mx="carbs"><i style="background:var(--lemon)"></i><em id="lgC" style="font-style:normal"></em></button><button type="button" class="lgb" data-mx="fat"><i style="background:var(--leaf)"></i><em id="lgF" style="font-style:normal"></em></button></div>
     <div class="tmac" id="tMac"></div>
   </div>
   <div id="weekBanner" class="wkban" hidden></div>
@@ -752,7 +761,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="wbtns"><button type="button" class="btn soft" data-water="-8" aria-label="Remove 8 ounces">−8</button><button type="button" class="btn soft" data-water="8">+8 oz</button><button type="button" class="btn soft" data-water="16">+16 oz</button><button type="button" class="btn soft" data-water="24">+24 oz</button></div>
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
-  <section id="fibCard" class="ncard fcard" aria-label="Fiber"></section>
+  <details id="fibCard" class="ncard"><summary><span class="ntop"><b>Fiber</b><span class="msum" id="fibSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="fibBody" class="fcard"></div></details>
   <details id="noteCard" class="ncard"><summary><span class="ntop"><b>Note for the day</b><span class="msum" id="noteSum">How you felt, training, anything unusual</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <textarea id="dayNote" rows="4" placeholder="For example: slept badly, leg day, ate out" aria-label="Note for the day" style="width:100%;margin-bottom:14px"></textarea></details>
   </div>
@@ -1050,6 +1059,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="mute" style="margin:0;font-size:13px">Best matches from the food database. Tap Change to pick a different food or amount.</p>
   <div class="row"><button type="button" class="btn" style="flex:1" id="pLog">Log</button><button type="button" class="btn alt" style="flex:1" data-close="parseSheet">Cancel</button></div>
 </div></div>
+<div class="sheet" id="macroSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="mxTitle" style="margin:0">Protein</h2><button type="button" class="round" data-close="macroSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="mxBody" class="stack" style="gap:16px"></div>
+</div></div>
 <div class="sheet" id="foodSheet" hidden><form class="panel" id="foodForm" role="dialog" aria-modal="true" aria-labelledby="fTitle">
   <h2 id="fTitle">New food</h2><p class="smsg" role="status"></p>
   <button type="button" class="btn soft lblbtn" id="fPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Read the label from a photo</button>
@@ -1100,7 +1113,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.20-24";
+const APP_VERSION = "2026.12.20-25";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1478,12 +1491,13 @@ const NUTS = [
   ["b12", "Vitamin B12", "mcg", { dv: 2.4, m: 2.4, f: 2.4 }], ["folate", "Folate", "mcg", { dv: 400, m: 400, f: 400 }],
 ];
 const LIMITS = [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", 20], ["added_sugar", "Added sugars", "g", 50], ["chol", "Cholesterol", "mg", 300]];
-const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 1], insol_fiber: ["insoluble-fiber_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
+const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 1], insol_fiber: ["insoluble-fiber_100g", 1], sugar: ["sugars_100g", 1],
+  mufa: ["monounsaturated-fat_100g", 1], pufa: ["polyunsaturated-fat_100g", 1], trans: ["trans-fat_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
   potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000], zinc: ["zinc_100g", 1000],
   vit_a: ["vitamin-a_100g", 1e6], vit_c: ["vitamin-c_100g", 1000], vit_d: ["vitamin-d_100g", 1e6], vit_e: ["vitamin-e_100g", 1000], vit_k: ["vitamin-k_100g", 1e6],
   b6: ["vitamin-b6_100g", 1000], b12: ["vitamin-b12_100g", 1e6], folate: ["folates_100g", 1e6] };
 const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(OFF_MICRO)) { const v = Number(n?.[f]); if (n?.[f] !== undefined && n[f] !== "" && Number.isFinite(v)) o[k] = Math.round(v * x * 100) / 100; } return Object.keys(o).length ? o : null; };
-const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
+const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["trans", "Trans fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["sugar", "Total sugars g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
 const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, Math.round(Number(v) * k * 100) / 100])) : null;
 function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => t[k] = (t[k] || 0) + num(v))); return t; }
@@ -2649,7 +2663,9 @@ function renderToday() {
   $("kcalLeft").textContent = left >= 0 ? `${fmt(left)} left` : `${fmt(-left)} over`;
   const mk = p * 4 + c * 4 + f * 9, scale = mk > 0 ? Math.min(1, cal / t.calories) * 100 / mk : 0;
   $("segP").style.width = p * 4 * scale + "%"; $("segC").style.width = c * 4 * scale + "%"; $("segF").style.width = f * 9 * scale + "%";
-  $("tMac").replaceChildren(...[["Protein", p, t.protein, "mp"], ["Carbs", c, t.carbs, "mc"], ["Fat", f, t.fat, "mf"]].map(([l, v, tg, k]) => { const r = nutRow(l, v, tg, "g", false); r.classList.add(k); return r; }));
+  $("tMac").replaceChildren(...[["Protein", p, t.protein, "mp", "protein"], ["Carbs", c, t.carbs, "mc", "carbs"], ["Fat", f, t.fat, "mf", "fat"]].map(([l, v, tg, k, mx]) => {
+    const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
+    r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
   renderAdding(); renderNutrients(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -2679,6 +2695,86 @@ function nutRow(label, val, target, unit, limit) {
     h("span", {}, label), h("span", { class: "nv" }, `${nfmt(val)} / ${nfmt(target)} ${unit} · ${Math.round(pct)}%`),
     h("span", { class: "nb" }, h("i", { style: `width:${Math.min(100, pct)}%` })));
 }
+/* ---------- Protein, carbs and fat: tap for the breakdown ---------- */
+document.querySelectorAll(".lgb").forEach(b => b.onclick = () => openMacro(b.dataset.mx));
+let MX = "protein";
+const MX_NEEDS = { protein: [], carbs: ["fiber", "sugar"], fat: ["sat_fat"] };
+function openMacro(k) { MX = k; renderMacro(); openSheet("macroSheet"); }
+function renderMacro() {
+  const k = MX, e = S.entries, name = { protein: "Protein", carbs: "Carbs", fat: "Fat" }[k], color = { protein: "var(--peach)", carbs: "var(--lemon)", fat: "var(--leaf)" }[k];
+  const tot = e.reduce((a, x) => a + num(x[k]), 0), goal = num(S.targets[k]), pct = goal ? Math.min(100, tot / goal * 100) : 0;
+  $("mxTitle").textContent = name;
+  const row = (label, g, c, sub, est) => h("div", { class: `mxrow${sub ? " sub" : ""}` }, h("em", { style: `background:${c}` }), h("span", {}, label, est ? h("span", { class: "rtag" }, "AI est.") : null), h("b", {}, `${nfmt(g)} g`), h("small", {}, tot ? `${Math.round(g / tot * 100)}%` : ""));
+  const estUsed = keys => e.some(x => (x.micros?.est || []).some(z => keys.includes(z)));
+  const parts = [];
+  if (k === "protein") {
+    const by = MEALS.map(m => [m, e.filter(x => mealOf(x) === m).reduce((a, x) => a + num(x.protein), 0)]).filter(([, g]) => g > 0);
+    const per = goal ? Math.round(goal / Math.max(3, S.meals.length)) : 30;
+    parts.push(h("div", { class: "nhead" }, "By meal"), ...by.map(([m, g]) => h("div", { class: "mxmeal" }, h("span", {}, m), h("div", { class: "mxbar" }, h("i", { style: `width:${Math.min(100, g / Math.max(per, 1) * 100)}%;background:${color}` })), h("b", {}, `${nfmt(g)} g`))),
+      h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Spreading protein across meals, about ${per} g each, helps you build and keep muscle.`));
+  } else {
+    let known = 0, unknown = 0; const sumK = {};
+    const keys = k === "carbs" ? ["fiber", "sugar", "added_sugar"] : ["sat_fat", "mufa", "pufa", "trans"];
+    for (const x of e) {
+      const m = x.micros || {}, has = MX_NEEDS[k].every(z => m[z] !== undefined);
+      if (!has) { unknown += num(x[k]); continue; }
+      known += num(x[k]); keys.forEach(z => sumK[z] = (sumK[z] || 0) + num(m[z]));
+    }
+    const S0 = z => sumK[z] || 0;
+    if (k === "carbs") {
+      const starch = Math.max(0, known - S0("fiber") - S0("sugar"));
+      parts.push(h("div", { class: "nhead" }, "What your carbs are"),
+        row("Fiber", S0("fiber"), "var(--water)", false, estUsed(["fiber"])), row("Sugars", S0("sugar"), "var(--peach)", false, estUsed(["sugar"])),
+        row("of which added sugars", S0("added_sugar"), "var(--peach)", true, estUsed(["added_sugar"])), row("Starch and other", starch, color),
+        unknown > 0 ? row("Not broken down yet", unknown, "var(--track)") : null,
+        h("div", { class: "mxnet" }, h("span", {}, "Net carbs (carbs minus fiber)"), h("b", {}, `${nfmt(Math.max(0, tot - S0("fiber")))} g`)));
+    } else {
+      const other = Math.max(0, known - S0("sat_fat") - S0("mufa") - S0("pufa") - S0("trans"));
+      parts.push(h("div", { class: "nhead" }, "What your fat is"),
+        row("Saturated", S0("sat_fat"), "var(--peach)", false, estUsed(["sat_fat"])), row("Monounsaturated", S0("mufa"), color, false, estUsed(["mufa"])),
+        row("Polyunsaturated", S0("pufa"), "var(--water)", false, estUsed(["pufa"])), S0("trans") > 0 ? row("Trans", S0("trans"), "var(--err)", false, estUsed(["trans"])) : null,
+        other > 0.2 ? row("Not listed by type", other, "var(--track)") : null, unknown > 0 ? row("Not broken down yet", unknown, "var(--track)") : null,
+        h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Saturated fat limit: ${LIMITS[1][3]} g a day.`));
+    }
+    const missing = e.filter(x => !MX_NEEDS[k].every(z => x.micros?.[z] !== undefined));
+    if (missing.length) parts.push(h("div", { class: "row", style: "justify-content:space-between;align-items:center" },
+      h("p", { class: "mute", style: "margin:0;font-size:13px;flex:1" }, `${missing.length} ${missing.length === 1 ? "item doesn’t" : "items don’t"} list this detail.`),
+      h("button", { type: "button", class: "btn soft sm", onclick: ev => aiFill(ev.target) }, "✨ Estimate with AI")));
+  }
+  const top = [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 6);
+  $("mxBody").replaceChildren(...[
+    h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(tot)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
+      h("div", { class: "fbar", style: "margin-top:10px" }, h("i", { style: `width:${pct}%;background:${color}` })),
+      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : `${nfmt(goal - tot)} g to go.`)),
+    ...parts,
+    top.length ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(x => h("div", { class: "frow" }, h("span", {}, splitEntry(x.name).name), h("b", {}, `${nfmt(num(x[k]))} g · ${Math.round(num(x[k]) / tot * 100)}%`)))) : h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet today."),
+  ].filter(Boolean));
+}
+// AI fills only what an item is missing (fiber, sugars, fat types, sodium) and marks it as an estimate. Logged calories and macros never change.
+async function aiFill(btn) {
+  const K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sat_fat", "mufa", "pufa", "trans", "sodium"];
+  const todo = S.entries.filter(x => K.some(z => x.micros?.[z] === undefined) && (num(x.carbs) + num(x.fat) > 0)).slice(0, 30);
+  if (!todo.length) return say("Every item already has these details.");
+  if (!navigator.onLine) return say("Estimating needs a connection.");
+  const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "Estimating…"; }
+  let data, error;
+  try { ({ data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(x => ({ name: x.name, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat })) } })); } catch (er) { error = er; }
+  if (btn) { btn.disabled = false; btn.textContent = label; }
+  if (error) return fail("Couldn’t estimate", error);
+  if (data?.error) return say(data.error === "not_configured" ? "AI needs the Anthropic key in Supabase." : data.error);
+  let n = 0;
+  for (const r of data.items || []) {
+    const x = todo[r.i]; if (!x) continue;
+    const m = { ...(x.micros || {}) }, added = [];
+    for (const [z, v] of Object.entries(r.est || {})) if (m[z] === undefined) { m[z] = v; added.push(z); }
+    if (!added.length) continue;
+    m.est = [...new Set([...(m.est || []), ...added])];
+    x.micros = m; n++;
+    await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
+  }
+  renderToday(); if (!$("macroSheet").hidden) renderMacro();
+  say(n ? `Added AI estimates to ${n} ${n === 1 ? "item" : "items"}. They’re marked “AI est.”` : "Nothing to add.");
+}
 /* ---------- Fiber: total, soluble vs insoluble, and resistant starch ----------
    Soluble/insoluble are used when the food's data has them (some USDA foods and labels list them).
    Otherwise they're estimated from the kind of food; resistant starch is always an estimate (no food database lists it). */
@@ -2697,23 +2793,27 @@ function fiberSplit(x) {
   const m = x.micros || {}, f = num(m.fiber);
   if (!(f > 0)) return null;
   const prof = FIB_PROFILES.find(([re]) => re.test(x.name || "")) || [null, 0.25, 0.01];
-  const measured = m.sol_fiber !== undefined || m.insol_fiber !== undefined;
+  const measured = (m.sol_fiber !== undefined || m.insol_fiber !== undefined) && !(m.est || []).includes("sol_fiber");
   let sol = m.sol_fiber !== undefined ? num(m.sol_fiber) : m.insol_fiber !== undefined ? Math.max(0, f - num(m.insol_fiber)) : f * prof[1];
   sol = Math.min(sol, f);
   const rs = Math.min(f - sol, Math.max(0, num(x.carbs) - f) * prof[2]); // resistant starch counts as insoluble fiber
   return { f, sol, ins: f - sol, rs, measured };
 }
+let fibOpenInit = false;
 function renderFiber() {
   const e = S.entries, fib = NUTS[0], goal = nutTarget(fib);
+  if (!fibOpenInit) { fibOpenInit = true; let o = "1"; try { o = localStorage.getItem("brimly.fibOpen") ?? "1"; } catch {} $("fibCard").open = o === "1";
+    $("fibCard").addEventListener("toggle", () => { try { localStorage.setItem("brimly.fibOpen", $("fibCard").open ? "1" : "0"); } catch {} }); }
   const rows = e.map(x => ({ x, s: fiberSplit(x) })).filter(r => r.s);
   const tot = k => rows.reduce((a, r) => a + r.s[k], 0);
   const f = tot("f"), sol = tot("sol"), ins = tot("ins"), rs = tot("rs"), meas = rows.filter(r => r.s.measured).length;
-  const pct = Math.min(100, goal ? f / goal * 100 : 0), noData = e.filter(x => !hasMicro(x.micros)).length;
-  const card = $("fibCard");
-  if (!e.length) return card.replaceChildren(h("div", { class: "fhead" }, h("b", {}, "Fiber"), h("span", { class: "msum" }, `Goal ${goal} g a day`)));
+  const pct = Math.min(100, goal ? f / goal * 100 : 0), noData = e.filter(x => x.micros?.fiber === undefined).length;
+  const card = $("fibBody");
+  $("fibSum").textContent = !e.length ? `Goal ${goal} g a day` : `${nfmt(f)} of ${goal} g${f >= goal ? " · goal reached" : ""}${f > 0 ? ` · soluble ${nfmt(sol)} g` : ""}`;
+  if (!e.length) return card.replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log food to see your fiber."));
   const top = [...rows].sort((a, b) => b.s.f - a.s.f).slice(0, 3);
   card.replaceChildren(...[
-    h("div", { class: "fhead" }, h("b", {}, "Fiber"), h("span", { class: "fnum" }, nfmt(f), h("small", {}, ` / ${goal} g`))),
+    h("div", { class: "fhead" }, h("span", { class: "mute" }, "Today"), h("span", { class: "fnum" }, nfmt(f), h("small", {}, ` / ${goal} g`))),
     h("div", { class: "fbar", role: "img", "aria-label": `${nfmt(f)} of ${goal} grams of fiber` }, h("i", { style: `width:${pct}%` })),
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, f >= goal ? "Goal reached today." : `${nfmt(Math.max(0, goal - f))} g to go.`),
     f > 0 ? h("div", { class: "fsplit" },
@@ -2724,11 +2824,12 @@ function renderFiber() {
         h("div", { class: "fsub" }, h("em", { class: "frs" }), "of which resistant starch", h("b", {}, `~${nfmt(rs)} g`)))) : null,
     f > 0 ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${meas ? `Soluble and insoluble measured for ${meas} of ${rows.length} ${rows.length === 1 ? "food" : "foods"}; the rest estimated` : "Soluble and insoluble estimated"} from the type of food. Resistant starch is always an estimate.`) : null,
     top.length ? h("div", { class: "ftop" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(r => h("div", { class: "frow" }, h("span", {}, splitEntry(r.x.name).name), h("b", {}, `${nfmt(r.s.f)} g`)))) : null,
-    noData ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, `${noData} ${noData === 1 ? "item has" : "items have"} no fiber data (quick adds, AI estimates or older entries), so your real total may be higher.`) : null,
+    noData ? h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("p", { class: "mute", style: "margin:0;font-size:12px;flex:1" }, `${noData} ${noData === 1 ? "item has" : "items have"} no fiber data, so your real total may be higher.`),
+      h("button", { type: "button", class: "btn soft sm", onclick: e2 => aiFill(e2.target) }, "✨ Fill with AI")) : null,
   ].filter(Boolean));
 }
 function renderNutrients() {
-  const e = S.entries, withData = e.filter(x => hasMicro(x.micros)), t = addMicros(e);
+  const e = S.entries, withData = e.filter(x => x.micros && NUTS.some(n => n[0] !== "fiber" && x.micros[n[0]] !== undefined)), t = addMicros(e);
   const sod = LIMITS[0], vits = NUTS.filter(n => n[0] !== "fiber");
   renderFiber();
   const hit = vits.filter(n => (t[n[0]] || 0) >= nutTarget(n)).length;
