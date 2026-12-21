@@ -1286,15 +1286,30 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-42";
+const APP_VERSION = "2026.12.21-43";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
+// Returns the version on the site, or null if it couldn't be reached.
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
-    const live = (await r.text()).match(/APP_VERSION = "([^"]+)"/)?.[1];
+    const live = (await r.text()).match(/APP_VERSION = "([^"]+)"/)?.[1] || null;
     if (live && live !== APP_VERSION) { $("updBar").hidden = false; $("updBar").textContent = `Version ${live} is ready (you have ${APP_VERSION}). Tap to update.`; }
-  } catch {}
+    return live;
+  } catch { return null; }
+}
+async function updateNow() {
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+  location.replace(location.pathname + "?v=" + Date.now());
+}
+// Menu → Check for updates
+async function menuCheckUpdate() {
+  if (!navigator.onLine) return say("You’re offline. Connect to check for updates.");
+  say("Checking for updates…");
+  const live = await checkUpdate();
+  if (!live) return say("Couldn’t reach brimly.fit to check. Try again in a moment.");
+  if (live === APP_VERSION) return say(`You’re up to date (version ${APP_VERSION}).`);
+  say(`Updating to version ${live}…`); setTimeout(updateNow, 600);
 }
 /* ---------- themes ---------- */
 const THEMES = [
@@ -1603,7 +1618,7 @@ document.addEventListener("keydown", e => {
   else if (onToday && (e.key === "n" || e.key === "N")) document.getElementById("manualAdd").click();
 });
 
-document.getElementById("updBar").onclick = () => location.replace(location.pathname + "?v=" + Date.now());
+document.getElementById("updBar").onclick = () => updateNow();
 addEventListener("load", () => setTimeout(checkUpdate, 1500));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 "use strict";
@@ -1634,6 +1649,7 @@ const ICON = {
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
   moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
   pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
@@ -4246,6 +4262,7 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+    mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Version ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
