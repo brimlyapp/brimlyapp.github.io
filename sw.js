@@ -2,7 +2,7 @@
 // - The app page and config: network first, so updates arrive as soon as you're online; saved copy when offline.
 // - Libraries, fonts and icons: saved copy first (they never change at the same address).
 // - Your data (Supabase) and food search are never cached here; the app keeps its own offline copy and queue.
-const CACHE = "brimly-v2";
+const CACHE = "brimly-v3";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon.svg?v=2", "./icon-180.png?v=2", "./icon-192.png?v=2", "./favicon-32.png?v=2",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
   "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"];
@@ -40,4 +40,18 @@ self.addEventListener("fetch", (e) => {
   const own = url.origin === location.origin;
   if (req.mode === "navigate" || (own && /\/(index\.html|config\.js)?$|\.html$|config\.js$/.test(url.pathname))) return e.respondWith(networkFirst(req));
   if (own || /cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) return e.respondWith(cacheFirst(req));
+});
+
+// Supplement reminders (web push). Tapping the notification opens Brimly on the supplements checklist.
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Brimly", { body: d.body || "", tag: d.tag || "brimly", icon: "./icon-192.png?v=2", badge: "./icon-192.png?v=2", data: { url: d.url || "./" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ws) => {
+    for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.postMessage({ open: "supps" }); return w.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

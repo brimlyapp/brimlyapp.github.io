@@ -455,6 +455,22 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .wbtns{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:8px}
 .wbtns .btn{height:42px;padding:0;font-size:15px}
 .wbtns.two{grid-template-columns:1fr 1fr}
+#fluCard{cursor:pointer}
+.linkb{background:none;border:0;padding:2px 0;height:auto;color:var(--link);font-weight:600;font-size:14px;cursor:pointer}
+.hchips{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.hchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--tint);color:var(--ink);font-size:13px;font-weight:600}
+.hchip svg{width:16px;height:16px}
+.hchip.done{color:var(--leaf)}
+#dayTitle{cursor:pointer}
+.dsum{display:flex;flex-direction:column;gap:14px}
+.dsec{background:var(--tint);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dsec h3{margin:0;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.drow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.drow>span:last-child{text-align:right}
+.drow b{font-variant-numeric:tabular-nums}
+.dbig{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.dpill{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--card)}
+.dpill.ok{color:var(--leaf)}.dpill.low{color:var(--peach)}.dpill.hi{color:var(--peach)}
+.flgoal{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:14px}
 .fldet{border-top:1px solid var(--line);padding-top:8px}
 .fldet>summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--green);display:flex;justify-content:space-between;align-items:center}
 .fldet>summary::-webkit-details-marker{display:none}
@@ -758,7 +774,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <section id="s-today" class="screen" data-screen>
   <div class="head">
     <button class="round" id="prevDay" aria-label="Previous day">‹</button>
-    <div><h1 class="dtitle"><span id="dayTitle">Today</span><button type="button" id="seasonBtn" hidden></button></h1><div class="mute" id="daySub"></div></div>
+    <div><h1 class="dtitle"><span id="dayTitle" role="button" tabindex="0" title="Day summary">Today</span><button type="button" id="seasonBtn" hidden></button></h1><div class="mute" id="daySub"></div>
+      <div class="hchips"><button type="button" class="hchip" id="sumChip" aria-label="Open the day summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summary</button><button type="button" class="hchip" id="supChip" hidden></button></div></div>
     <button class="round" id="nextDay" aria-label="Next day">›</button>
   </div>
   <div class="tcol tleft">
@@ -809,13 +826,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <button type="button" class="wgoal" id="wGoalBtn"></button>
     <div class="wbar" aria-hidden="true"><i id="wFill"></i></div>
     <div class="wbtns two"><button type="button" class="btn soft" data-water="-1" id="wMinus"></button><button type="button" class="btn soft" data-water="1" id="wPlus"></button></div>
-    <details class="fldet" id="fluDet"><summary>Drinks, hydration and electrolytes</summary><div class="flbody" id="fluBody"></div></details>
     <p class="flfood" id="fluFood" hidden></p>
-  </section>
-  <section class="wcard" id="supCard" aria-label="Supplements" hidden>
-    <div class="row" style="justify-content:space-between;align-items:baseline"><b class="wtitle">Supplements</b><span class="row" style="gap:10px;align-items:center"><span class="msum" id="supSum"></span><button type="button" class="tipx" id="supHide" aria-label="Hide supplements card" hidden>✕</button></span></div>
-    <div id="supList" class="suplist"></div>
-    <div class="supbtns" id="supBtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" data-go="supps">Edit regimen</button></div>
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
   <details id="fibCard" class="ncard"><summary><span class="ntop"><b>Fiber</b><span class="msum" id="fibSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="fibBody" class="fcard"></div></details>
@@ -960,18 +971,33 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div id="sRegList" class="stack" style="gap:10px"></div>
   <section class="card stack" id="sForm" aria-label="Add a supplement">
     <h2 style="font-size:19px" id="sFormTitle">Add a supplement</h2>
-    <button type="button" class="btn soft lblbtn" id="sPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Read the Supplement Facts from a photo</span></button>
-    <input type="file" id="sPhotoIn" accept="image/*" capture="environment" hidden>
-    <label>Name<input id="sName" placeholder="e.g. Fish oil, Nature Made Vitamin D3" autocomplete="off"></label>
-    <div class="row"><label style="flex:1">Dose<input id="sDose" placeholder="e.g. 2 softgels" autocomplete="off"></label>
-      <label style="flex:1">When<select id="sTime"><option>Morning</option><option>With breakfast</option><option>With lunch</option><option>Afternoon</option><option>With dinner</option><option>Evening</option><option>Before bed</option><option>Any time</option></select></label></div>
-    <button type="button" class="btn alt" id="sAi">Fill in amounts from the name (AI)</button>
-    <details id="sAmtBox"><summary class="mute" style="cursor:pointer;font-weight:600">Amounts per dose <span id="sAmtSum"></span></summary>
-      <div class="sgrid" id="sGrid" style="margin-top:10px"></div>
-      <p class="mute" style="margin:8px 0 0;font-size:12px">Vitamin D: IU ÷ 40 = mcg. Leave blank what the label doesn’t list.</p>
-    </details>
-    <p class="mute" id="sNote" style="margin:0;font-size:13px" hidden></p>
-    <div class="row" style="gap:8px"><button type="button" class="btn" id="sSave" style="flex:1">Add to my regimen</button><button type="button" class="btn alt" id="sCancel" hidden>Cancel</button></div>
+    <div id="sStepA" class="stack">
+      <label>What supplement do you take?<input id="sAsk" placeholder="e.g. Kirkland fish oil, Centrum Men, magnesium glycinate 200 mg" autocomplete="off" enterkeyhint="search"></label>
+      <button type="button" class="btn" id="sAi">Look it up</button>
+      <button type="button" class="btn soft lblbtn" id="sPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Or read the label from a photo</span></button>
+      <input type="file" id="sPhotoIn" accept="image/*" capture="environment" hidden>
+      <button type="button" class="linkb" id="sManual" style="align-self:center">Enter it manually instead</button>
+    </div>
+    <div id="sStepB" class="stack" hidden>
+      <label>Name<input id="sName" autocomplete="off"></label>
+      <div class="row"><label style="flex:1">Dose<input id="sDose" placeholder="e.g. 2 softgels" autocomplete="off"></label>
+        <label style="flex:1">When<select id="sTime"><option>Morning</option><option>With breakfast</option><option>With lunch</option><option>Afternoon</option><option>With dinner</option><option>Evening</option><option>Before bed</option><option>Any time</option></select></label></div>
+      <div class="schips" id="sChips"></div>
+      <p class="mute" id="sNote" style="margin:0;font-size:13px" hidden></p>
+      <details id="sAmtBox"><summary class="mute" style="cursor:pointer;font-weight:600">Change amounts per dose <span id="sAmtSum"></span></summary>
+        <div class="sgrid" id="sGrid" style="margin-top:10px"></div>
+        <p class="mute" style="margin:8px 0 0;font-size:12px">Vitamin D: IU ÷ 40 = mcg. Leave blank what the label doesn’t list.</p>
+      </details>
+      <div class="row" style="gap:8px"><button type="button" class="btn" id="sSave" style="flex:1">Add to my regimen</button><button type="button" class="btn alt" id="sCancel">Start over</button></div>
+    </div>
+  </section>
+  <section class="card stack" id="remCard" aria-label="Bedtime reminder">
+    <h2 style="font-size:19px">Bedtime reminder</h2>
+    <p class="mute" style="margin:0;font-size:14px">At your usual bedtime, Brimly sends a notification if any supplements are still unchecked that day. Nothing is sent once they’re all taken.</p>
+    <div class="row" style="align-items:end;gap:10px"><label style="flex:1">Usual bedtime<input id="remAt" type="time" value="22:00"></label><button type="button" class="btn" id="remGo" style="flex:1"></button></div>
+    <p class="mute" id="remMsg" style="margin:0;font-size:13px"></p>
+    <button type="button" class="linkb" id="remTest" style="align-self:flex-start" hidden>Send a test notification</button>
+  </section>
   </section>
 </section>
 <section id="s-health" class="screen" data-screen hidden>
@@ -1003,7 +1029,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
       <option value="dv">Nutrition label Daily Values</option>
       <option value="m">Men 19 to 50 (recommended amounts)</option>
       <option value="f">Women 19 to 50 (recommended amounts)</option></select></label>
-    <label>Water goal (fl oz per day)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
+    <label>Daily fluid goal (fl oz from all drinks)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
+    <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat, added sugars and cholesterol are limits to stay under.</p>
   </section>
   <details class="card" id="xBox">
@@ -1146,6 +1173,21 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="mute" style="margin:0;font-size:13px">Best matches from the food database. Tap Change to pick a different food or amount.</p>
   <div class="row"><button type="button" class="btn" style="flex:1" id="pLog">Log</button><button type="button" class="btn alt" style="flex:1" data-close="parseSheet">Cancel</button></div>
 </div></div>
+<div class="sheet" id="supSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="supTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="supTitle" style="margin:0">Supplements</h2><button type="button" class="round" data-close="supSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><p class="mute" id="supSum" style="margin:0"></p>
+  <div id="supList" class="suplist"></div>
+  <div class="supbtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" id="supEdit">Edit regimen</button></div>
+  <p class="mute" id="supRemLine" style="margin:0;font-size:13px"></p>
+</div></div>
+<div class="sheet" id="daySheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dsTitle" style="margin:0">Today</h2><button type="button" class="round" data-close="daySheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="dsBody" class="dsum"></div>
+</div></div>
+<div class="sheet" id="fluSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="fluTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fluTitle" style="margin:0">Fluids</h2><button type="button" class="round" data-close="fluSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="fluGoalBox" class="stack" style="gap:6px"></div><div class="flbody" id="fluBody"></div>
+</div></div>
 <div class="sheet" id="macroSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="mxTitle" style="margin:0">Protein</h2><button type="button" class="round" data-close="macroSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="mxBody" class="stack" style="gap:16px"></div>
@@ -1191,6 +1233,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <label id="eMealWrap">Meal<select id="eMeal"></select></label>
   <div id="eAmtWrap" class="row" style="align-items:flex-end"><label style="width:96px;flex:none">Amount<input id="eAmt" type="number" min="0" step="any" inputmode="decimal"></label><label style="flex:1">Unit<select id="eUnit"></select></label></div>
   <div class="grid4"><label>Calories<input id="eCal" type="number" min="0" step="any" inputmode="decimal" required></label><label>Protein g<input id="eP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs g<input id="eC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat g<input id="eF" type="number" min="0" step="any" inputmode="decimal"></label></div>
+  <p class="mute" id="eFib" style="margin:-4px 0 0;font-size:13px"></p>
   <div class="row"><button class="btn" style="flex:1" id="eSave">Add to log</button><button type="button" class="btn alt" style="flex:1" data-close="entrySheet">Cancel</button></div>
   <button type="button" class="btn alt" id="eFav" hidden></button>
   <button type="button" class="btn danger" id="eDelete" hidden>Delete entry</button>
@@ -1200,7 +1243,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-36";
+const APP_VERSION = "2026.12.21-37";
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
 async function checkUpdate() {
@@ -1547,7 +1590,7 @@ const ICON = {
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0"/>',
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-  pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.4 8.8l5.2 7.4"/>',
+  pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
   out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'
 };
@@ -1578,7 +1621,9 @@ const NUTS = [
   ["vit_k", "Vitamin K", "mcg", { dv: 120, m: 120, f: 90 }], ["b6", "Vitamin B6", "mg", { dv: 1.7, m: 1.3, f: 1.3 }],
   ["b12", "Vitamin B12", "mcg", { dv: 2.4, m: 2.4, f: 2.4 }], ["folate", "Folate", "mcg", { dv: 400, m: 400, f: 400 }],
 ];
-const LIMITS = [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", 20], ["added_sugar", "Added sugars", "g", 50], ["chol", "Cholesterol", "mg", 300]];
+// Limits follow your own calorie target (Dietary Guidelines: saturated fat and added sugars each under 10% of calories);
+// sodium is a flat 2,300 mg for adults. Your calorie target already comes from your age, sex, weight and activity.
+const LIM = () => { const cal = num(S.targets?.calories) || 2000; return [["sodium", "Sodium", "mg", 2300], ["sat_fat", "Saturated fat", "g", Math.round(cal * 0.1 / 9)], ["added_sugar", "Added sugars", "g", Math.round(cal * 0.1 / 4)], ["chol", "Cholesterol", "mg", 300]]; };
 const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 1], insol_fiber: ["insoluble-fiber_100g", 1], sugar: ["sugars_100g", 1],
   mufa: ["monounsaturated-fat_100g", 1], pufa: ["polyunsaturated-fat_100g", 1], trans: ["trans-fat_100g", 1], added_sugar: ["added-sugars_100g", 1], sodium: ["sodium_100g", 1000], sat_fat: ["saturated-fat_100g", 1], chol: ["cholesterol_100g", 1000],
   potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000], zinc: ["zinc_100g", 1000],
@@ -1758,7 +1803,7 @@ async function loadTargets() {
   const { data, error } = await readOr(db.from("profiles").select("*"), d => C.profiles = d, () => C.profiles);
   if (error) return fail("Couldn’t load targets", error);
   if (Array.isArray(data[0]?.favorites)) { FAVS = data[0].favorites; try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {} renderChips(); }
-  if (num(data[0]?.water_goal) > 0) { WATER_GOAL = num(data[0].water_goal); try { localStorage.setItem("brimly.water", WATER_GOAL); } catch {} if (S.dayRow) renderDay(); }
+  if (num(data[0]?.water_goal) > 0) { WATER_GOAL = num(data[0].water_goal); WATER_SET = true; try { localStorage.setItem("brimly.water", WATER_GOAL); } catch {} if (S.dayRow) renderDay(); }
   if (["dv", "m", "f"].includes(data[0]?.micro_basis)) { BASIS = data[0].micro_basis; try { localStorage.setItem("brimly.basis", BASIS); } catch {} }
   const pm = cleanMeals(data[0]?.meals); if (pm && pm.length) { S.meals = pm; try { localStorage.setItem("brimly.meals", JSON.stringify(pm)); } catch {} }
   if (data[0]) S.targets = { calories: num(data[0].calories), protein: num(data[0].protein), carbs: num(data[0].carbs), fat: num(data[0].fat) };
@@ -1793,15 +1838,27 @@ function drinkGrade(name) {
   if (/\b(milk|kefir|lassi|pedialyte|liquid i\.?v|electrolyte|oral rehydration|ors|nurri|fairlife|core power|muscle milk|premier protein|protein shake|milkshake)\b/i.test(n)) return [3, "Excellent", "Protein, fat and electrolytes slow emptying and help you keep more of it than water."];
   return [2, "Good", "Hydrates about as well as water."];
 }
+function fluidStats() {
+  const e = S.entries || [], plain = num(S.dayRow?.water_oz) * ML_OZ;
+  const drinks = e.filter(isDrink).map(x => ({ x, f: drinkFluid(x) }));
+  const total = plain + drinks.reduce((a, d) => a + (d.f ? d.f.ml : 0), 0);
+  const big = [["Water", plain], ...drinks.map(d => [splitEntry(d.x.name).name, d.f ? d.f.ml : 0])].sort((a, b) => b[1] - a[1]).filter(x => x[1] > 0).slice(0, 2);
+  return { total, goal: fluidGoal() * ML_OZ, foodMl: e.filter(x => !isDrink(x)).reduce((a, x) => a + num(x.micros?.water), 0), top: big.map(x => `${x[0]} ${volTxt(x[1])}`).join(", ") };
+}
 function renderFluids() {
   if (!$("fluCard")) return;
   const e = S.entries || [], plain = num(S.dayRow?.water_oz) * ML_OZ;
   const drinks = e.filter(isDrink).map(x => ({ x, f: drinkFluid(x), g: drinkGrade(x.name) }));
-  const drinkMl = drinks.reduce((a, d) => a + (d.f ? d.f.ml : 0), 0), total = plain + drinkMl, goal = WATER_GOAL * ML_OZ;
+  const drinkMl = drinks.reduce((a, d) => a + (d.f ? d.f.ml : 0), 0), total = plain + drinkMl, goal = fluidGoal() * ML_OZ;
   const foodMl = e.filter(x => !isDrink(x)).reduce((a, x) => a + num(x.micros?.water), 0);
   $("wSum").textContent = `${volTxt(total)} of ${volTxt(goal)}`;
   $("wFill").style.width = Math.min(100, total / goal * 100) + "%";
-  $("wGoalBtn").textContent = `Daily fluid goal ${volTxt(goal)} · change`;
+  $("wGoalBtn").textContent = `Goal ${volTxt(goal)} · tap for breakdown ›`;
+  const sg = fluidSuggest();
+  $("fluGoalBox").replaceChildren(
+    h("div", { class: "flgoal" }, h("span", {}, h("b", {}, `${volTxt(total)} of ${volTxt(goal)}`), h("span", { class: "mute" }, ` · ${Math.min(999, Math.round(total / goal * 100))}%`)),
+      h("button", { type: "button", class: "linkb", onclick: () => { closeSheet("fluSheet"); show("targets"); setTimeout(() => $("tWater").focus(), 200); } }, "Change goal")),
+    h("p", { class: "mute", style: "margin:0;font-size:12px" }, WATER_SET ? (sg && sg.oz !== WATER_GOAL ? `Your goal. Suggested for you: ${volTxt(sg.oz * ML_OZ)}.` : "Your goal.") : sg ? `Suggested for you: ${sg.why}. Set your own in Menu → Targets and goals.` : "Set your own goal in Menu → Targets and goals."));
   const step = UNITS === "metric" ? "250 ml" : "8 oz";
   $("wMinus").textContent = `− ${step} water`; $("wMinus").setAttribute("aria-label", `Remove ${step} of water`);
   $("wPlus").textContent = `+ ${step} water`;
@@ -1842,6 +1899,7 @@ async function loadSupps() {
   S.suppReady = !error;
   S.supps = overlay(error ? [] : data, "supplements");
   renderSupps(); if (S.tab === "supps") renderSuppScreen();
+  if (OPEN_SUPPS && !openedSupps && S.supps.length) { openedSupps = true; openSheet("supSheet"); history.replaceState(null, "", location.pathname); }
 }
 const suppRows = () => (S.dayRow?.supps || []).map(x => ({ id: "supp-" + x.id, name: x.name, calories: 0, protein: 0, carbs: 0, fat: 0, micros: { ...(x.micro || {}) }, supp: true }));
 const isTaken = sp => (S.dayRow?.supps || []).some(x => x.id === sp.id);
@@ -1853,43 +1911,36 @@ function takeSupp(sp, on = !isTaken(sp)) {
 }
 const supOrder = list => [...list].sort((a, b) => (SUP_TIMES.indexOf(a.timing) + 99) % 99 - (SUP_TIMES.indexOf(b.timing) + 99) % 99 || num(a.sort) - num(b.sort));
 function renderSupps() {
-  const card = $("supCard"); if (!card) return;
-  let off = false; try { off = localStorage.getItem("brimly.supOff") === "1"; } catch {}
+  const chip = $("supChip"); if (!chip) return;
   const reg = supOrder(S.supps.filter(x => x.active !== false));
-  if (S.suppReady === null || (S.suppReady === false && S.role === "member") || (!reg.length && off)) return card.hidden = true;
-  card.hidden = false;
-  $("supHide").hidden = !!reg.length;
-  if (S.suppReady === false) {
-    $("supSum").textContent = ""; $("supBtns").hidden = true;
-    return $("supList").replaceChildren(h("p", { class: "mute", style: "margin:0;font-size:14px" }, "Supplements need setup12.sql. Run it in the Supabase SQL Editor, then reopen Brimly."));
-  }
-  if (!reg.length) {
-    $("supSum").textContent = ""; $("supBtns").hidden = true;
-    return $("supList").replaceChildren(h("p", { class: "mute", style: "margin:0;font-size:14px" }, "Take vitamins, fish oil or other supplements? Set them up once and check them off here each day. They count toward your Micronutrients."),
-      h("button", { type: "button", class: "btn soft", onclick: () => show("supps") }, "Set up supplements"));
-  }
-  $("supBtns").hidden = false;
-  const done = reg.filter(isTaken).length;
-  $("supSum").textContent = done === reg.length ? "All taken ✓" : `${done} of ${reg.length} taken`;
-  $("supAll").textContent = done === reg.length ? "Undo all" : "Mark all taken";
+  if (!S.suppReady || !reg.length) { chip.hidden = true; if (!$("supSheet").hidden && !reg.length) closeSheet("supSheet"); return; }
+  const done = reg.filter(isTaken).length, all = done === reg.length;
+  chip.hidden = false; chip.classList.toggle("done", all);
+  chip.replaceChildren(ic(ICON.pill), all ? "Taken ✓" : `${done}/${reg.length}`);
+  chip.setAttribute("aria-label", `Supplements: ${done} of ${reg.length} taken. Open checklist`);
+  $("supSum").textContent = all ? "All taken today ✓" : `${done} of ${reg.length} taken${S.day === todayStr() ? " today" : ""}`;
+  $("supAll").textContent = all ? "Undo all" : "Mark all taken";
   const out = []; let last = null;
   for (const sp of reg) {
     const g = sp.timing || "Any time";
-    if (reg.length > 2 && g !== last) { out.push(h("div", { class: "supgrp" }, g)); last = g; }
+    if (g !== last) { out.push(h("div", { class: "supgrp" }, g)); last = g; }
     const on = isTaken(sp);
     out.push(h("button", { type: "button", class: "suprow", "aria-pressed": String(on), onclick: () => takeSupp(sp) },
       h("span", { class: "ck", "aria-hidden": "true" }, ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')),
-      h("span", {}, h("div", { class: "snm" }, sp.name), h("div", { class: "sds" }, [sp.dose, reg.length > 2 ? "" : sp.timing].filter(Boolean).join(" · ")))));
+      h("span", {}, h("div", { class: "snm" }, sp.name), sp.dose ? h("div", { class: "sds" }, sp.dose) : null)));
   }
   $("supList").replaceChildren(...out);
+  const rem = remState();
+  $("supRemLine").textContent = rem.on ? `Bedtime reminder at ${fmtTime(rem.at)} on this device.` : "Tip: turn on a bedtime reminder under Edit regimen.";
 }
+$("supChip").onclick = () => { renderSupps(); openSheet("supSheet"); };
+$("supEdit").onclick = () => { closeSheet("supSheet"); show("supps"); };
 $("supAll").onclick = () => {
   const reg = S.supps.filter(x => x.active !== false), all = reg.every(isTaken);
   if (!S.dayRow) return;
   S.dayRow.supps = all ? [] : [...(S.dayRow.supps || []).filter(x => !reg.some(r => r.id === x.id)), ...reg.map(sp => ({ id: sp.id, name: sp.name, dose: sp.dose || "", micro: sp.micro || {}, at: new Date().toISOString() }))];
   renderSupps(); renderNutrients(); renderFluids(); saveDay();
 };
-$("supHide").onclick = () => { try { localStorage.setItem("brimly.supOff", "1"); } catch {} renderSupps(); say("Hidden. Menu → Supplements sets them up any time."); };
 // Notes shown under Micronutrients when supplements push a nutrient past its safe upper limit.
 function supWarnings(t, sup) {
   const st = addMicros(sup), out = [];
@@ -1908,17 +1959,19 @@ function sGridBuild(m = {}) {
   $("sGrid").replaceChildren(...SUP_KEYS.map(([k, label, unit]) => h("label", {}, `${label} (${unit})`, h("input", { type: "number", step: "any", min: "0", inputmode: "decimal", "data-k": k, value: m[k] ?? "" }))));
   sAmtSum();
 }
-function sAmtSum() { const n = [...$("sGrid").querySelectorAll("input")].filter(i => num(i.value) > 0).length; $("sAmtSum").textContent = n ? `· ${n} filled in` : ""; }
+function sAmtSum() { const n = [...$("sGrid").querySelectorAll("input")].filter(i => num(i.value) > 0).length; $("sAmtSum").textContent = n ? `· ${n} filled in` : ""; $("sChips").replaceChildren(...microChips(sMicro())); }
+const sStep = b => { $("sStepA").hidden = b; $("sStepB").hidden = !b; };
 $("sGrid").addEventListener("input", sAmtSum);
 function sFormReset() {
   SEDIT = null; SSRC = "manual";
-  $("sName").value = ""; $("sDose").value = ""; $("sTime").value = "Morning"; $("sNote").hidden = true; $("sAmtBox").open = false;
-  $("sFormTitle").textContent = "Add a supplement"; $("sSave").textContent = "Add to my regimen"; $("sCancel").hidden = true; sGridBuild();
+  $("sAsk").value = ""; $("sName").value = ""; $("sDose").value = ""; $("sTime").value = "Morning"; $("sNote").hidden = true; $("sAmtBox").open = false;
+  $("sFormTitle").textContent = "Add a supplement"; $("sSave").textContent = "Add to my regimen"; $("sCancel").textContent = "Start over"; sGridBuild(); sStep(false);
 }
 function sMicro() { const m = {}; $("sGrid").querySelectorAll("input").forEach(i => { const v = num(i.value); if (v > 0) m[i.dataset.k] = Math.round(v * 1000) / 1000; }); return m; }
 const microChips = m => SUP_KEYS.filter(([k]) => num(m?.[k]) > 0).map(([k, label, unit]) => h("span", {}, `${label.replace(/ \(.*\)/, "")} ${fmt(Math.round(num(m[k]) * 10) / 10)} ${unit}`));
 function renderSuppScreen() {
-  if (!SEDIT && !$("sName").value) sFormReset();
+  if (!SEDIT && $("sStepB").hidden && !$("sAsk").value) sFormReset();
+  remRender();
   if (S.suppReady === false) return $("sRegList").replaceChildren(h("p", { class: "card", style: "margin:0" }, "Supplements need setup12.sql. Run it once in the Supabase SQL Editor, then reopen Brimly."));
   const reg = supOrder(S.supps);
   $("sRegList").replaceChildren(...(reg.length ? reg.map(sp => h("div", { class: "sreg" + (sp.active === false ? " off" : "") },
@@ -1933,7 +1986,7 @@ function sEdit(sp) {
   SEDIT = sp; SSRC = sp.source || "manual";
   $("sName").value = sp.name; $("sDose").value = sp.dose || ""; $("sTime").value = SUP_TIMES.includes(sp.timing) ? sp.timing : "Any time";
   sGridBuild(sp.micro || {}); $("sAmtBox").open = true; $("sNote").hidden = true;
-  $("sFormTitle").textContent = `Edit ${sp.name}`; $("sSave").textContent = "Save changes"; $("sCancel").hidden = false;
+  $("sFormTitle").textContent = `Edit ${sp.name}`; $("sSave").textContent = "Save changes"; $("sCancel").textContent = "Cancel"; sStep(true);
   $("sForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("sCancel").onclick = sFormReset;
@@ -1963,21 +2016,157 @@ async function sAsk(body, btn, busy) {
   if (data?.error) return say(data.error);
   if (!data?.supplement) return say("Your deployed food-search is older than this app. Deploy the latest food-search.ts.");
   const sp = data.supplement;
-  if (sp.name && (!$("sName").value.trim() || body.image)) $("sName").value = sp.name;
-  if (sp.dose && (!$("sDose").value.trim() || body.image)) $("sDose").value = sp.dose;
-  sGridBuild(sp.micro || {}); $("sAmtBox").open = true; SSRC = sp.source;
+  $("sName").value = sp.name || body.name || ""; $("sDose").value = sp.dose || "";
+  const tm = /magnesium|melatonin|ashwagandha|glycine|zma|sleep/i.test(sp.name || "") ? "Before bed" : /fish oil|omega|vitamin d|d3|multivitamin|vitamin k|coq10|curcumin|turmeric/i.test(sp.name || "") ? "With breakfast" : "Morning";
+  if (!SEDIT) $("sTime").value = tm;
+  sGridBuild(sp.micro || {}); $("sAmtBox").open = false; SSRC = sp.source; sStep(true);
   $("sNote").hidden = false;
-  $("sNote").textContent = (sp.source === "label" ? "Read from the label. Check the amounts, then save." : "Typical amounts for this product, estimated by AI. If you have the bottle, a label photo is exact.") + (sp.unsure ? ` Unsure: ${sp.unsure}` : "");
+  $("sNote").textContent = (sp.source === "label" ? "Read from the label. Pick when you take it, then add it." : "Typical amounts for this product, estimated by AI. Check the dose and when you take it, then add it. A label photo is exact.") + (sp.unsure ? ` Unsure: ${sp.unsure}` : "");
   say();
 }
-$("sAi").onclick = () => { const name = $("sName").value.trim(); if (!name) return say("Type the supplement’s name first, like “Kirkland fish oil 1000 mg”."); sAsk({ name, dose: $("sDose").value.trim() }, $("sAi"), "Looking up typical amounts…"); };
+$("sAi").onclick = () => { const name = $("sAsk").value.trim(); if (!name) return say("Type what you take, like “Kirkland fish oil 1000 mg”."); sAsk({ name }, $("sAi"), "Looking it up…"); };
+$("sAsk").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); $("sAi").click(); } });
+$("sManual").onclick = () => { $("sName").value = $("sAsk").value.trim(); SSRC = "manual"; sGridBuild(); $("sAmtBox").open = true; $("sNote").hidden = true; sStep(true); $("sName").focus(); };
 $("sPhoto").onclick = () => $("sPhotoIn").click();
 $("sPhotoIn").onchange = async () => {
   const file = $("sPhotoIn").files?.[0]; if (!file) return; $("sPhotoIn").value = "";
   sAsk({ image: await shrinkPhoto(file), media: "image/jpeg" }, $("sPhoto").querySelector("span"), "Reading the label…");
 };
+
+/* ---------- Bedtime reminder (setup14.sql): web push from your Supabase at your usual bedtime ---------- */
+const remState = () => { try { return { on: false, at: "22:00", ...JSON.parse(localStorage.getItem("brimly.rem") || "{}") }; } catch { return { on: false, at: "22:00" }; } };
+const remSave = v => { try { localStorage.setItem("brimly.rem", JSON.stringify(v)); } catch {} };
+const fmtTime = hm => { const [a, b] = String(hm).split(":").map(Number); return new Date(2000, 0, 1, a, b || 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function remRender() {
+  const r = remState(); $("remAt").value = r.at;
+  $("remGo").textContent = r.on ? "Turn off" : "Turn on";
+  $("remTest").hidden = !r.on;
+  $("remMsg").textContent = r.on ? `On for this device: ${fmtTime(r.at)} every day, only if something’s unchecked.`
+    : !pushOK() ? (isIOS && !standalone() ? "On iPhone, reminders work from the Home Screen app: in Safari tap Share → Add to Home Screen, open Brimly from there, and turn this on." : "This browser can’t show reminders.")
+    : "Off.";
+}
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function remPush(action, extra = {}) {
+  let data, error; try { ({ data, error } = await db.functions.invoke("food-search", { body: { push: { action, ...extra } } })); } catch (e) { error = e; }
+  if (error) return { error: error.message || "Couldn’t reach food-search." };
+  if (data?.error === "setup14" || data?.error === "setup") return { error: "Reminders need setup14.sql. Run it in the Supabase SQL Editor." };
+  return data || { error: "Your deployed food-search is older than this app." };
+}
+async function remTurnOn() {
+  if (!pushOK()) return remRender();
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return say("Notifications are off for Brimly. Allow them in your phone’s Settings → Notifications, then try again.");
+  const k = await remPush("key"); if (!k.key) return say(k.error || "Couldn’t set up reminders.");
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) });
+  const at = $("remAt").value || "22:00";
+  const r = await remPush("save", { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, at, enabled: true });
+  if (r.error) return say(r.error);
+  remSave({ on: true, at, endpoint: sub.endpoint }); remRender(); renderSupps(); say(`Reminder set for ${fmtTime(at)}.`);
+}
+async function remTurnOff() {
+  const r = remState(); remSave({ ...r, on: false }); remRender(); renderSupps();
+  if (r.endpoint) await remPush("off", { endpoint: r.endpoint });
+  say("Reminder off on this device.");
+}
+$("remGo").onclick = () => remState().on ? remTurnOff() : remTurnOn();
+$("remAt").onchange = () => { const r = remState(); remSave({ ...r, at: $("remAt").value || "22:00" }); if (r.on) remTurnOn(); else remRender(); };
+$("remTest").onclick = async () => { const r = await remPush("test"); say(r.error || (r.ok ? "Test sent. It should arrive in a few seconds." : "Couldn’t send. Turn the reminder off and on again.")); };
+navigator.serviceWorker?.addEventListener?.("message", ev => { if (ev.data?.open === "supps") { show("today"); renderSupps(); if (S.supps.length) openSheet("supSheet"); } });
+const OPEN_SUPPS = new URLSearchParams(location.search).has("supps");
+let openedSupps = false;
+
+/* ---------- Day summary: tap "Today" (title, the Summary chip, or the Today tab again) ---------- */
+function renderDaySummary() {
+  const e = S.entries, T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
+  const kcal = sum("calories"), P = sum("protein"), Cc = sum("carbs"), F = sum("fat");
+  const sup = suppRows(), t = addMicros([...e, ...sup]), lim = LIM(), fib = NUTS[0], fGoal = nutTarget(fib);
+  const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+  const sec = (title, ...kids) => h("section", { class: "dsec" }, h("h3", {}, title), ...kids.filter(Boolean));
+  const row = (a, b, pill) => h("div", { class: "drow" }, h("span", {}, a), h("span", {}, h("b", {}, b), pill ? h("span", { class: `dpill ${pill[0]}`, style: "margin-left:6px" }, pill[1]) : null));
+  const d = parseDay(S.day);
+  $("dsTitle").textContent = S.day === todayStr() ? "Today" : d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+  if (!e.length && !sup.length && !num(S.dayRow?.water_oz)) return $("dsBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet for this day."));
+  const kcalTxt = (k) => `${fmt(Math.round(k))} kcal`;
+  const mE = k => kcal > 0 ? Math.round(k / kcal * 100) : 0;
+  // calories and macros
+  const cal = sec("Energy",
+    h("div", { class: "drow", style: "align-items:baseline" }, h("span", { class: "dbig" }, fmt(Math.round(kcal))), h("span", { class: "mute" }, T.calories ? `of ${fmt(T.calories)} kcal · ${T.calories - kcal >= 0 ? `${fmt(Math.round(T.calories - kcal))} left` : `${fmt(Math.round(kcal - T.calories))} over`}` : "kcal")),
+    row("Protein", `${r1(P)} / ${fmt(T.protein)} g`, [pct(P, T.protein) >= 90 ? "ok" : "low", `${pct(P, T.protein)}% · ${mE(P * 4)}% of kcal`]),
+    row("Carbs", `${r1(Cc)} / ${fmt(T.carbs)} g`, ["", `${pct(Cc, T.carbs)}% · ${mE(Cc * 4)}% of kcal`]),
+    row("Fat", `${r1(F)} / ${fmt(T.fat)} g`, ["", `${pct(F, T.fat)}% · ${mE(F * 9)}% of kcal`]),
+    row("Fiber", `${r1(num(t.fiber))} / ${fGoal} g`, [num(t.fiber) >= fGoal ? "ok" : "low", `${pct(num(t.fiber), fGoal)}%`]),
+    t.sugar !== undefined ? row("Sugars", `${r1(num(t.sugar))} g`, t.added_sugar !== undefined ? [num(t.added_sugar) > lim[2][3] ? "hi" : "ok", `${r1(num(t.added_sugar))} g added · limit ${lim[2][3]}`] : null) : null,
+    row("Net carbs", `${r1(Math.max(0, Cc - num(t.fiber)))} g`));
+  // meals
+  const meals = MEALS.map(m => ({ m, list: e.filter(x => mealOf(x) === m) })).filter(x => x.list.length);
+  const mealSec = meals.length ? sec("Meals", ...meals.map(({ m, list }) => { const k = list.reduce((a, x) => a + num(x.calories), 0), p = list.reduce((a, x) => a + num(x.protein), 0);
+    return row(`${m} (${list.length})`, `${fmt(Math.round(k))} kcal · ${r1(p)} g P`, ["", `${mE(k)}%`]); })) : null;
+  // top foods
+  const top = (k, unit) => [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 3).map(x => row(splitEntry(x.name).name, `${k === "calories" ? fmt(Math.round(num(x[k]))) : r1(num(x[k]))} ${unit}`));
+  const topSec = e.length ? sec("Biggest contributors", h("div", { class: "mute", style: "font-size:12px" }, "Calories"), ...top("calories", "kcal"), h("div", { class: "mute", style: "font-size:12px" }, "Protein"), ...top("protein", "g")) : null;
+  // quality
+  const pq = proteinQuality(e), gl = e.map(glOf).filter(v => v != null), glDay = gl.reduce((a, b) => a + b, 0);
+  const qual = e.length ? sec("Food quality",
+    P > 0 ? row("Complete protein", `${r1(pq.complete)} of ${r1(P)} g`, [pq.complete / P >= 0.7 ? "ok" : "low", `${pct(pq.complete, P)}%`]) : null,
+    P > 0 ? row("Plant protein", `${r1(pq.plant)} g`) : null,
+    gl.length ? row("Glycemic load", `${Math.round(glDay)}`, [glBand(glDay, true) === "high" ? "hi" : "ok", glBand(glDay, true)]) : null,
+    t.sat_fat !== undefined ? row("Saturated fat", `${r1(num(t.sat_fat))} / ${lim[1][3]} g`, [num(t.sat_fat) > lim[1][3] ? "hi" : "ok", num(t.sat_fat) > lim[1][3] ? "over" : "under"]) : null,
+    t.mufa !== undefined || t.pufa !== undefined ? row("Unsaturated fat", `${r1(num(t.mufa) + num(t.pufa))} g`) : null,
+    row("Sodium", `${fmt(Math.round(num(t.sodium)))} / ${fmt(lim[0][3])} mg`, [num(t.sodium) > lim[0][3] ? "hi" : "ok", num(t.sodium) > lim[0][3] ? "over" : "under"])) : null;
+  // micronutrients
+  const vits = NUTS.filter(n => n[0] !== "fiber"), met = vits.filter(n => num(t[n[0]]) >= nutTarget(n)), low = vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.5);
+  const warn = supWarnings(t, sup);
+  const micro = sec("Vitamins and minerals",
+    row("Met today", `${met.length} of ${vits.length}`),
+    met.length ? h("div", { class: "mute", style: "font-size:13px" }, `Met: ${met.map(n => n[1]).join(", ")}`) : null,
+    low.length ? h("div", { style: "font-size:13px" }, h("b", {}, "Under half: "), low.map(n => `${n[1]} ${pct(num(t[n[0]]), nutTarget(n))}%`).join(", ")) : null,
+    ...warn.map(w => h("p", { class: "supwarn" }, w)),
+    sup.length ? h("div", { class: "mute", style: "font-size:12px" }, "Includes your supplements.") : null);
+  // fluids
+  const fx = fluidStats();
+  const flu = sec("Fluids",
+    row("Drinks and water", `${volTxt(fx.total)} / ${volTxt(fx.goal)}`, [fx.total >= fx.goal ? "ok" : "low", `${pct(fx.total, fx.goal)}%`]),
+    fx.foodMl > 0 ? row("Including food", volTxt(fx.total + fx.foodMl)) : null,
+    fx.top ? h("div", { class: "mute", style: "font-size:13px" }, `Most from: ${fx.top}`) : null,
+    num(t.potassium) > 0 && num(t.sodium) > 0 ? row("Sodium to potassium", `${Math.round(num(t.sodium) / num(t.potassium) * 10) / 10} : 1`, [num(t.sodium) / num(t.potassium) <= 1 ? "ok" : "hi", num(t.sodium) / num(t.potassium) <= 1 ? "good" : "aim ≤ 1"]) : null);
+  // supplements
+  const reg = S.supps.filter(x => x.active !== false), taken = (S.dayRow?.supps || []);
+  const sups = reg.length ? sec("Supplements", row("Taken", `${reg.filter(isTaken).length} of ${reg.length}`, [reg.every(isTaken) ? "ok" : "low", reg.every(isTaken) ? "all" : "missing"]),
+    taken.length ? h("div", { class: "mute", style: "font-size:13px" }, taken.map(x => x.name).join(", ")) : null,
+    reg.filter(x => !isTaken(x)).length ? h("div", { style: "font-size:13px" }, h("b", {}, "Not yet: "), reg.filter(x => !isTaken(x)).map(x => x.name).join(", ")) : null) : null;
+  // weight, note, data quality
+  const w = (S.weights || []).find(x => x.weighed_on === S.day);
+  const est = e.filter(x => (x.micros?.est || []).length).length, pend = e.filter(needsFill).length;
+  const misc = sec("Notes",
+    w ? row("Weight", `${r1(num(w.pounds))} lb`) : null,
+    S.dayRow?.note ? h("div", { style: "font-size:14px" }, S.dayRow.note) : null,
+    row("Items logged", `${e.length}`),
+    est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
+    pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
+  $("dsBody").replaceChildren(...[cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
+}
+function openDay() { renderDaySummary(); openSheet("daySheet"); }
+$("sumChip").onclick = openDay;
+$("dayTitle").onclick = openDay;
+$("dayTitle").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDay(); } };
 /* ---------- day row: water and note (setup6.sql) ---------- */
-let WATER_GOAL = 64; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; } catch {}
+let WATER_GOAL = 64, WATER_SET = false; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; WATER_SET = num(localStorage.getItem("brimly.water")) > 0; } catch {}
+// Personal fluid goal (drinks): about ½ oz per pound of body weight, which lands on the US guideline
+// (about 3 L of drinks for an average man, 2.2 L for a woman) and scales with size. Your own number wins once you set one.
+function fluidSuggest() {
+  let t = {}; try { t = JSON.parse(localStorage.getItem("brimly.tdee")) || {}; } catch {}
+  const lb = lastLb() || num(t.xWt);
+  if (lb > 0) return { oz: Math.round(Math.min(160, Math.max(48, lb * 0.5)) / 4) * 4, why: `about ½ oz per pound of body weight (${fmt(Math.round(lb))} lb)` };
+  if (t.xSex === "m") return { oz: 100, why: "the US guideline for men (about 3 L from drinks)" };
+  if (t.xSex === "f") return { oz: 76, why: "the US guideline for women (about 2.2 L from drinks)" };
+  return null;
+}
+const fluidGoal = () => WATER_SET ? WATER_GOAL : fluidSuggest()?.oz || WATER_GOAL;
 let warned6 = false;
 const need6 = err => { if (!warned6 && err && /days|saved_meals|water_goal|schema cache|does not exist/i.test(err.message || "")) { warned6 = true; say("Water, notes and saved meals need setup6.sql. Run it in Supabase to keep them."); return true; } return false; };
 async function loadDay() {
@@ -2719,7 +2908,7 @@ const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loa
 
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
-$("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => show(id) }, h("span", {}, ic(ICON[i])), label)));
+$("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => id === "today" && S.tab === "today" ? openDay() : show(id) }, h("span", {}, ic(ICON[i])), label)));
 function setLift(on) {
   try { localStorage.setItem("brimly.lift", on ? "on" : "off"); } catch {}
   document.documentElement.classList.toggle("nolift", !on);
@@ -2919,6 +3108,7 @@ function openEntry(o) {
   $("eSave").textContent = o.saveLabel || "Add to log";
   $("eDelete").hidden = !o.onDelete; $("eDelete").textContent = o.deleteLabel || "Delete entry";
   $("eFav").hidden = !o.favable; if (o.favable) favLabel();
+  showFib();
   openSheet("entrySheet");
   (o.food ? $("eAmt") : $("eName").value || o.title === "Quick add" ? $("eCal") : $("eName")).focus();
 }
@@ -2927,7 +3117,14 @@ function scaleEntry() {
   const k = a * u.grams / f.denom;
   $("eCal").value = Math.round(f.per.calories * k);
   $("eP").value = r1(f.per.protein * k); $("eC").value = r1(f.per.carbs * k); $("eF").value = r1(f.per.fat * k);
+  showFib();
 }
+// Fiber for whatever is being added, however it was found (search, barcode, recipe, quick add).
+function showFib() {
+  const m = currentMicros();
+  $("eFib").textContent = m?.fiber !== undefined ? `Fiber ${r1(num(m.fiber))} g${m.sol_fiber !== undefined ? ` · soluble ${r1(num(m.sol_fiber))} g` : ""}` : num($("eCal").value) > 0 ? "Fiber is looked up right after you add this." : "";
+}
+$("eCal").addEventListener("input", () => showFib());
 $("eAmt").addEventListener("input", () => { if (E) E.touched = true; scaleEntry(); });
 $("eUnit").addEventListener("change", () => { if (E) E.touched = true; scaleEntry(); });
 $("entryForm").onsubmit = async ev => {
@@ -3015,7 +3212,8 @@ function renderToday() {
     const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips();
+  if (!$("daySheet").hidden) renderDaySummary(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
   $("meals").replaceChildren(...shown.map(m => {
@@ -3121,7 +3319,7 @@ function dayTips() {
   // fiber and fat
   const goal = nutTarget(NUTS[0]), hour = new Date().getHours();
   if (hour >= 15 && (t.fiber || 0) < goal * 0.5 && e.some(x => x.micros?.fiber !== undefined)) out.push(["fiber", `You’re at ${nfmt(t.fiber || 0)} g of fiber. Beans, berries, oats or vegetables are the easiest way to close the gap.`]);
-  if ((t.sat_fat || 0) > LIMITS[1][3] * 0.8) out.push(["fat", `Saturated fat is at ${Math.round((t.sat_fat || 0) / LIMITS[1][3] * 100)}% of your daily limit. Olive oil, nuts or fish in place of butter or fatty meat would shift the balance.`]);
+  if ((t.sat_fat || 0) > LIM()[1][3] * 0.8) out.push(["fat", `Saturated fat is at ${Math.round((t.sat_fat || 0) / LIM()[1][3] * 100)}% of your daily limit. Olive oil, nuts or fish in place of butter or fatty meat would shift the balance.`]);
   return out;
 }
 function tipNumber() {
@@ -3203,7 +3401,7 @@ function renderMacro() {
         row("Saturated", S0("sat_fat"), "var(--peach)", false, estUsed(["sat_fat"])), row("Monounsaturated", S0("mufa"), color, false, estUsed(["mufa"])),
         row("Polyunsaturated", S0("pufa"), "var(--water)", false, estUsed(["pufa"])), S0("trans") > 0 ? row("Trans", S0("trans"), "var(--err)", false, estUsed(["trans"])) : null,
         other > 0.2 ? row("Not listed by type", other, "var(--track)") : null, unknown > 0 ? row("Not broken down yet", unknown, "var(--track)") : null,
-        h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Saturated fat limit: ${LIMITS[1][3]} g a day.`));
+        h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Saturated fat limit: ${LIM()[1][3]} g a day (10% of your ${fmt(num(S.targets.calories) || 2000)}-calorie target).`));
     }
     const missing = e.filter(x => !MX_NEEDS[k].every(z => x.micros?.[z] !== undefined));
     if (missing.length) parts.push(h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(missing.length)));
@@ -3224,7 +3422,7 @@ const FILL_K = ["fiber", "sol_fiber", "insol_fiber", "sugar", "added_sugar", "sa
   "potassium", "calcium", "iron", "magnesium", "zinc", "chol", "vit_a", "vit_c", "vit_d", "vit_e", "vit_k", "b6", "b12", "folate", "water"];
 const needsFill = x => x.id && x.micros?.filled !== true && (num(x.calories) > 0 ? ["potassium", "calcium", "iron", "vit_c", "fiber", "water"] : isDrink(x) ? ["water"] : []).some(z => x.micros?.[z] === undefined);
 let fillTimer = null, fillBusy = false, fillTried = new Set(), fillFailed = "";
-function queueFill() { clearTimeout(fillTimer); fillTimer = setTimeout(autoFill, 2500); }
+function queueFill() { clearTimeout(fillTimer); fillTimer = setTimeout(autoFill, 400); }
 const gramsIn = name => { const m = String(name).match(/([\d.]+)\s?g\b(?!\w)/i); return m ? num(m[1]) : 0; };
 async function autoFill() {
   if (fillBusy || !navigator.onLine || !S.uid) return;
@@ -3312,7 +3510,7 @@ function renderFiber() {
 }
 function renderNutrients() {
   const food = S.entries, sup = suppRows(), e = [...food, ...sup], withData = e.filter(x => x.micros && NUTS.some(n => n[0] !== "fiber" && x.micros[n[0]] !== undefined)), t = addMicros(e);
-  const sod = LIMITS[0], vits = NUTS.filter(n => n[0] !== "fiber");
+  const sod = LIM()[0], vits = NUTS.filter(n => n[0] !== "fiber");
   renderFiber();
   const hit = vits.filter(n => (t[n[0]] || 0) >= nutTarget(n)).length;
   $("nutSum").textContent = !e.length ? "Vitamins and minerals: log food to see them"
@@ -3342,7 +3540,7 @@ function renderNutrients() {
     ...warn.map(w => h("p", { class: "supwarn" }, w)),
     gaps ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(gaps)) : null,
     h("div", { class: "nhead" }, "Get enough"), ...vits.map(n => row(n, nutTarget(n), false)),
-    h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => row(n, n[3], true)),
+    h("div", { class: "nhead" }, "Keep under"), ...LIM().map(n => row(n, n[3], true)),
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));
 }
 function toggleMeal(m) {
@@ -3372,7 +3570,7 @@ function entryRow(x) {
     h("button", { type: "button", class: "emain", onclick: () => editEntry(x), "aria-label": `Edit ${x.name}` },
       h("div", { class: "nm" }, name),
       sub ? h("div", { class: "sub" }, sub) : null,
-      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", "C", x.carbs), mac("var(--leaf)", "F", x.fat), x.micros?.fiber !== undefined ? mac("var(--water)", "Fiber", x.micros.fiber) : null),
+      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", "C", x.carbs), mac("var(--leaf)", "F", x.fat), x.micros?.fiber === undefined && num(x.calories) > 0 && !x.micros?.filled ? h("span", { class: "mute" }, h("i", { style: "background:var(--water)" }), "Fiber …") : x.micros?.fiber !== undefined ? mac("var(--water)", "Fiber", x.micros.fiber) : null),
       h("div", { class: "cal" }, fmt(num(x.calories)), h("small", {}, "kcal"))),
     h("button", { type: "button", class: "del", title: "Remove", "aria-label": `Remove ${name}`, onclick: () => quickDelete(x) }, ic('<path d="M5 12h14"/>')));
 }
@@ -3722,7 +3920,7 @@ function renderProgressNutrients(days) {
   const low = NUTS.filter(n => have.has(n[0])).map(n => ({ n, pct: avg(n[0]) / nutTarget(n) })).sort((a, b) => a.pct - b.pct).slice(0, 4);
   $("pnRows").replaceChildren(
     h("div", { class: "nhead" }, `Lowest, daily average over ${nd} logged ${nd === 1 ? "day" : "days"} (nutrients your foods report)`), ...low.map(({ n }) => nutRow(n[1], avg(n[0]), nutTarget(n), n[2], false)),
-    h("div", { class: "nhead" }, "Keep under"), ...LIMITS.map(n => nutRow(n[1], avg(n[0]), n[3], n[2], true)));
+    h("div", { class: "nhead" }, "Keep under"), ...LIM().map(n => nutRow(n[1], avg(n[0]), n[3], n[2], true)));
 }
 /* ---------- week in review ---------- */
 const mondayOf = d => addDays(d, -((parseDay(d).getDay() + 6) % 7));
@@ -3954,22 +4152,31 @@ $("tBasis").onchange = () => {
   renderToday(); renderProgress();
 };
 function setWaterGoal(v) {
-  WATER_GOAL = v; try { localStorage.setItem("brimly.water", v); } catch {}
-  db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : `Water goal set to ${fmt(v)} oz.`), () => {});
-  renderDay(); if (S.tab === "targets") $("tWater").value = v;
+  WATER_GOAL = v; WATER_SET = true; try { localStorage.setItem("brimly.water", v); } catch {}
+  db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : `Fluid goal set to ${volTxt(v * ML_OZ)} a day.`), () => {});
+  renderDay(); if (S.tab === "targets") { $("tWater").value = v; tWaterHint(); }
 }
-$("wGoalBtn").onclick = () => {
+function tWaterHint() {
+  const sg = fluidSuggest(), el = $("tWaterHint"); if (!el) return;
+  el.replaceChildren(...(sg ? [`Suggested for you: ${fmt(sg.oz)} oz (${Math.round(sg.oz * ML_OZ / 100) / 10} L), ${sg.why}. Add about 12–16 oz for each hour of hard exercise or heat. `,
+    !WATER_SET || WATER_GOAL !== sg.oz ? h("button", { type: "button", class: "linkb", onclick: () => setWaterGoal(sg.oz) }, `Use ${fmt(sg.oz)} oz`) : ""]
+    : ["Log your weight or fill in the calculator below for a personal suggestion."]));
+}
+function openFluids() { renderFluids(); openSheet("fluSheet"); }
+$("fluCard").addEventListener("click", ev => { if (ev.target.closest("[data-water]")) return; openFluids(); });
+$("wGoalBtn").onclick = null;
+function askFluidGoal() {
   const met = UNITS === "metric";
   const v = prompt(met ? "Daily fluid goal in liters, from all drinks (about 2.7 L for women and 3.7 L for men in total, a fifth of it from food; more when active):" : "Daily fluid goal in fluid ounces, from all drinks (64 oz is 8 cups; many active adults aim for 80–120):", met ? Math.round(WATER_GOAL * ML_OZ / 100) / 10 : WATER_GOAL);
   if (v === null) return; const n = num(v); if (!(n > 0)) return say("Enter a fluid goal above 0."); setWaterGoal(met ? Math.round(n * 1000 / ML_OZ) : Math.round(n));
-};
+}
 $("tWater").onchange = () => {
-  const v = num($("tWater").value); if (!(v > 0)) return say("Enter a water goal above 0."); return setWaterGoal(v);
+  const v = num($("tWater").value); if (!(v > 0)) return say("Enter a fluid goal above 0."); return setWaterGoal(v);
   WATER_GOAL = v; try { localStorage.setItem("brimly.water", v); } catch {}
   db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : "Water goal saved."), () => {});
   renderDay();
 };
-function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = WATER_GOAL; $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
+function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = fluidGoal(); tWaterHint(); $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
 async function saveTargets(t) {
   if (!(t.calories > 0)) { say("Enter a calorie target above 0."); return false; }
   const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
