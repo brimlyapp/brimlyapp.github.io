@@ -1,6 +1,6 @@
 BRIMLY
 Food, hydration and lifting, all in one calm place.
-Current app version: 2026.12.20-15   |   food-search function: 2026.12.20-12
+Current app version: 2026.12.20-32   |   food-search function: 2026.12.20-23
 
 ==============================================================================
 CONTENTS
@@ -106,6 +106,12 @@ never delete anything.
   setup8.sql   invites: members (owner/member, AI limit), invite codes,
                AI usage per day. Also grants the server access and
                reloads the API schema.
+  setup9.sql   recipes remember their serving size and the recipe text
+               used for the AI calculation.
+  setup10.sql  your food library: a table of USDA plain foods (per 100 g,
+               with every vitamin and mineral), a fast name search, and
+               import progress. Then Menu > Check connections > Build
+               food library fills it (a few minutes, resumable).
 
 Edge Function: food-search
   Paste food-search.ts in Supabase > Edge Functions > food-search > Code,
@@ -209,6 +215,15 @@ Lifting
   - Cardio: "Add cardio" on any day, calories estimated from activity,
     effort and your last weigh-in.
 
+My foods and recipes
+  - Foods: add by hand or from a label, or save an unknown barcode.
+  - Recipes: search ingredients, add them by hand, or "Calculate with AI":
+    paste the recipe as you'd write it and AI fills in every ingredient's
+    nutrition, the number of servings and the serving size. Why AI here:
+    looking up 8 ingredients one by one is the slowest part of tracking
+    home cooking; AI gets it close in seconds and you can still adjust.
+    Logging a recipe logs one serving.
+
 Menu
   Targets and goals, Weight check, Lifting plan, My foods, Recipes and
   saved meals, Appearance, Check connections, Backup and export (JSON and
@@ -228,6 +243,33 @@ Invite family and friends (owner only)
     can never be used twice.
   - Honest note on the page: the Supabase project owner can see all data in
     the dashboard.
+
+Food library (why it exists)
+  USDA's live search matches exact words, is limited to 1,000 calls an
+  hour, and sometimes returns foods with missing nutrients, so totals
+  like potassium came out wrong or stayed at zero. Brimly now keeps its
+  own copy of USDA's plain foods (Foundation, SR Legacy and Survey, about
+  13,000) in your Supabase. Search reads it first (instant, singular and
+  plural both match, every nutrient present); household sizes such as
+  "1 medium" are looked up once and saved back. Filling missing nutrients
+  for logged items also reads the library first, and AI is only the
+  fallback for mixed dishes. Brands still come live from USDA Branded,
+  Open Food Facts and FatSecret. Size: roughly 15 to 25 MB of the 500 MB
+  free database.
+
+Micronutrients, fiber and macro breakdowns
+  Micronutrients (renamed from Vitamins and minerals) show how many items
+  each total comes from, and tapping a row lists the sources. Missing
+  values fill in automatically (no button); if that can't happen, the card
+  says why instead of "Filling in…" forever. A Fiber card splits soluble,
+  insoluble and resistant starch. Tapping Protein, Carbs or Fat opens a
+  breakdown (complete vs incomplete protein, simple vs complex carbs and
+  glycemic load, fat types) with tips for the day.
+
+Daily tip
+  One tip a day from 180, simple first, then medium, then complex, in a
+  random order per person with no topic twice in a row. Can be hidden for
+  the day or turned off in Menu.
 
 Themes
   Light: Snowy or Beach. Dark: Midnight. Sun/moon button next to "Today"
@@ -283,6 +325,13 @@ Invites say one-time setup  Run setup8.sql again, redeploy food-search; the
                             screen shows the exact database message.
 AI says daily limit         Members have a per-day AI limit set by the
                             owner; resets at midnight Central time.
+"Couldn't fill nutrients"   The card names the reason. Usually the
+                            deployed food-search is older than the app:
+                            paste the latest food-search.ts and deploy.
+Food library says setup     Run setup10.sql, deploy the latest function,
+                            then Build food library again (it continues
+                            where it stopped). "Hourly limit" means USDA's
+                            1,000 calls an hour; wait and tap Continue.
 
 
 9. IDEAS NOT BUILT YET
