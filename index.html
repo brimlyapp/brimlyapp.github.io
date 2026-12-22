@@ -1372,7 +1372,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-51";
+const APP_VERSION = "2026.12.21-52";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2696,7 +2696,10 @@ async function runHealth() {
     row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
     row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? `Run setup8.sql in the SQL Editor.${data.membersWhy ? " Database said: " + data.membersWhy : ""}` : "Redeploy food-search with the latest code."),
     row(data.library > 1000, "Food library", data.library == null ? "Run setup10.sql, then build it below." : data.library > 1000 ? `${fmt(data.library)} foods. Search and nutrients use it.` : "Not built yet. Build it below for instant search and complete nutrients."),
-    row(data.fatsecret, "fatsecret restaurants and brands", data.fatsecret ? "Keys found." : "FATSECRET_KEY and FATSECRET_SECRET not set yet (fine while you wait for approval)."));
+    row(data.fatsecret && data.fsTest?.search !== false, "fatsecret restaurants and brands", !data.fatsecret ? "FATSECRET_KEY and FATSECRET_SECRET not set yet."
+      : !data.fsTest ? "Keys found. Deploy the latest food-search.ts to test them."
+      : !data.fsTest.search ? `Keys found, but fatsecret said no (${data.fsTest.searchWhy}). Code 8 or 9 usually means FATSECRET_SECRET is the Client Secret instead of the Consumer Secret.`
+      : `Working: search${data.fsTest.barcode ? " and barcodes" : " (barcodes need Premier)"}.`));
 }
 $("hlRun").onclick = runHealth;
 /* ---------- Food library: build it once (owner). Resumable: each step imports 200 foods. ---------- */
