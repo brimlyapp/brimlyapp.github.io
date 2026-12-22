@@ -1,6 +1,6 @@
 BRIMLY
 Food, hydration and lifting, all in one calm place.
-Current app version: 2026.12.20-32   |   food-search function: 2026.12.20-23
+Brimly 2.0 · current build: 2026.12.21-51   |   food-search function: 2026.12.21-30   |   setup version: 15
 
 ==============================================================================
 CONTENTS
@@ -243,6 +243,26 @@ Invite family and friends (owner only)
     can never be used twice.
   - Honest note on the page: the Supabase project owner can see all data in
     the dashboard.
+
+Database setup (one file)
+  All database changes live in brimly-setup.sql, in numbered sections. Paste
+  the whole file into Supabase > SQL Editor (saved there as "Brimly setup")
+  and Run. It only adds what's missing, never deletes data, and never changes
+  who the owner is after the first run. New features add a section at the end;
+  re-run the whole file. The old setupN.sql files are kept in old-setup-files.
+
+Onboarding (why it works this way)
+  New accounts (no targets and nothing logged) answer one question per screen.
+  The first question ("new to this" or "tracked before") decides whether each
+  screen explains itself. Answers feed the same calculator used in Targets, set
+  vitamin targets by sex, show the chosen meals, set the bedtime used by the
+  reminder and review, and log a first weigh-in. Nothing in it is Pro-only.
+
+Daily review
+  Offered, never required: after 7 PM once the day looks complete, or the next
+  morning. Brimly calculates energy balance against your estimated burn (from
+  the weight trend when there is enough data) and your goal pace; AI only
+  writes the sentences. Without AI it writes a plain version itself.
 
 Food library (why it exists)
   USDA's live search matches exact words, is limited to 1,000 calls an
