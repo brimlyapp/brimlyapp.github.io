@@ -620,7 +620,8 @@ html:not(.desk) .tcol.tright{gap:8px}
 .dc.future{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:500;opacity:.6}
 .fibdots i.on{background:var(--water)!important}
 #wCard{cursor:pointer}
-.g-ok{background:#6CCB8F}.g-mid{background:#F2C14E}.g-bad{background:#EE7F6D}
+.g-ok{background:#6CCB8F}.g-mid{background:#F2C14E}.g-bad{background:#A9BCCB}
+.g-ok,.g-mid,.g-bad,.g-ok *,.g-mid *,.g-bad *{color:#0E2230!important}
 .mbar{height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
 .mbar div{height:100%;border-radius:5px}
 .hist{list-style:none;margin:0;padding:0}
@@ -784,7 +785,7 @@ html:not(.desk) .tsum.shine::before{inset:-6px -4px;border-radius:18px}
 .shine{position:relative}
 .shine::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%) 100% 0/300% 100% no-repeat;animation:sweep 1.1s ease-out forwards;pointer-events:none}
 @keyframes sweep{to{background-position:0 0}}
-.lgb.hit em::after,#fibCard.hit .ntop>b::after,#fluCard.hit .wtitle::after{content:" ✓";color:var(--green)}
+.lgb.hit em::after,#kcalOf.hit::after,#fibCard.hit .ntop>b::after,#fluCard.hit .wtitle::after{content:" ✓";color:var(--green)}
 #fibCard.hit .fbar i,#fluCard.hit #wFill{filter:brightness(1.12) saturate(1.25)}
 .rvring svg.allhit{animation:ringglow 1.8s ease-out 1}
 @keyframes ringglow{0%{filter:drop-shadow(0 0 0 var(--green))}40%{filter:drop-shadow(0 0 9px var(--green))}100%{filter:drop-shadow(0 0 0 transparent)}}
@@ -1097,9 +1098,9 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
   <section class="card pv-range" aria-label="Days on track">
     <h2 style="font-size:19px">Days on track</h2>
-    <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Off track</div></div>
+    <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Other days</div></div>
     <div id="dayGrid" class="dgrid" role="list"></div>
-    <p class="mute" style="margin:0">On track is within 10% of your calorie target. Close is 10 to 20% away. Off track is more than 20% away. Grey means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
+    <p class="mute" style="margin:0">On track is within 15% of your calorie target, and Close is within 30%. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
   </section>
   <section class="card pv-range" aria-label="Calories by day">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Calories by day</h2><span class="mute" id="calAvg"></span></div>
@@ -1480,7 +1481,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-64";
+const APP_VERSION = "2026.12.22-65";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1980,6 +1981,10 @@ function hitsAdd(d, k) {
   const all = hitsGet(), o = {}; Object.keys(all).sort().slice(-14).forEach(x => o[x] = all[x]);
   o[d] = [...new Set([...(o[d] || []), k])]; try { localStorage.setItem("brimly.hits", JSON.stringify(o)); } catch {}
 }
+// One rule for "goal hit" everywhere: within 15% counts. Protein and fiber: 85% or more (over is fine). Calories: 15% either side. Hydration: 90%.
+const HIT = 0.15, hitUp = (v, goal) => goal > 0 && v >= goal * (1 - HIT) - 1e-6, hitCal = (v, goal) => v > 0 && goal > 0 && Math.abs(v / goal - 1) <= HIT + 1e-6;
+const hitFlu = (v, goal) => goal > 0 && v >= goal * 0.9 - 1e-6;
+const goalHit = x => x[0] === "fluids" ? hitFlu(x[2], x[3]) : hitUp(x[2], x[3]);
 function goalVals() {
   const e = S.entries || [], fx = fluidStats();
   return [["protein", "Protein", e.reduce((a, x) => a + num(x.protein), 0), num(S.targets?.protein), "g"],
@@ -1990,7 +1995,7 @@ let goalPrev = { day: null, set: new Set() }, goalQ = 0;
 function checkGoals() { clearTimeout(goalQ); goalQ = setTimeout(checkGoalsNow, 80); }
 function checkGoalsNow() {
   if (!S.dayRow || !S.targets) return;
-  const day = S.day, g = goalVals(), now = new Set(g.filter(x => x[3] > 0 && x[2] >= x[3]).map(x => x[0]));
+  const day = S.day, g = goalVals(), now = new Set(g.filter(goalHit).map(x => x[0]));
   if (S.goalArmed && goalPrev.day === day && day === todayStr()) {
     const saved = hitsFor(day);
     g.filter(x => now.has(x[0]) && !goalPrev.set.has(x[0]) && !saved.includes(x[0])).forEach((x, i) => { hitsAdd(day, x[0]); setTimeout(() => celebrate(x), i * 2800); });
@@ -1998,6 +2003,7 @@ function checkGoalsNow() {
   goalPrev = { day, set: now };
   document.querySelector('.lgb[data-mx="protein"]')?.classList.toggle("hit", now.has("protein"));
   document.querySelector("#tMac .mp")?.classList.toggle("hit", now.has("protein"));
+  $("kcalOf")?.classList.toggle("hit", hitCal((S.entries || []).reduce((a, x) => a + num(x.calories), 0), num(S.targets.calories)));
   $("fibCard")?.classList.toggle("hit", now.has("fiber")); $("fluCard")?.classList.toggle("hit", now.has("fluids"));
 }
 // Stars and confetti burst up from the card that was hit (skipped with Reduce Motion).
@@ -2305,13 +2311,15 @@ function renderFluids() {
   const foodMl = e.filter(x => !isDrink(x)).reduce((a, x) => a + num(x.micros?.water), 0);
   $("wSum").textContent = `${volTxt(total)} of ${volTxt(goal)}`;
   $("wFill").style.width = Math.min(100, total / goal * 100) + "%";
-  $("wGoalBtn").textContent = `Goal ${volTxt(goal)} · tap for breakdown ›`;
+  const thirst = hitFlu(total, goal) && total < goal ? `Goal hit. If you’re still thirsty, ${volTxt(goal - total)} more reaches your full total.` : ""; // a nudge, never a must
+  $("wGoalBtn").textContent = thirst ? `${thirst} ›` : `Goal ${volTxt(goal)} · tap for breakdown ›`;
   const sg = fluidSuggest();
-  $("fluGoalBox").replaceChildren(
+  $("fluGoalBox").replaceChildren(...[
     h("div", { class: "flgoal" }, h("span", {}, h("b", {}, `${volTxt(total)} of ${volTxt(goal)}`), h("span", { class: "mute" }, ` · ${Math.min(999, Math.round(total / goal * 100))}%`)),
       h("button", { type: "button", class: "linkb", onclick: () => { closeSheet("fluSheet"); show("targets"); setTimeout(() => $("tWater").focus(), 200); } }, "Change goal")),
     foodMl > 0 ? h("p", { style: "margin:0;font-size:13px" }, `Including water from food: ${volTxt(total + foodMl)} today.`) : null,
-    h("p", { class: "mute", style: "margin:0;font-size:12px" }, WATER_SET ? (sg && sg.oz !== WATER_GOAL ? `Your goal. Suggested for you: ${volTxt(sg.oz * ML_OZ)}.` : "Your goal.") : sg ? `Suggested for you: ${sg.why}. Set your own in Menu → Targets and goals.` : "Set your own goal in Menu → Targets and goals."));
+    thirst ? h("p", { style: "margin:0;font-size:14px" }, thirst) : null,
+    h("p", { class: "mute", style: "margin:0;font-size:12px" }, WATER_SET ? (sg && sg.oz !== WATER_GOAL ? `Your goal. Suggested for you: ${volTxt(sg.oz * ML_OZ)}.` : "Your goal.") : sg ? `Suggested for you: ${sg.why}. Set your own in Menu → Targets and goals.` : "Set your own goal in Menu → Targets and goals.")].filter(Boolean));
   const step = UNITS === "metric" ? "250 ml" : "8 oz";
   $("wMinus").textContent = "−"; $("wMinus").setAttribute("aria-label", `Remove ${step} of water`);
   $("wPlus").textContent = `+ ${step}`; $("wPlus").setAttribute("aria-label", `Add ${step} of water`);
@@ -2689,7 +2697,7 @@ function buildReview() {
   const parts = [];
   // Eased so a sensible day scores well: going a little further toward your goal costs little; drifting away costs more.
   const toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0);
-  parts.push({ k: "goal", label: "Goal pace", w: 30, s: lerp(Math.abs(g.diff), toward ? GR.toward : GR.away) });
+  parts.push({ k: "goal", label: "Goal pace", w: 30, s: hitCal(kcal, num(T.calories)) ? 1 : lerp(Math.abs(g.diff), toward ? GR.toward : GR.away) });
   const pShare = kcal > 0 ? P * 4 / kcal : 0, pTop = pShare >= GR.proteinShare; // 40% of calories or more from protein is Excellent, whatever the gram target
   if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: pTop ? 1 : lerp(P / num(T.protein), GR.protein) });
   if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: lerp(fib / fibT, GR.fiber) });
@@ -2704,7 +2712,7 @@ function buildReview() {
   const band = REV_BANDS.find(b => score >= b[0])[1];
   // --- goal block
   const wk = weekBalance(g.maint), diff = g.diff, lose = g.word === "lose", gain = g.word === "gain";
-  const dayChip = Math.abs(diff) <= GR.onTrack.day ? ["g", "On track"]
+  const dayChip = hitCal(kcal, num(T.calories)) || Math.abs(diff) <= GR.onTrack.day ? ["g", "On track"]
     : lose ? (g.bal > 0 ? ["b", "Surplus"] : diff < -600 ? ["a", "Deeper than planned"] : diff < 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : gain ? (g.bal < 0 ? ["b", "Deficit"] : diff > 600 ? ["a", "Bigger surplus"] : diff > 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : ["a", diff > 0 ? "Above maintenance" : "Below maintenance"];
@@ -2767,9 +2775,9 @@ function buildReview() {
   });
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
-  const near = Math.abs(g.diff) <= GR.onTrack.day || (toward && Math.abs(g.diff) <= 600); // generous scoring never turns an off-plan day into "on track"
-  const goalBit = near ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
-  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : score >= 50 ? ` Next to build on: ${weak.label.toLowerCase()}.` : ` ${weak.label} held you back.`;
+  const near = hitCal(kcal, kc) || Math.abs(g.diff) <= GR.onTrack.day || (toward && Math.abs(g.diff) <= 600); // generous scoring never turns an off-plan day into "on track"
+  const goalBit = near ? "On track for your goal." : lose && g.bal > 0 ? "A higher-calorie day. Your week is what counts." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
+  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : ` Next to build on: ${weak.label.toLowerCase()}.`;
   const plus = !near && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
   return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
 }
@@ -2788,7 +2796,7 @@ function renderReview() {
   const C = 2 * Math.PI * 27, col = R.score >= 65 ? "var(--green)" : R.score >= 50 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
   const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
-    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(x => x[3] > 0 && x[2] >= x[3]) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
+    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(goalHit) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
   const row = (a, b, c) => h("div", { class: "rvrow" }, h("span", {}, a), h("span", { class: "rvval" }, b, c ? chip(c) : null));
   const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
   const row2 = (a, sub, c) => h("div", { class: "rvrow" }, h("span", {}, a, h("small", { class: "mute rvsub" }, sub)), c ? chip(c) : null);
@@ -4578,7 +4586,7 @@ function renderMacro() {
   $("mxBody").replaceChildren(...[
     h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(tot)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
       h("div", { class: "fbar", style: "margin-top:10px" }, h("i", { style: `width:${pct}%;background:${color}` })),
-      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : `${nfmt(goal - tot)} g to go.`),
+      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : k === "protein" && hitUp(tot, goal) ? `Goal hit. ${nfmt(goal - tot)} g more reaches the full target.` : `${nfmt(goal - tot)} g to go.`),
       macroNote(k, tot, goal) ? h("p", { class: "mxnote" }, macroNote(k, tot, goal)) : null),
     ...parts,
     ...tipsFor(k).slice(0, k === "carbs" ? 3 : 2).concat(k === "carbs" ? tipsFor("fiber").slice(0, 1) : []).map(([, t]) => h("div", { class: "tipmini" }, h("span", {}, "💡"), h("p", {}, t))),
@@ -4756,7 +4764,7 @@ function renderFiber() {
   card.replaceChildren(...[
     h("div", { class: "fhead" }, h("span", { class: "mute" }, "Today"), h("span", { class: "fnum" }, nfmt(f), h("small", {}, ` / ${goal} g`))),
     h("div", { class: "fbar", role: "img", "aria-label": `${nfmt(f)} of ${goal} grams of fiber` }, h("i", { style: `width:${pct}%` })),
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, f >= goal ? "Goal reached today." : `${nfmt(Math.max(0, goal - f))} g to go.`),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, f >= goal ? "Goal reached today." : hitUp(f, goal) ? `Goal hit. ${nfmt(goal - f)} g more reaches the full target.` : `${nfmt(Math.max(0, goal - f))} g to go.`),
     f > 0 ? h("div", { class: "fsplit" },
       h("div", { class: "fseg" }, h("span", { class: "fsol", style: `flex:${sol || 0.0001}` }), h("span", { class: "fins", style: `flex:${Math.max(ins - rs, 0) || 0.0001}` }), rs > 0.05 ? h("span", { class: "frs", style: `flex:${rs}` }) : null),
       h("div", { class: "fleg" },
@@ -5176,10 +5184,9 @@ $("wForm").onsubmit = async ev => {
 };
 function dayStatus(cal, target) {
   if (!(cal > 0)) return "none";
-  const off = Math.abs(cal / target - 1);
-  return off <= 0.10 ? "ok" : off <= 0.20 ? "mid" : "bad";
+  return hitCal(cal, target) ? "ok" : Math.abs(cal / target - 1) <= 0.30 ? "mid" : "bad"; // "bad" is only the key name; people see "Other days"
 }
-const GLYPH = { ok: "✓", mid: "~", bad: "!", none: "" };
+const GLYPH = { ok: "✓", mid: "~", bad: "·", none: "" };
 // Insights range: one day (the same summary as Today's), 7 days, 30 days, or the whole journey.
 function setRange(n) {
   S.range = n; try { localStorage.setItem("brimly.range", String(n)); } catch {}
@@ -5231,8 +5238,8 @@ function renderJourney() {
     row("Days since you started", fmt(span)), row("Days logged", fmt(days.length), `${Math.round(days.length / span * 100)}%`),
     row("Longest streak", `${longest} ${longest === 1 ? "day" : "days"}`), row("Current streak", `${cur} ${cur === 1 ? "day" : "days"}`),
     row("Days on track", `${ok} of ${done.length}`, done.length ? `${Math.round(ok / done.length * 100)}%` : ""),
-    row("Protein target hit", `${done.filter(d => by[d].p >= t.protein).length} days`, done.length ? `${Math.round(done.filter(d => by[d].p >= t.protein).length / done.length * 100)}%` : ""),
-    (() => { const fd = done.filter(d => by[d].fibN > 0), fh = fd.filter(d => by[d].fib >= nutTarget(NUTS[0])).length; return fd.length ? row("Fiber goal hit", `${fh} days`, `${Math.round(fh / fd.length * 100)}%`) : null; })());
+    row("Protein target hit", `${done.filter(d => hitUp(by[d].p, t.protein)).length} days`, done.length ? `${Math.round(done.filter(d => hitUp(by[d].p, t.protein)).length / done.length * 100)}%` : ""),
+    (() => { const fd = done.filter(d => by[d].fibN > 0), fh = fd.filter(d => hitUp(by[d].fib, nutTarget(NUTS[0]))).length; return fd.length ? row("Fiber goal hit", `${fh} days`, `${Math.round(fh / fd.length * 100)}%`) : null; })());
   const fibDays = done.filter(d => by[d].fibN > 0);
   const avgs = sec("Average per logged day",
     row("Calories", `${fmt(Math.round(avg("cal")))} kcal`, `target ${fmt(t.calories)}`), row("Protein", `${r1(avg("p"))} g`, `target ${fmt(t.protein)} g`),
@@ -5423,7 +5430,7 @@ function renderProgress() {
   const cols = n === 7 ? 7 : 10;
   $("dayGrid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   const wd = d => parseDay(d).toLocaleDateString("en-US", { weekday: "short" });
-  const label = { ok: "on track", mid: "close", bad: "off track", none: "nothing logged", today: "in progress", future: "still to come" };
+  const label = { ok: "on track", mid: "close", bad: "other day", none: "nothing logged", today: "in progress", future: "still to come" };
   $("dayGrid").replaceChildren(...gdays.map((d, i) => {
     const k = gst[i], cal = by[d]?.cal, cls = k === "today" ? "dc today" : k === "none" ? "dc none" : k === "future" ? "dc future" : "dc g-" + k;
     return h("div", { class: cls, role: "listitem", "aria-label": `${longDate(d)}: ${label[k]}${cal ? ", " + fmt(cal) + " kilocalories" : ""}` },
@@ -5448,11 +5455,11 @@ function renderProgress() {
       h("div", { class: "mbar" }, h("div", { style: `width:${pct}%;background:${color}` })));
   };
   $("macroRows").replaceChildren(row("Protein", "p", t.protein, "var(--peach)"), row("Carbs", "c", t.carbs, "var(--lemon)"), row("Fat", "f", t.fat, "var(--leaf)"));
-  const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && by[d].p >= t.protein));
+  const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && hitUp(by[d].p, t.protein)));
   $("hitTxt").textContent = `Protein target hit on ${hit.filter(Boolean).length} of the last 7 days`;
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
   const fibBy = {}; S.recent.forEach(r => { if (r.micros?.fiber != null) fibBy[r.eaten_on] = (fibBy[r.eaten_on] || 0) + num(r.micros.fiber); });
-  const fGoal = nutTarget(NUTS[0]), fhit = w7.map(d => (fibBy[d] || 0) >= fGoal);
+  const fGoal = nutTarget(NUTS[0]), fhit = w7.map(d => hitUp(fibBy[d] || 0, fGoal));
   $("fibHitTxt").textContent = `Fiber goal (${fGoal} g) hit on ${fhit.filter(Boolean).length} of the last 7 days`;
   $("fibDots").replaceChildren(...fhit.map(x => h("i", { class: x ? "on" : "" })));
   renderWeightTrend(false);
