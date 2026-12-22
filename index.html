@@ -717,6 +717,39 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 #tipCard.done .tipok{background:var(--leaf);border-color:var(--leaf);color:#fff;transform:scale(1.12)}
 #tipCard.done{outline:2px solid var(--leaf);outline-offset:-2px}
 .tiphint{margin:4px 0 0;font-size:12px;color:var(--mute)}
+#onb{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+#onb[hidden]{display:none}
+.onbtop{display:flex;align-items:center;gap:12px}
+.onbprog{flex:1;height:6px;border-radius:3px;background:var(--tint);overflow:hidden}
+.onbprog i{display:block;height:100%;background:var(--green);transition:width .3s ease;border-radius:3px}
+.onbbody{flex:1;overflow-y:auto;padding:26px 2px 12px;display:flex;flex-direction:column;gap:14px}
+.onbbody h2{font-size:26px;line-height:1.2;margin:0}
+.onbwhy{margin:-4px 0 4px;color:var(--mute);font-size:15px;line-height:1.45}
+.onbopts{display:flex;flex-direction:column;gap:10px}
+.onbopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;height:auto;min-height:56px;padding:12px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:17px;font-weight:600}
+.onbopt small{font-weight:400;font-size:13px;color:var(--mute)}
+.onbopt[aria-pressed=true]{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card))}
+.onbgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onbbody input{height:52px;font-size:20px}
+.onbfoot .btn{width:100%;height:54px;font-size:17px}
+.onbplan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onbplan div{background:var(--card);border-radius:16px;padding:12px 14px}
+.onbplan b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.onbplan span{font-size:13px;color:var(--mute)}
+.coachstep{display:flex;align-items:center;gap:10px;font-size:15px}
+.coachstep .ck{width:22px;height:22px;border-radius:11px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.coachstep.done .ck{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.coachstep.done span:last-child{color:var(--mute);text-decoration:line-through}
+.revcard{padding:12px 14px!important;display:flex;flex-direction:column;gap:10px}
+.revrow{display:flex;gap:12px;align-items:center}
+.revico{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:var(--tint);font-size:18px;flex:none}
+.rvhead{font-size:19px;font-weight:600;line-height:1.3;margin:0}
+.rvgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rvgoal div{background:var(--card);border-radius:12px;padding:8px 10px}
+.rvgoal b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.rvgoal span{font-size:12px;color:var(--mute)}
+.rvtext{margin:0;font-size:15px;line-height:1.5}
+.rvtom{border-left:3px solid var(--green);padding:8px 12px;border-radius:0;background:var(--tint);font-size:15px}
 .tipx{background:none;border:0;color:var(--mute);font-size:16px;width:32px;height:32px;border-radius:16px;cursor:pointer}
 .tiptext{margin:0;font-size:15px;line-height:1.45}
 .tipmini{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--lemon) 10%,transparent);font-size:14px;line-height:1.45}
@@ -837,6 +870,11 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="ver" data-ver></p>
 </section>
 
+<div id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbQ">
+  <div class="onbtop"><button type="button" class="backbtn" id="onbBack" aria-label="Back">‹ Back</button><div class="onbprog"><i id="onbBar"></i></div><button type="button" class="linkb" id="onbSkip">Skip</button></div>
+  <div class="onbbody" id="onbBody"></div>
+  <div class="onbfoot"><button type="button" class="btn" id="onbNext">Continue</button></div>
+</div>
 <div id="appView" hidden>
 <!-- TODAY -->
 <section id="s-today" class="screen" data-screen>
@@ -891,6 +929,11 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="tmac" id="tMac"></div>
   </div>
   <div id="weekBanner" class="wkban" hidden></div>
+  <section id="coachCard" class="ncard revcard" aria-label="Getting started" hidden></section>
+  <section id="revCard" class="ncard revcard" aria-label="Daily review" hidden>
+    <div class="revrow"><span class="revico" aria-hidden="true">🌙</span><div style="flex:1;min-width:0"><b id="revTitle">Your day is ready for a review</b><div class="mute" id="revSub" style="font-size:13px">About a minute: intake, macros, hydration and your goal.</div></div></div>
+    <div class="supbtns"><button type="button" class="btn" id="revGo">Review</button><button type="button" class="btn alt" id="revLater">Not now</button></div>
+  </section>
   <section id="tipCard" class="ncard tipcard" aria-label="Tip" hidden></section>
   <section class="wcard" id="fluCard" aria-label="Hydration">
     <div class="flhead"><b class="wtitle">Hydration</b><span class="msum" id="wSum"></span>
@@ -1107,6 +1150,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
       <option value="dv">Nutrition label Daily Values</option>
       <option value="m">Men 19 to 50 (recommended amounts)</option>
       <option value="f">Women 19 to 50 (recommended amounts)</option></select></label>
+    <button type="button" class="linkb" style="align-self:flex-start" onclick="startOnboarding(true)">Walk me through my plan again</button>
     <label>Daily fluid goal (fl oz from all drinks)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
     <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat, added sugars and cholesterol are limits to stay under.</p>
@@ -1258,6 +1302,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="supbtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" id="supEdit">Edit regimen</button></div>
   <p class="mute" id="supRemLine" style="margin:0;font-size:13px"></p>
 </div></div>
+<div class="sheet" id="revSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="rvTitle" style="margin:0">Daily review</h2><button type="button" class="round" data-close="revSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="rvBody" class="dsum"></div>
+</div></div>
 <div class="sheet" id="daySheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dsTitle" style="margin:0">Today</h2><button type="button" class="round" data-close="daySheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="dsBody" class="dsum"></div>
@@ -1313,7 +1361,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <label id="eMealWrap">Meal<select id="eMeal"></select></label>
   <div id="eAmtWrap" class="row" style="align-items:flex-end"><label style="width:96px;flex:none">Amount<input id="eAmt" type="number" min="0" step="any" inputmode="decimal"></label><label style="flex:1">Unit<select id="eUnit"></select></label></div>
   <div class="grid4"><label>Calories<input id="eCal" type="number" min="0" step="any" inputmode="decimal" required></label><label>Protein g<input id="eP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs g<input id="eC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat g<input id="eF" type="number" min="0" step="any" inputmode="decimal"></label></div>
-  <p class="mute" id="eFib" style="margin:-4px 0 0;font-size:13px"></p>
+  <div class="row" style="align-items:end;gap:10px"><label style="width:120px">Fiber g<input id="eFibIn" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></label>
+    <p class="mute" id="eFib" style="margin:0 0 10px;font-size:12px;flex:1"></p></div>
   <div class="row"><button class="btn" style="flex:1" id="eSave">Add to log</button><button type="button" class="btn alt" style="flex:1" data-close="entrySheet">Cancel</button></div>
   <button type="button" class="btn alt" id="eFav" hidden></button>
   <button type="button" class="btn danger" id="eDelete" hidden>Delete entry</button>
@@ -1323,9 +1372,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-48";
+const APP_VERSION = "2026.12.21-51";
+const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
-document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly version ${APP_VERSION}`);
+document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
 // Returns the version on the site, or null if it couldn't be reached.
 async function checkUpdate() {
   try {
@@ -1687,6 +1737,7 @@ const ICON = {
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
   refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12l2.2 2.2L15.5 9.5"/>',
   moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
   pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
@@ -1929,6 +1980,13 @@ async function loadTargets() {
   const pm = cleanMeals(data[0]?.meals); if (pm && pm.length) { S.meals = pm; try { localStorage.setItem("brimly.meals", JSON.stringify(pm)); } catch {} }
   if (data[0]) S.targets = { calories: num(data[0].calories), protein: num(data[0].protein), carbs: num(data[0].carbs), fat: num(data[0].fat) };
   renderToday(); renderProgress();
+  let done = false, mid = false; try { done = localStorage.getItem("brimly.onbDone") === "1"; mid = !!localStorage.getItem("brimly.onb"); } catch {}
+  // Only brand-new accounts: no saved targets and nothing ever logged (so current testers never see it).
+  if (!done && $("onb").hidden && navigator.onLine && (mid || !data[0])) {
+    if (mid) return startOnboarding();
+    const { data: any } = await db.from("entries").select("id").limit(1);
+    if (Array.isArray(any) && !any.length) startOnboarding();
+  }
 }
 /* ---------- units (TDEE calculator and fluids) ---------- */
 let UNITS = "imperial"; try { UNITS = localStorage.getItem("brimly.units") === "metric" ? "metric" : "imperial"; } catch {}
@@ -2269,12 +2327,239 @@ function renderDaySummary(target = $("dsBody")) {
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
-  target.replaceChildren(...[cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
+  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review ? `Read your review: “${S.dayRow.review.headline || "Daily review"}”` : "Review this day");
+  target.replaceChildren(...[rvBtn, cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
-function openDay() { renderDaySummary(); openSheet("daySheet"); }
+function openDay() {
+  renderDaySummary(); openSheet("daySheet");
+  try { const c = JSON.parse(localStorage.getItem("brimly.coach") || "null"); if (c?.on && !c.summary) { localStorage.setItem("brimly.coach", JSON.stringify({ ...c, summary: true })); renderCoach(); } } catch {}
+}
 $("sumChip").onclick = openDay;
 $("dayTitle").onclick = openDay;
 $("dayTitle").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDay(); } };
+
+/* ---------- Daily review: prompted in the evening (never required), saved with the day ----------
+   The numbers (energy balance, pace toward your goal) are worked out here; AI only writes the short reading of them. */
+const goalRate = () => { let r = null; try { r = localStorage.getItem("brimly.goalRate"); if (r == null) r = (JSON.parse(localStorage.getItem("brimly.tdee") || "{}")).xGoal ?? null; } catch {} return num(r ?? -0.5); };
+const revPromptOn = () => { try { return localStorage.getItem("brimly.revPrompt") !== "off"; } catch { return true; } };
+function goalMath(kcal) {
+  const st = smartTarget(), rate = goalRate(), maint = st.ready ? st.burn : num(S.targets.calories) - rate * 500;
+  const bal = kcal - maint, plan = rate * 500, diff = bal - plan;
+  const word = rate < -0.05 ? "lose" : rate > 0.05 ? "gain" : "maintain";
+  const pace = Math.abs(diff) <= 150 ? "on pace" : word === "lose" ? (diff < 0 ? "a bigger deficit than planned" : "a smaller deficit than planned")
+    : word === "gain" ? (diff > 0 ? "a bigger surplus than planned" : "a smaller surplus than planned") : (diff > 0 ? "above maintenance" : "below maintenance");
+  return { maint: Math.round(maint), bal: Math.round(bal), lb: bal / 3500, rate, word, pace, measured: st.ready };
+}
+function reviewStats() {
+  const e = S.entries, T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
+  const kcal = sum("calories"), P = sum("protein"), Cc = sum("carbs"), F = sum("fat");
+  const sup = suppRows(), t = addMicros([...e, ...sup]), lim = LIM(), fx = fluidStats(), pq = proteinQuality(e), g = goalMath(kcal);
+  const gl = e.map(glOf).filter(v => v != null).reduce((a, b) => a + b, 0), na = sodiumCtx(t);
+  const vits = NUTS.filter(n => n[0] !== "fiber");
+  const meals = MEALS.map(m => ({ meal: m, kcal: Math.round(e.filter(x => mealOf(x) === m).reduce((a, x) => a + num(x.calories), 0)) })).filter(x => x.kcal > 0);
+  const drinks = e.filter(isDrink).map(x => ({ name: splitEntry(x.name).name, grade: drinkGrade(x.name)[1] }));
+  return {
+    date: S.day, goal: { direction: g.word, lb_per_week: g.rate, maintenance_kcal: g.maint, maintenance_source: g.measured ? "measured from weight trend" : "from your targets",
+      energy_balance_kcal: g.bal, equivalent_lb: Math.round(g.lb * 100) / 100, pace: g.pace },
+    targets: { kcal: T.calories, protein: T.protein, carbs: T.carbs, fat: T.fat, fiber: nutTarget(NUTS[0]), fat_floor: fatFloor() },
+    eaten: { kcal: Math.round(kcal), protein: r1(P), carbs: r1(Cc), fat: r1(F), fiber: r1(num(t.fiber)), sugar: t.sugar != null ? r1(num(t.sugar)) : null, added_sugar: t.added_sugar != null ? r1(num(t.added_sugar)) : null,
+      sat_fat: t.sat_fat != null ? r1(num(t.sat_fat)) : null, sat_fat_limit: lim[1][3], sodium_mg: Math.round(num(t.sodium)), sodium_ok_in_context: !na.flag, potassium_mg: Math.round(num(t.potassium)) },
+    protein_quality: { complete_g: r1(pq.complete), plant_g: r1(pq.plant) }, glycemic_load: Math.round(gl),
+    meals, top_foods: [...e].sort((a, b) => num(b.calories) - num(a.calories)).slice(0, 5).map(x => `${splitEntry(x.name).name} (${Math.round(num(x.calories))} kcal, ${r1(num(x.protein))} g protein)`),
+    hydration: { total_oz: Math.round(fx.total / ML_OZ), goal_oz: Math.round(fx.goal / ML_OZ), drinks },
+    vitamins_minerals: { met: vits.filter(n => num(t[n[0]]) >= nutTarget(n)).map(n => n[1]), under_half: vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.5).map(n => n[1]) },
+    supplements: { taken: (S.dayRow?.supps || []).map(x => x.name), active: S.supps.filter(x => x.active !== false).length },
+    note: S.dayRow?.note || null,
+  };
+}
+// Used when AI isn't available (no key, daily limit reached, offline): plain sentences from the same numbers.
+function localReview(x) {
+  const e = x.eaten, t = x.targets, g = x.goal, pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const sec = [
+    { t: "Intake", x: `${fmt(e.kcal)} of ${fmt(t.kcal)} kcal across ${x.meals.length} ${x.meals.length === 1 ? "meal" : "meals"}${x.top_foods[0] ? `; the biggest was ${x.top_foods[0]}` : ""}.` },
+    { t: "Macros", x: `Protein ${e.protein} g (${pct(e.protein, t.protein)}%), fiber ${e.fiber} of ${t.fiber} g, fat ${e.fat} g${e.fat < t.fat_floor ? `, under the ${t.fat_floor} g floor` : ""}.` },
+    { t: "Hydration", x: `${x.hydration.total_oz} of ${x.hydration.goal_oz} oz from drinks.` },
+    { t: "Your goal", x: `About ${Math.abs(g.energy_balance_kcal)} kcal ${g.energy_balance_kcal < 0 ? "under" : "over"} your estimated burn: ${g.pace}. One day is a small step either way; the weekly trend is what counts.` }];
+  const tom = e.protein < t.protein * 0.9 ? "Add a protein-rich breakfast tomorrow, like eggs or Greek yogurt." : e.fiber < t.fiber * 0.7 ? "Add a serving of beans, berries or vegetables tomorrow for fiber." : x.hydration.total_oz < x.hydration.goal_oz * 0.8 ? "Keep a bottle of water in sight tomorrow and drink ahead." : "Repeat what worked today.";
+  return { headline: g.pace === "on pace" ? "A steady day that fits your goal." : "A useful day of data toward your goal.", sections: sec, tomorrow: tom, local: true };
+}
+function renderReview() {
+  const r = S.dayRow?.review, x = reviewStats(), g = x.goal;
+  const d = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+  $("rvTitle").textContent = `Daily review · ${d}`;
+  const goalBox = h("div", { class: "rvgoal" },
+    h("div", {}, h("span", {}, "Energy balance"), h("b", {}, `${g.energy_balance_kcal > 0 ? "+" : ""}${fmt(g.energy_balance_kcal)} kcal`), h("span", {}, `vs. ~${fmt(g.maintenance_kcal)} burn`)),
+    h("div", {}, h("span", {}, `Goal: ${g.direction}${g.direction !== "maintain" ? ` ${Math.abs(g.lb_per_week)} lb/wk` : ""}`), h("b", { style: "font-size:15px" }, g.pace[0].toUpperCase() + g.pace.slice(1)), h("span", {}, g.maintenance_source)));
+  if (!r) return $("rvBody").replaceChildren(goalBox,
+    h("p", { class: "mute", style: "margin:0" }, "A short reading of the day: what you ate, your macros, hydration, and what it means for your goal."),
+    h("button", { type: "button", class: "btn", onclick: writeReview }, "Write my review"));
+  $("rvBody").replaceChildren(...[
+    h("p", { class: "rvhead" }, r.headline || "Your day"), goalBox,
+    ...(r.sections || []).map(s => h("section", { class: "dsec" }, h("h3", {}, s.t), h("p", { class: "rvtext" }, s.x))),
+    r.tomorrow ? h("div", { class: "rvtom" }, h("b", {}, "Tomorrow: "), r.tomorrow) : null,
+    h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, `${r.local ? "Written by Brimly" : "Written with AI"} · ${new Date(r.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`),
+      h("button", { type: "button", class: "linkb", onclick: writeReview }, "Update with latest logs"))].filter(Boolean));
+}
+async function writeReview() {
+  const x = reviewStats();
+  if (!S.entries.length) return say("Log something first, then review the day.");
+  say("Writing your review…");
+  let rv = null;
+  try {
+    const { data, error } = await db.functions.invoke("food-search", { body: { review: x } });
+    if (!error && data?.review) rv = data.review;
+    else if (data?.error && !/not_configured/.test(data.error)) say(data.error);
+  } catch {}
+  if (!rv) rv = localReview(x);
+  S.dayRow.review = { ...rv, at: new Date().toISOString(), stats: { kcal: x.eaten.kcal, balance: x.goal.energy_balance_kcal, pace: x.goal.pace } };
+  saveDay(); renderReview(); renderRevPrompt(); say();
+}
+function openReview() { renderReview(); openSheet("revSheet"); }
+// The prompt: shows on Today in the evening once the day looks complete, and in the morning for yesterday. "Not now" hides it for that day.
+function renderRevPrompt() {
+  const card = $("revCard"); if (!card) return;
+  const today = todayStr(), hr = new Date().getHours();
+  let later = ""; try { later = localStorage.getItem("brimly.revLater") || ""; } catch {}
+  const e = S.entries, kcal = e.reduce((a, x) => a + num(x.calories), 0), meals = new Set(e.map(mealOf)).size;
+  const evening = S.day === today && hr >= 19 && (meals >= 2 || kcal >= num(S.targets.calories) * 0.6);
+  const morning = S.day === addDays(today, -1) && kcal > 0;
+  const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning);
+  card.hidden = !show;
+  if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
+}
+$("revGo").onclick = () => { openReview(); writeReview(); };
+$("revLater").onclick = () => { try { localStorage.setItem("brimly.revLater", S.day); } catch {} $("revCard").hidden = true; say("Okay. You can review any day from its Summary."); };
+
+/* ---------- Onboarding (new accounts): one question per screen, then your plan ----------
+   "New to this" shows a short why under each question; "I've tracked before" keeps it brief and shows the numbers.
+   Everything it sets can be changed later in Menu → Targets and goals. */
+const OB = { i: 0, a: {} };
+const onbNew = () => OB.a.level !== "familiar";
+const opt = (label, sub, on, click) => h("button", { type: "button", class: "onbopt", "aria-pressed": String(!!on), onclick: click }, label, sub ? h("small", {}, sub) : null);
+const OB_STEPS = [
+  { id: "level", q: "Welcome to Brimly. How familiar are you with tracking food?", why: "We’ll keep things simple or skip the basics, depending on your answer.", ok: a => !!a.level,
+    body: a => h("div", { class: "onbopts" }, opt("New to this", "Walk me through it, with short explanations", a.level === "new", () => obSet({ level: "new" }, true)),
+      opt("I’ve tracked before", "Keep it quick; I know calories and macros", a.level === "familiar", () => obSet({ level: "familiar" }, true))) },
+  { id: "sex", q: "What’s your sex?", why: "Men and women burn energy differently and need different amounts of some nutrients, like iron and fiber.", ok: a => !!a.sex,
+    body: a => h("div", { class: "onbgrid" }, opt("Male", "", a.sex === "m", () => obSet({ sex: "m" }, true)), opt("Female", "", a.sex === "f", () => obSet({ sex: "f" }, true))) },
+  { id: "age", q: "How old are you?", why: "Your resting burn slowly drops with age.", ok: a => num(a.age) >= 13 && num(a.age) <= 100,
+    body: a => h("input", { type: "number", inputmode: "numeric", min: "13", max: "100", placeholder: "Age", value: a.age ?? "", oninput: e => obSet({ age: e.target.value }), "aria-label": "Age" }) },
+  { id: "body", q: "Your height and weight", why: "These set your calorie, protein and fluid goals. Today’s weight becomes your first weigh-in.", ok: a => obBody(a).lb > 60 && obBody(a).inch > 36,
+    body: a => { const met = UNITS === "metric"; return h("div", { class: "stack", style: "gap:12px" },
+      h("div", { class: "ugrp", role: "group", "aria-label": "Units" }, ...[["imperial", "lb · ft · in"], ["metric", "kg · cm"]].map(([u, l]) => h("button", { type: "button", "aria-pressed": String(UNITS === u), onclick: () => { const b = obBody(OB.a); setUnits(u); obSet(u === "metric" ? { cm: b.inch ? Math.round(b.inch * 2.54) : "", kg: b.lb ? Math.round(b.lb * 0.4536 * 10) / 10 : "" } : { ft: b.inch ? Math.floor(b.inch / 12) : "", inch: b.inch ? Math.round(b.inch % 12) : "", lb: b.lb ? Math.round(b.lb) : "" }); obRender(); } }, l))),
+      met ? h("input", { type: "number", inputmode: "decimal", placeholder: "Height (cm)", "aria-label": "Height in centimeters", value: a.cm ?? "", oninput: e => obSet({ cm: e.target.value }) })
+        : h("div", { class: "onbgrid" }, h("input", { type: "number", inputmode: "numeric", placeholder: "Feet", "aria-label": "Height, feet", value: a.ft ?? "", oninput: e => obSet({ ft: e.target.value }) }),
+          h("input", { type: "number", inputmode: "decimal", placeholder: "Inches", "aria-label": "Height, inches", value: a.inch ?? "", oninput: e => obSet({ inch: e.target.value }) })),
+      h("input", { type: "number", inputmode: "decimal", placeholder: met ? "Weight (kg)" : "Weight (lb)", "aria-label": met ? "Weight in kilograms" : "Weight in pounds", value: (met ? a.kg : a.lb) ?? "", oninput: e => obSet(met ? { kg: e.target.value } : { lb: e.target.value }) })); } },
+  { id: "goal", q: "What’s your goal?", why: "Brimly sets a steady, sustainable pace. You can change it any time.", ok: a => a.rate != null,
+    body: a => h("div", { class: "onbopts" }, ...(onbNew()
+      ? [["Lose weight gently", "About ½ lb a week", -0.5], ["Lose weight steadily", "About 1 lb a week", -1], ["Stay where I am", "Keep my weight, eat well", 0], ["Build muscle", "A small surplus, about ¼ lb a week", 0.25]]
+      : [["Lose 1 lb a week", "≈500 kcal under maintenance", -1], ["Lose ¾ lb a week", "≈375 kcal under", -0.75], ["Lose ½ lb a week", "≈250 kcal under", -0.5], ["Lose ¼ lb a week", "Recomp pace", -0.25], ["Maintain", "", 0], ["Gain ¼ lb a week", "Lean bulk", 0.25], ["Gain ½ lb a week", "", 0.5]])
+      .map(([l, sub, r]) => opt(l, sub, a.rate === r, () => obSet({ rate: r }, true)))) },
+  { id: "day", q: "What’s a normal day like?", why: "Everyday movement often burns more than workouts do.", ok: a => !!a.job,
+    body: a => h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbopts" }, ...[["sit", "Mostly sitting", "Desk, driving, studying"], ["mixed", "Some standing and walking", "Teaching, retail, errands"], ["feet", "On my feet most of the day", "Nursing, service, warehouse"], ["labor", "Physical work", "Construction, moving, farm"]].map(([v, l, sub]) => opt(l, sub, a.job === v, () => obSet({ job: v })))),
+      h("label", {}, "Steps on a usual day", h("select", { onchange: e => obSet({ steps: e.target.value }) }, ...[["", "I don’t know"], ["3500", "Under 5,000"], ["6250", "5,000–7,500"], ["8750", "7,500–10,000"], ["11250", "10,000–12,500"], ["13750", "12,500–15,000"], ["17000", "15,000+"]].map(([v, l]) => h("option", { value: v, selected: (a.steps ?? "") === v }, l))))) },
+  { id: "train", q: "Do you work out?", why: "Training changes how much you burn and how much protein helps.", ok: a => a.lift != null && a.car != null,
+    body: a => h("div", { class: "stack", style: "gap:14px" },
+      h("b", {}, "Weight training"), h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v })))),
+      h("b", {}, "Cardio (running, cycling, classes)"), h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }))))) },
+  { id: "meals", q: "When do you usually eat?", why: "Today will show these meals. Others are one tap away when you need them.", ok: a => (a.meals || []).length > 0,
+    body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => opt(m, "", (a.meals || []).includes(m), () => { const cur = a.meals || []; obSet({ meals: cur.includes(m) ? cur.filter(x => x !== m) : MEALS.filter(x => x === m || cur.includes(x)) }); obRender(); }))) },
+  { id: "bed", q: "When do you usually go to bed?", why: "Brimly uses it for your supplement reminder and to offer a short review of your day in the evening.", ok: () => true,
+    body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
+  { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, Brimly gives you a quick checklist and counts them toward your nutrients.", ok: a => a.supps != null,
+    body: a => h("div", { class: "onbgrid" }, opt("Yes", "Set them up after this", a.supps === true, () => obSet({ supps: true }, true)), opt("No", "", a.supps === false, () => obSet({ supps: false }, true))) },
+  { id: "plan", q: "Here’s your plan", why: "", ok: () => true, body: () => obPlanView() },
+];
+function obBody(a) {
+  return UNITS === "metric" ? { lb: num(a.kg) / 0.45359237, inch: num(a.cm) / 2.54 } : { lb: num(a.lb), inch: num(a.ft) * 12 + num(a.inch) };
+}
+function obPlan() {
+  const a = OB.a, b = obBody(a), lift = num(a.lift), car = num(a.car);
+  return calcPlan({ sex: a.sex, age: num(a.age), lb: b.lb, inch: b.inch, job: a.job || "sit", steps: num(a.steps), doLift: lift > 0, liftDays: lift, liftMin: 60, liftInt: 5, doCar: car > 0, carDays: car, carMin: 30, carKind: 7, rate: num(a.rate) });
+}
+function obPlanView() {
+  const P = obPlan(), a = OB.a, b = obBody(a), fiber = a.sex === "m" ? (num(a.age) > 50 ? 30 : 38) : (num(a.age) > 50 ? 21 : 25), water = Math.round(Math.min(160, Math.max(48, b.lb * 0.5)) / 4) * 4;
+  OB.plan = { ...P, fiber, water };
+  const tile = (v, l, why) => h("div", {}, h("b", {}, v), h("span", {}, l), onbNew() && why ? h("p", { class: "mute", style: "margin:6px 0 0;font-size:12px" }, why) : null);
+  return h("div", { class: "stack", style: "gap:14px" },
+    h("p", { class: "onbwhy", style: "margin:0" }, onbNew() ? `Your body burns about ${fmt(P.tdee)} calories a day. To ${num(a.rate) < 0 ? "lose weight" : num(a.rate) > 0 ? "build muscle" : "stay where you are"}, aim for:` : `Maintenance ≈ ${fmt(P.tdee)} kcal (resting ${fmt(Math.round(P.bmr))}, movement ${fmt(Math.round(P.neat))}, training ${fmt(Math.round(P.lift + P.cardio))}). Targets:`),
+    h("div", { class: "onbplan" },
+      tile(fmt(P.cal), "calories a day", "Energy from everything you eat and drink."),
+      tile(`${P.protein} g`, "protein", "Keeps you full and protects muscle."),
+      tile(`${P.carbs} g`, "carbs", "Your main fuel; whole-food carbs are best."),
+      tile(`${P.fat} g`, "fat", "Needed for hormones and vitamins."),
+      tile(`${fiber} g`, "fiber", "Feeds your gut and keeps you regular."),
+      tile(`${volTxt(water * ML_OZ)}`, "fluids from drinks", "Water, coffee, tea and milk all count.")),
+    P.note ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, P.note) : null,
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "All of this can be changed later in Menu → Targets and goals."));
+}
+function obSet(o, advance) { if (OB.done) return; Object.assign(OB.a, o); try { localStorage.setItem("brimly.onb", JSON.stringify({ i: OB.i, a: OB.a })); } catch {} if (advance) setTimeout(() => obGo(1), 180); else obButtons(); }
+function obButtons() { const st = OB_STEPS[OB.i]; $("onbNext").disabled = !st.ok(OB.a); $("onbNext").textContent = st.id === "plan" ? "Start tracking" : "Continue"; }
+function obRender() {
+  const st = OB_STEPS[OB.i];
+  $("onbBar").style.width = `${Math.round((OB.i + 1) / OB_STEPS.length * 100)}%`;
+  $("onbBack").style.visibility = OB.i ? "visible" : "hidden";
+  $("onbSkip").hidden = !["supps", "bed", "meals", "train", "day"].includes(st.id);
+  $("onbBody").replaceChildren(...[h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
+  obButtons();
+  const inp = $("onbBody").querySelector("input"); if (inp && st.id !== "bed") setTimeout(() => inp.focus(), 50);
+}
+function obGo(d) {
+  if (OB.done || $("onb").hidden) return;
+  if (d > 0 && !OB_STEPS[OB.i].ok(OB.a)) return;
+  if (d > 0 && OB.i === OB_STEPS.length - 1) return obFinish();
+  OB.i = Math.max(0, Math.min(OB_STEPS.length - 1, OB.i + d)); obSet({}); obRender();
+}
+$("onbNext").onclick = () => obGo(1);
+$("onbBack").onclick = () => obGo(-1);
+$("onbSkip").onclick = () => { const id = OB_STEPS[OB.i].id; obSet(id === "day" ? { job: OB.a.job || "sit" } : id === "train" ? { lift: OB.a.lift ?? "0", car: OB.a.car ?? "0" } : id === "meals" ? { meals: OB.a.meals?.length ? OB.a.meals : ["Breakfast", "Lunch", "Dinner"] } : id === "supps" ? { supps: false } : {}); OB.i++; obRender(); };
+function startOnboarding(fresh = false) {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem("brimly.onb") || "null"); } catch {}
+  OB.done = false; OB.busy = false;
+  OB.i = !fresh && saved ? saved.i : 0; OB.a = !fresh && saved ? saved.a : { meals: ["Breakfast", "Lunch", "PM Snack", "Dinner"], bed: "22:30" };
+  $("onb").hidden = false; document.body.style.overflow = "hidden"; obRender();
+}
+async function obFinish() {
+  if (OB.busy) return; OB.busy = true;
+  const a = OB.a, P = OB.plan || obPlan(), b = obBody(a);
+  $("onbNext").disabled = true; $("onbNext").textContent = "Saving…";
+  const t = { calories: P.cal, protein: P.protein, carbs: P.carbs, fat: P.fat };
+  BASIS = a.sex === "m" ? "m" : "f"; try { localStorage.setItem("brimly.basis", BASIS); } catch {}
+  S.meals = a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"]; try { localStorage.setItem("brimly.meals", JSON.stringify(S.meals)); } catch {}
+  const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, meals: S.meals, micro_basis: BASIS, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) { OB.busy = false; $("onbNext").disabled = false; $("onbNext").textContent = "Start tracking"; return fail("Couldn’t save your plan", error); }
+  OB.done = true;
+  S.targets = t;
+  // the calculator remembers these answers, so it opens filled in
+  try {
+    localStorage.setItem("brimly.tdee", JSON.stringify({ xSex: a.sex, xAge: String(a.age), xFt: String(Math.floor(b.inch / 12)), xIn: String(Math.round(b.inch % 12 * 10) / 10), xWt: String(Math.round(b.lb * 10) / 10),
+      xJob: a.job || "sit", xSteps: a.steps || "", xPace: "0", xWalk: "", xLiftDo: num(a.lift) > 0 ? "1" : "0", xLift: num(a.lift) ? String(a.lift) : "", xLiftMin: "60", xLiftInt: "5",
+      xCarKind: num(a.car) > 0 ? "7" : "0", xCar: num(a.car) ? String(a.car) : "", xCarMin: "30", xGoal: String(a.rate) }));
+    localStorage.setItem("brimly.goalRate", String(a.rate));
+    localStorage.setItem("brimly.rem", JSON.stringify({ ...remState(), at: a.bed || "22:30" }));
+    localStorage.setItem("brimly.onbDone", "1"); localStorage.removeItem("brimly.onb");
+    if (onbNew()) localStorage.setItem("brimly.coach", JSON.stringify({ on: true, summary: false }));
+  } catch {}
+  GOAL_RATE = String(a.rate);
+  if (b.lb > 0) await write({ t: "weights", op: "upsert", row: { user_id: S.uid, weighed_on: todayStr(), pounds: Math.round(b.lb * 10) / 10 }, conflict: "user_id,weighed_on" });
+  $("onb").hidden = true; document.body.style.overflow = "";
+  await loadAll(); renderCoach();
+  if (a.supps) { show("supps"); say("Add your first supplement: type its name and tap Look it up."); }
+  else { show("today"); say(onbNew() ? "You’re set. Start by searching for something you ate today." : `Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`); }
+}
+// First steps for people new to tracking: three small checks on Today that tick themselves off.
+function renderCoach() {
+  const card = $("coachCard"); if (!card) return;
+  let c = null; try { c = JSON.parse(localStorage.getItem("brimly.coach") || "null"); } catch {}
+  if (!c?.on || S.day !== todayStr()) return card.hidden = true;
+  const steps = [["Log your first food: type it in the search bar", S.entries.length > 0], ["Add a glass of water: tap + 8 oz under Hydration", num(S.dayRow?.water_oz) > 0], ["See your day add up: tap Summary under the date", !!c.summary]];
+  if (steps.every(x => x[1])) { try { localStorage.setItem("brimly.coach", JSON.stringify({ on: false })); } catch {} card.hidden = true; return say("Nice: that’s the basics. Brimly gets smarter the more you log."); }
+  card.hidden = false;
+  card.replaceChildren(h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("b", {}, "Getting started"),
+      h("button", { type: "button", class: "tipx", "aria-label": "Hide getting started", onclick: () => { try { localStorage.setItem("brimly.coach", JSON.stringify({ on: false })); } catch {} card.hidden = true; } }, "✕")),
+    ...steps.map(([t, done]) => h("div", { class: "coachstep" + (done ? " done" : "") }, h("span", { class: "ck", "aria-hidden": "true" }, "✓"), h("span", {}, t))));
+}
 /* ---------- day row: water and note (setup6.sql) ---------- */
 let WATER_GOAL = 64, WATER_SET = false; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; WATER_SET = num(localStorage.getItem("brimly.water")) > 0; } catch {}
 // Personal fluid goal (drinks): about ½ oz per pound of body weight, which lands on the US guideline
@@ -2302,10 +2587,11 @@ function saveDay() {
   clearTimeout(dayTimer);
   const day = S.day, row = { user_id: S.uid, day, water_oz: num(S.dayRow.water_oz), note: S.dayRow.note || null, updated_at: new Date().toISOString() };
   if (S.suppReady) row.supps = S.dayRow.supps || []; // column from setup12.sql
+  if (S.dayRow.review) row.review = S.dayRow.review; // column from Brimly setup section 15
   dayTimer = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
 }
 function renderDay() {
-  renderFluids(); renderSupps(); renderNutrients(); // sodium's context depends on today's fluids
+  renderFluids(); renderSupps(); renderNutrients(); renderRevPrompt(); renderCoach(); // sodium's context depends on today's fluids
   if (document.activeElement !== $("dayNote")) $("dayNote").value = S.dayRow?.note || "";
   const n = (S.dayRow?.note || "").trim();
   $("noteSum").textContent = n ? (n.length > 60 ? n.slice(0, 60) + "…" : n) : "How you felt, training, anything unusual";
@@ -3075,7 +3361,7 @@ const usdaToFood = f => {
   }
   const sv = f.serving && /^(g|ml)/i.test(f.serving.unit) && f.serving.size > 0 ? f.serving : null;
   return {
-    id: f.id, type: f.type,
+    id: f.id, type: f.type, barcode: f.barcode || undefined,
     name: f.brand ? `${f.name} (${f.brand})` : f.name, unit: "g", denom: 100, per: f.per100, tag: f.type === "Scanned" ? "Scanned" : f.type === "OFF" ? "Store item" : f.type === "FS" ? "fatsecret" : f.brand ? "" : "Generic", fs: f.type === "FS",
     portions: sv ? [sv.natural ? { label: String(sv.household).replace(/^1\s+/, ""), grams: sv.size } : { label: "serving", note: sv.household || "", grams: sv.size }] : [], micro: hasMicro(f.micro) ? f.micro : null,
     sub: sv ? servingLine(sv.household, f.per100, sv.size / 100) : "Pick medium, cup, slice and more"
@@ -3229,6 +3515,7 @@ function openEntry(o) {
   $("eSave").textContent = o.saveLabel || "Add to log";
   $("eDelete").hidden = !o.onDelete; $("eDelete").textContent = o.deleteLabel || "Delete entry";
   $("eFav").hidden = !o.favable; if (o.favable) favLabel();
+  if (E) E.fibTouched = false;
   showFib();
   openSheet("entrySheet");
   (o.food ? $("eAmt") : $("eName").value || o.title === "Quick add" ? $("eCal") : $("eName")).focus();
@@ -3241,10 +3528,16 @@ function scaleEntry() {
   showFib();
 }
 // Fiber for whatever is being added, however it was found (search, barcode, recipe, quick add).
+// The fiber field can be corrected (labels and databases are sometimes wrong). A correction sticks to this entry,
+// and for a scanned product it fixes the product too, so the next scan is right for everyone.
 function showFib() {
   const m = currentMicros();
-  $("eFib").textContent = m?.fiber !== undefined ? `Fiber ${r1(num(m.fiber))} g${m.sol_fiber !== undefined ? ` · soluble ${r1(num(m.sol_fiber))} g` : ""}` : num($("eCal").value) > 0 ? "Fiber is looked up right after you add this." : "";
+  if (!E?.fibTouched) $("eFibIn").value = m?.fiber !== undefined ? r1(num(m.fiber)) : "";
+  $("eFib").textContent = E?.fibTouched ? (E?.food?.barcode ? "Your number. It also corrects this product for future scans." : "Your number.")
+    : m?.fiber !== undefined ? `${m.sol_fiber !== undefined ? `Soluble ${r1(num(m.sol_fiber))} g. ` : ""}${(m.est || []).includes("fiber") ? "Estimated; " : ""}tap to correct.`
+    : num($("eCal").value) > 0 ? "Leave blank and it’s looked up right after you add this." : "";
 }
+$("eFibIn").addEventListener("input", () => { if (E) E.fibTouched = true; showFib(); });
 $("eCal").addEventListener("input", () => showFib());
 $("eAmt").addEventListener("input", () => { if (E) E.touched = true; scaleEntry(); });
 $("eUnit").addEventListener("change", () => { if (E) E.touched = true; scaleEntry(); });
@@ -3253,7 +3546,14 @@ $("entryForm").onsubmit = async ev => {
   let name = $("eName").value.trim();
   if (!name) { if (E.meal != null && num($("eCal").value) > 0) name = "Quick add"; else return say("Enter a name."); }
   const a = num($("eAmt").value);
-  const micros = currentMicros();
+  let micros = currentMicros();
+  if (E.fibTouched && $("eFibIn").value !== "") {
+    const fv = Math.max(0, num($("eFibIn").value));
+    micros = { ...(micros || {}), fiber: fv, est: (micros?.est || []).filter(k => k !== "fiber") };
+    if (micros.sol_fiber > fv) micros.sol_fiber = fv;
+    if (E.food) { const u = E.units[+$("eUnit").value], k = a * u.grams / E.food.denom; if (k > 0) fixFoodFiber(E.food, fv / k); }
+    else fixHistFiber($("eName").value.trim(), fv, num($("eCal").value));
+  }
   if (E.food) {
     const u = E.units[+$("eUnit").value];
     name = nameFor(name, a, u);
@@ -3264,6 +3564,25 @@ $("entryForm").onsubmit = async ev => {
   $("eSave").disabled = true;
   try { if (await E.onSave(row)) closeSheet("entrySheet"); } finally { $("eSave").disabled = false; }
 };
+// Remember a fiber correction: on this device (recent and scanned foods) and, for a barcode, in the shared product.
+function fixFoodFiber(food, perDenom) {
+  const v = Math.round(perDenom * 1000) / 1000;
+  if (food.micro) food.micro.fiber = v; else food.micro = { fiber: v };
+  const hk = food.name.toLowerCase(), hh = HIST.find(x => x.k === hk);
+  if (hh) { hh.f.micro = { ...(hh.f.micro || {}), fiber: v }; try { localStorage.setItem("brimly.hist", JSON.stringify(HIST)); } catch {} }
+  if (food.barcode) {
+    for (const [k, x] of Object.entries(BC)) if (k === food.barcode.replace(/\D/g, "").replace(/^0+/, "") || x.f?.barcode === food.barcode) { x.f.micro = { ...(x.f.micro || {}), fiber: v }; }
+    try { localStorage.setItem("brimly.bc", JSON.stringify(BC)); } catch {}
+    if (food.denom === 100) db.functions.invoke("food-search", { body: { scanfix: { barcode: food.barcode, fiber_100g: v } } }).catch(() => {});
+  }
+}
+// Editing a logged entry: find the food it came from (by name) and correct that too, using the entry's grams.
+function fixHistFiber(entryName, fiber, kcal) {
+  const base = splitEntry(entryName).name.toLowerCase(), hh = HIST.find(x => x.k === base);
+  if (!hh?.f?.per || !(num(hh.f.per.calories) > 0) || !(kcal > 0)) return;
+  const k = kcal / num(hh.f.per.calories); // how many "per" units this entry was
+  fixFoodFiber(hh.f, fiber / k);
+}
 function nameFor(name, a, u) {
   if (u.g) return `${name}, ${r1(a)} g`;
   if (u.serv) return a !== 1 ? `${name} × ${a}` : name;
@@ -3341,7 +3660,7 @@ function renderToday() {
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -4443,8 +4762,9 @@ $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
-    mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Version ${APP_VERSION}`)), { go: menuCheckUpdate }),
+    mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
+    mswitch("clip", "Evening review prompt", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening." : "Review prompts are off. You can still review any day from its Summary."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
@@ -4497,6 +4817,28 @@ $("tForm").onsubmit = async ev => {
 };
 // After saving on a Menu screen, show the confirmation for a moment, then go back to the Menu.
 function backToMenu(ms = 1400) { const from = S.tab; setTimeout(() => { if (S.tab === from && !document.querySelector(".sheet:not([hidden])")) show("menu"); }, ms); }
+// The target math, shared by the calculator and onboarding.
+function calcPlan(a) {
+  const { sex, age, lb, inch, bf = 0, rate = 0 } = a;
+  const kg = lb * 0.45359237, cm = inch * 2.54;
+  const bmr = bf > 0 ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+  const JOB = { sit: [0.12, 3000], mixed: [0.25, 5000], feet: [0.4, 8000], labor: [0.6, 9000] }[a.job] || [0.12, 3000];
+  const steps = num(a.steps);
+  const walk = steps ? Math.max(0, steps - JOB[1]) * 0.00022 * lb : a.doWalk ? num(a.walkMin) * (num(a.pace) - 1) * kg / 60 : 0;
+  const neat = bmr * JOB[0] + walk;
+  const lift = a.doLift ? num(a.liftDays) * (num(a.liftMin) || 60) / 60 * ((num(a.liftInt) || 5) - 1) * kg / 7 : 0;
+  const cardio = a.doCar ? num(a.carDays) * (num(a.carMin) || 30) / 60 * ((num(a.carKind) || 6.5) - 1) * kg / 7 : 0;
+  const tef = (bmr + neat + lift + cardio) / 9;
+  const tdee = Math.round((bmr + neat + lift + cardio + tef) / 10) * 10;
+  let adj = rate * 500, note = "";
+  if (adj < -tdee * 0.25) { adj = -Math.round(tdee * 0.25); note = "Capped at 25% below maintenance, so the pace may be a little slower."; }
+  let cal = Math.round((tdee + adj) / 10) * 10; const floor = sex === "m" ? 1500 : 1200;
+  if (cal < floor) { cal = floor; note = "Raised to a common minimum; talk to a doctor before eating less than this."; }
+  const base = bf > 0 ? lb * (1 - bf / 100) * 1.1 : Math.min(lb, 230) * ((a.doLift && num(a.liftDays) >= 2) || rate < 0 ? 0.9 : 0.75);
+  const protein = Math.round(base / 5) * 5, fat = Math.round(Math.max(lb * 0.3, cal * 0.27 / 9) / 5) * 5;
+  const carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4 / 5) * 5);
+  return { bmr, neat, lift, cardio, tef, tdee, cal, protein, fat, carbs, note, rate };
+}
 /* ---------- calculate my targets: resting burn + daily movement + training + digestion ---------- */
 let X = null;
 const XF = ["xSex", "xAge", "xFt", "xIn", "xWt", "xBf", "xJob", "xSteps", "xWalk", "xPace", "xLiftDo", "xLift", "xLiftMin", "xLiftInt", "xCar", "xCarMin", "xCarKind", "xGoal"];
@@ -4565,27 +4907,9 @@ $("xForm").onsubmit = ev => {
   if (!(age >= 13 && inch > 36 && lb > 60)) return say("Enter your age, height and weight.");
   const doLift = $("xLiftDo").value === "1", doCar = $("xCarKind").value !== "0", doWalk = v("xPace") > 0;
   try { localStorage.setItem("brimly.tdee", JSON.stringify({ ...Object.fromEntries(XF.map(id => [id, $(id).value])), xWt: String(Math.round(lb * 10) / 10), xFt: String(Math.floor(inch / 12)), xIn: String(Math.round(inch % 12 * 10) / 10) })); } catch {}
-  const kg = lb * 0.45359237, cm = inch * 2.54;
-  // Resting burn: Katch-McArdle when body fat is known (uses lean mass), otherwise Mifflin-St Jeor
-  const bmr = bf > 0 ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
-  // Daily movement (not exercise): job baseline, plus steps above what that job already covers, or walking minutes
-  const job = $("xJob").value, JOB = { sit: [0.12, 3000], mixed: [0.25, 5000], feet: [0.4, 8000], labor: [0.6, 9000] }[job];
-  const steps = v("xSteps");
-  const walk = steps ? Math.max(0, steps - JOB[1]) * 0.00022 * lb : doWalk ? v("xWalk") * (v("xPace") - 1) * kg / 60 : 0;
-  const neat = bmr * JOB[0] + walk;
-  // Training averaged over the week: (MET - 1) x kg x hours, so resting burn isn't counted twice
-  const lift = doLift ? v("xLift") * (v("xLiftMin") || 60) / 60 * (v("xLiftInt") - 1) * kg / 7 : 0;
-  const cardio = doCar ? v("xCar") * (v("xCarMin") || 30) / 60 * (v("xCarKind") - 1) * kg / 7 : 0;
-  const tef = (bmr + neat + lift + cardio) / 9; // digestion is about 10% of the total
-  const tdee = Math.round((bmr + neat + lift + cardio + tef) / 10) * 10;
-  const rate = v("xGoal"); let adj = rate * 500, note = "";
-  if (adj < -tdee * 0.25) { adj = -Math.round(tdee * 0.25); note = "Capped at 25% below maintenance, so the pace may be a little slower."; }
-  let cal = Math.round((tdee + adj) / 10) * 10; const floor = sex === "m" ? 1500 : 1200;
-  if (cal < floor) { cal = floor; note = "Raised to a common minimum; talk to a doctor before eating less than this."; }
-  // Protein: higher when lifting or losing; based on lean mass when body fat is known, capped for heavier bodies
-  const base = bf > 0 ? lb * (1 - bf / 100) * 1.1 : Math.min(lb, 230) * ((doLift && v("xLift") >= 2) || rate < 0 ? 0.9 : 0.75);
-  const protein = Math.round(base / 5) * 5, fat = Math.round(Math.max(lb * 0.3, cal * 0.27 / 9) / 5) * 5;
-  const carbs = Math.max(0, Math.round((cal - protein * 4 - fat * 9) / 4 / 5) * 5);
+  const P = calcPlan({ sex, age, lb, inch, bf, job: $("xJob").value, steps: v("xSteps"), walkMin: v("xWalk"), pace: v("xPace"), doWalk,
+    doLift, liftDays: v("xLift"), liftMin: v("xLiftMin"), liftInt: v("xLiftInt"), doCar, carDays: v("xCar"), carMin: v("xCarMin"), carKind: v("xCarKind"), rate: v("xGoal") });
+  const { bmr, neat, lift, cardio, tef, tdee, cal, protein, fat, carbs, note, rate } = P;
   X = { calories: cal, protein, carbs, fat };
   const parts = [["Resting body", bmr, "var(--leaf)"], ["Daily movement", neat, "var(--water)"], ["Training", lift + cardio, "var(--peach)"], ["Digestion", tef, "var(--lemon)"]];
   const goalTxt = rate < 0 ? `to lose about ${$("xGoal").selectedOptions[0].text.replace(/^Lose /, "").replace(/ \(.*\)/, "")}` : rate > 0 ? `to gain about ${$("xGoal").selectedOptions[0].text.replace(/^Gain /, "").replace(/ \(.*\)/, "")}` : "to maintain your weight";

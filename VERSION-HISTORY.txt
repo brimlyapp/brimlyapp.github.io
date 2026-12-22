@@ -10,6 +10,54 @@ notes, so a change may sit one build earlier or later than it actually
 shipped.
 
 ==============================================================================
+BRIMLY 2.0  (build 2026.12.21-51)  ·  major release
+  Daily review, onboarding for new accounts, editable fiber, and everything
+  in builds -33 to -50 below. Needs Brimly setup version 15 and function -30.
+
+==============================================================================
+App 2026.12.21-33 to -50   |   Function -24 to -30   |   One setup file (brimly-setup.sql, version 15)
+  (Grouped: built in quick succession over one day.)
+  - Onboarding for new accounts: "new to this" or "tracked before", then one
+    question per screen (sex, age, height and weight, goal, daily activity,
+    training, meals, bedtime, supplements) and a plan screen. New users get a
+    3-step "Getting started" checklist on Today. Redo it from Targets.
+  - Fiber is editable on every entry; correcting a scanned product fixes it
+    for everyone's future scans.
+  - Daily review: offered in the evening (and the next morning), never
+    required. Energy balance and goal pace are calculated by Brimly; AI writes
+    a short reading (intake, macros, hydration, goal, one tip for tomorrow).
+    Saved with the day.
+  - Hydration (renamed from Water/Fluids): drinks count by water content and
+    are graded (Excellent / Good / Lower); food water shown separately;
+    electrolytes and sodium-to-potassium; personal fluid goal (about ½ oz per
+    lb) set in Targets.
+  - Supplements: guided "what do you take?" lookup (AI or label photo),
+    checklist chip on Today, counts toward vitamins and minerals, upper-limit
+    warnings, bedtime push reminder (web push via the database schedule).
+  - Food library updates itself every 6 hours (new USDA foods, re-import
+    when Brimly's mapping changes). Water content added.
+  - Barcodes: one lookup combining USDA Branded and Open Food Facts (fiber at
+    scan time), shared scanned-products table searchable by name, faster
+    camera, instant repeat scans. "Your foods first" in search.
+  - Insights: Day, 7 days, 30 days and Journey (whole history, streaks,
+    protein and fiber hit rates, month by month, staples). Today in the middle
+    of the days-on-track grid. Body weight card opens Weight check.
+  - Day summary sheet (tap Today, the Summary chip, or the Today tab again).
+  - Limits: saturated fat 10% of your calories; added sugar 25 g; sodium only
+    flagged when hydration or potassium is low (with a "!" that explains);
+    cholesterol removed. A little over on protein or carbs reads as fine; fat
+    has a hormone-health floor.
+  - Phone layout: compact meal cards, hydration, micronutrients, fiber; one
+    search bar with the meal in it; recent foods fade after a minute;
+    messages fade; Meals today folds away.
+  - Menu: Check for updates, Dark mode, Daily tip and Evening review switches,
+    Beta at the bottom, clear "‹ Menu" back buttons, confirmations next to
+    what you changed, and back to Menu after saving.
+  - Tips close with a tap (soft click and a green check).
+  - Target calculator: metric or imperial, "not applicable" answers, clear
+    answers.
+
+==============================================================================
 App 2026.12.20-32   |   Function 2026.12.20-23   |   SQL setup10.sql (new)
   - Your own food library in Supabase: USDA's plain foods with every
     vitamin and mineral. Built once from Menu > Check connections (owner
