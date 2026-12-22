@@ -767,6 +767,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .ntl{display:flex;flex-direction:column;gap:2px;min-width:0}.ntl small{font-size:12px}.ntnote{margin:2px 0 0;font-size:12px;color:var(--err)}.ntnote:empty{display:none}
 .nttag{margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--tint);color:var(--green);vertical-align:middle}
 .ntin{display:flex;align-items:center;gap:6px;flex:none}.ntin input{width:92px;height:40px;text-align:right}.ntin .linkb{font-size:12px;width:38px;text-align:left}.ntin>span{width:30px}
+.rvfx{position:absolute;left:0;z-index:0;pointer-events:none}
+#revSheet .panel{position:relative}#revSheet .panel>:not(.rvfx){position:relative;z-index:1}
+.rvring[role=button]{cursor:pointer}
 .rvtop{display:flex;align-items:center;gap:14px}
 .rvring{position:relative;width:72px;height:72px;flex:none}.rvring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-variant-numeric:tabular-nums}
 .rvband{font-size:19px;font-weight:600}.rvverd{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}
@@ -1415,7 +1418,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-55";
+const APP_VERSION = "2026.12.22-56";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2441,7 +2444,7 @@ function renderDaySummary(target = $("dsBody")) {
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
-  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
+  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band === "Strong" ? "Good" : S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
   target.replaceChildren(...[rvBtn, cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
 function openDay() {
@@ -2468,7 +2471,7 @@ function goalMath(kcal) {
 const lbTxt = v => { const a = Math.abs(v); return `${a === 0.5 ? "½" : a === 0.25 ? "¼" : r1(a)} lb`; };
 const goalLabel = r => r < -0.05 ? `Lose ${lbTxt(r)} a week` : r > 0.05 ? `Gain ${lbTxt(r)} a week` : "Maintain your weight";
 const lerp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return pts.at(-1)[1]; };
-const REV_BANDS = [[90, "Excellent"], [75, "Strong"], [60, "Fair"], [40, "Off pace"], [0, "Rough day"]];
+const REV_BANDS = [[90, "Excellent"], [75, "Good"], [60, "Fair"], [40, "Off pace"], [0, "Rough day"]];
 // Good sources, with USDA amounts per common serving. Used in "Going forward".
 const REV_SRC = {
   protein: ["chicken breast (35 g per 4 oz cooked)", "Greek yogurt (17 g per ¾ cup)", "canned tuna (20 g per 3 oz)", "cottage cheese (12 g per ½ cup)"],
@@ -2609,7 +2612,8 @@ function renderReview() {
   $("rvTitle").textContent = `Daily review · ${d}`;
   if (!S.entries.length) return $("rvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log something first, then review the day."));
   const C = 2 * Math.PI * 27, col = R.score >= 75 ? "var(--green)" : R.score >= 60 ? "var(--lemon)" : "var(--peach)";
-  const ring = h("div", { class: "rvring", role: "img", "aria-label": `Day score ${R.score} of 100, ${R.band}` },
+  const canFx = R.band === "Excellent" || R.band === "Good";
+  const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
     svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(x => x[3] > 0 && x[2] >= x[3]) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
   const row = (a, b, c) => h("div", { class: "rvrow" }, h("span", {}, a), h("span", { class: "rvval" }, b, c ? chip(c) : null));
   const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
@@ -2638,7 +2642,7 @@ function renderReview() {
     ins, goalSec, macSec, hydSec, micSec, fwd,
     h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
       ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
-      h("p", { class: "mute rvsmall" }, "90+ Excellent · 75–89 Strong · 60–74 Fair · 40–59 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
+      h("p", { class: "mute rvsmall" }, "90+ Excellent · 75–89 Good · 60–74 Fair · 40–59 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
     h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, saved?.at ? `Reviewed ${new Date(saved.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""),
       h("button", { type: "button", class: "linkb", onclick: () => writeReview(true) }, "Update with latest logs"))].filter(Boolean));
 }
@@ -2655,7 +2659,100 @@ async function writeReview(fresh = false) {
     if (line != null && S.dayRow.review) { S.dayRow.review.insight = line; saveDay(); if (line && !$("revSheet").hidden) renderReview(); }
   } catch {}
 }
-function openReview() { renderReview(); openSheet("revSheet"); if (S.dayRow?.review?.v !== 2) writeReview(); }
+function openReview() {
+  renderReview(); openSheet("revSheet"); if (S.dayRow?.review?.v !== 2) writeReview();
+  // first open of this day's review plays its celebration; tapping the score ring replays it
+  let seen = []; try { seen = JSON.parse(localStorage.getItem("brimly.fxSeen") || "[]"); } catch {}
+  if (S.entries.length && !seen.includes(S.day)) { try { localStorage.setItem("brimly.fxSeen", JSON.stringify([...seen, S.day].slice(-30))); } catch {} setTimeout(() => revFx(buildReview().band), 350); }
+}
+/* ---------- Review celebrations: behind the review, first open of the day only (tap the ring to replay) ----------
+   Excellent: one of 10 celebrations. Good: one of 10 thumbs-up encouragements. Never the same as the last three. */
+const THUMB = new Path2D("M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3"); // Tabler icons (MIT)
+const THUMB_LEN = 62, CHECK = new Path2D("M5 12.5l4.5 4.5L19 7.5");
+const rnd = (a, b) => a + Math.random() * (b - a), ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const spring = t => t <= 0 ? 0 : 1 - Math.exp(-6 * t) * Math.cos(9 * t);
+function fxColors() { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(); return [v("--green"), v("--leaf"), v("--lemon"), v("--peach"), v("--water")].filter(Boolean); }
+function thumb(c, x, y, size, o = {}) { // o: draw (0-1 stroke progress), fill, rot, alpha, color
+  c.save(); c.translate(x, y); c.rotate(o.rot || 0); const k = size / 24; c.scale(k, k); c.translate(-12, -12);
+  c.globalAlpha *= o.alpha ?? 1; c.lineWidth = (o.lw || 2) / Math.max(0.5, k / 3); c.lineCap = c.lineJoin = "round"; c.strokeStyle = o.color; c.fillStyle = o.color;
+  if (o.draw != null && o.draw < 1) { c.setLineDash([THUMB_LEN * o.draw, THUMB_LEN]); }
+  if (o.fill) { c.globalAlpha *= o.fill; c.fill(THUMB); c.globalAlpha /= o.fill; }
+  c.stroke(THUMB); c.restore();
+}
+const FX_EX = [
+  (W, H, P, C) => { const ps = Array.from({ length: 90 }, () => ({ x: rnd(0, W), y: rnd(-H * 0.6, -10), vy: rnd(40, 90), sw: rnd(0.5, 2), ph: rnd(0, 6), r: rnd(0, 6), vr: rnd(-3, 3), w: rnd(5, 9), c: C[Math.floor(rnd(0, C.length))] }));
+    return { name: "Confetti drift", dur: 4.2, draw(c, t) { ps.forEach(p => { const y = p.y + p.vy * t, x = p.x + Math.sin(p.ph + t * p.sw) * 18; c.save(); c.translate(x, y); c.rotate(p.r + p.vr * t); c.scale(1, Math.abs(Math.sin(t * 3 + p.ph))); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); c.restore(); }); } }; },
+  (W, H, P, C) => { const bursts = [0, 0.7, 1.4].map((d, i) => ({ d, x: P.x + [-70, 80, 0][i], y: P.y + [10, -10, -30][i], c: C[i % C.length], n: 26 }));
+    return { name: "Fireworks", dur: 3.6, draw(c, t) { bursts.forEach(b => { const u = t - b.d; if (u < 0) return; const r = ease(u / 1.2) * 70, a = Math.max(0, 1 - u / 1.6);
+      c.globalAlpha = a; c.fillStyle = b.c; for (let i = 0; i < b.n; i++) { const an = i / b.n * Math.PI * 2, x = b.x + Math.cos(an) * r, y = b.y + Math.sin(an) * r + u * u * 14; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } c.globalAlpha = 1; }); } }; },
+  (W, H, P, C) => ({ name: "Aurora", dur: 4, draw(c, t) { for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = 0; x <= W; x += 8) { const y = 60 + k * 26 + Math.sin(x / 70 + t * 1.6 + k) * 18; x ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.strokeStyle = C[k % C.length]; c.lineWidth = 22; c.globalAlpha = 0.18 * Math.sin(Math.min(1, t / 4) * Math.PI); c.shadowColor = C[k % C.length]; c.shadowBlur = 24; c.stroke(); } c.shadowBlur = 0; c.globalAlpha = 1; } }),
+  (W, H, P, C) => { const bs = Array.from({ length: 34 }, () => ({ x: rnd(0, W), y: H + rnd(0, 200), r: rnd(4, 14), v: rnd(60, 130), ph: rnd(0, 6), pop: rnd(1.6, 3.4) }));
+    return { name: "Rising bubbles", dur: 4, draw(c, t) { bs.forEach(b => { if (t > b.pop + 0.25) return; const y = b.y - b.v * t, x = b.x + Math.sin(t * 2 + b.ph) * 10, pp = t > b.pop ? (t - b.pop) / 0.25 : 0;
+      c.globalAlpha = 1 - pp; c.strokeStyle = C[4] || C[0]; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, b.r * (1 + pp * 0.6), 0, 7); c.stroke(); c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(x - b.r * 0.35, y - b.r * 0.35, b.r * 0.22, 0, 7); c.fill(); }); c.globalAlpha = 1; } }; },
+  (W, H, P, C) => ({ name: "Starburst", dur: 3.2, draw(c, t) { const n = 18, a = Math.sin(Math.min(1, t / 3.2) * Math.PI); c.save(); c.translate(P.x, P.y); c.rotate(t * 0.5);
+      for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); c.globalAlpha = a * (i % 2 ? 0.25 : 0.45); c.fillStyle = C[i % 2 ? 2 : 0]; c.beginPath(); c.moveTo(48, -2); c.lineTo(48 + ease(t / 1.2) * Math.max(W, H) * 0.6, -8); c.lineTo(48 + ease(t / 1.2) * Math.max(W, H) * 0.6, 8); c.lineTo(48, 2); c.fill(); } c.restore(); c.globalAlpha = 1; } }),
+  (W, H, P, C) => { const ds = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(0, H * 0.8), d: rnd(0, 2.4), s: rnd(2, 5) }));
+    return { name: "Gold dust", dur: 3.8, draw(c, t) { ds.forEach(d => { const u = (t - d.d) / 1.2; if (u < 0 || u > 1) return; const a = Math.sin(u * Math.PI), s = d.s * a;
+      c.globalAlpha = a; c.strokeStyle = C[2] || C[0]; c.lineWidth = 1.4; c.beginPath(); c.moveTo(d.x - s, d.y); c.lineTo(d.x + s, d.y); c.moveTo(d.x, d.y - s); c.lineTo(d.x, d.y + s); c.stroke(); }); c.globalAlpha = 1; } }; },
+  (W, H, P, C) => ({ name: "Ripple", dur: 3.4, draw(c, t) { for (let i = 0; i < 4; i++) { const u = (t - i * 0.45) / 2; if (u < 0 || u > 1) continue; c.globalAlpha = (1 - u) * 0.6; c.strokeStyle = C[i % 2 ? 1 : 0]; c.lineWidth = 3 * (1 - u) + 1; c.beginPath(); c.arc(P.x, P.y, 40 + ease(u) * Math.max(W, H) * 0.7, 0, 7); c.stroke(); } c.globalAlpha = 1; } }),
+  (W, H, P, C) => { const ss = [0, 0.8, 1.5].map(d => ({ d, x: rnd(W * 0.3, W * 1.1), y: rnd(-20, H * 0.25), L: rnd(120, 200) }));
+    return { name: "Shooting stars", dur: 3.4, draw(c, t) { ss.forEach(s => { const u = (t - s.d) / 1.1; if (u < 0 || u > 1) return; const x = s.x - ease(u) * W * 0.8, y = s.y + ease(u) * H * 0.45, g = c.createLinearGradient(x, y, x + s.L, y - s.L * 0.55);
+      g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.globalAlpha = Math.sin(u * Math.PI); c.strokeStyle = g; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s.L, y - s.L * 0.55); c.stroke();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }); c.globalAlpha = 1; } }; },
+  (W, H, P, C) => { const ls = Array.from({ length: 26 }, () => ({ x: rnd(0, W), y: rnd(-H * 0.5, -10), v: rnd(45, 80), ph: rnd(0, 6), s: rnd(7, 12), c: C[Math.random() < 0.6 ? 0 : 1] }));
+    return { name: "Falling leaves", dur: 4.4, draw(c, t) { ls.forEach(l => { const y = l.y + l.v * t, x = l.x + Math.sin(t * 1.3 + l.ph) * 30; c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.3 + l.ph) * 0.9);
+      c.fillStyle = l.c; c.beginPath(); c.moveTo(0, -l.s); c.quadraticCurveTo(l.s * 0.8, 0, 0, l.s); c.quadraticCurveTo(-l.s * 0.8, 0, 0, -l.s); c.fill(); c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -l.s); c.lineTo(0, l.s); c.stroke(); c.restore(); }); } }; },
+  (W, H, P, C) => { const ls = Array.from({ length: 16 }, () => ({ x: rnd(10, W - 10), y: H + rnd(0, 160), v: rnd(50, 90), ph: rnd(0, 6), s: rnd(8, 14) }));
+    return { name: "Lanterns", dur: 4.4, draw(c, t) { ls.forEach(l => { const y = l.y - l.v * t, x = l.x + Math.sin(t + l.ph) * 8, f = 0.75 + Math.sin(t * 6 + l.ph) * 0.15;
+      const g = c.createRadialGradient(x, y, 0, x, y, l.s * 2.6); g.addColorStop(0, `rgba(255,200,110,${0.55 * f})`); g.addColorStop(1, "rgba(255,200,110,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, l.s * 2.6, 0, 7); c.fill();
+      c.fillStyle = `rgba(255,214,140,${0.85 * f})`; c.beginPath(); c.ellipse(x, y, l.s * 0.6, l.s * 0.8, 0, 0, 7); c.fill(); }); } }; },
+];
+const FX_GOOD = [
+  (W, H, P, C) => ({ name: "Draw and nod", dur: 3, draw(c, t) { thumb(c, P.x + 110, P.y, 90, { draw: ease(t / 1.1), color: C[0], lw: 2, rot: t > 1.1 ? Math.sin((t - 1.1) * 9) * 0.12 * Math.max(0, 1 - (t - 1.1) / 0.8) : 0, alpha: 0.55 }); } }),
+  (W, H, P, C) => ({ name: "Spring pop", dur: 2.8, draw(c, t) { const s = spring(t * 1.1); thumb(c, W / 2, P.y + 20, 110 * s, { color: C[0], fill: 0.25, alpha: 0.5 });
+      if (t > 0.25 && t < 1.4) { const u = (t - 0.25) / 1.15; c.globalAlpha = (1 - u) * 0.5; c.fillStyle = C[2]; for (let i = 0; i < 10; i++) { const a = i / 10 * 7, r = 60 + u * 60; c.beginPath(); c.arc(W / 2 + Math.cos(a) * r, P.y + 20 + Math.sin(a) * r, 2.5, 0, 7); c.fill(); } c.globalAlpha = 1; } } }),
+  (W, H, P, C) => ({ name: "Twin thumbs", dur: 3, draw(c, t) { const u = ease(t / 1.1); thumb(c, 40 + u * 30, H - u * (H * 0.55), 70, { color: C[0], fill: 0.2, rot: -0.3 + u * 0.3, alpha: 0.5 }); thumb(c, W - 70 - u * 30, H - ease((t - 0.2) / 1.1) * (H * 0.55), 70, { color: C[1], fill: 0.2, rot: 0.3 - u * 0.3, alpha: 0.5 }); } }),
+  (W, H, P, C) => ({ name: "Stamp", dur: 2.8, draw(c, t) { const u = Math.min(1, t / 0.35), s = 1.8 - 0.8 * ease(u); thumb(c, P.x + 110, P.y, 80 * s, { color: C[0], fill: 0.3, alpha: 0.55 * u });
+      if (t > 0.35) { const v = (t - 0.35) / 1.2; if (v < 1) { c.globalAlpha = (1 - v) * 0.45; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(P.x + 110, P.y, 50 + v * 90, 0, 7); c.stroke(); c.globalAlpha = 1; } } } }),
+  (W, H, P, C) => { const ts = Array.from({ length: 9 }, (_, i) => ({ x: rnd(20, W - 20), d: i * 0.18, s: rnd(24, 40), ph: rnd(0, 6), c: C[i % 3] }));
+    return { name: "Floating thumbs", dur: 3.4, draw(c, t) { ts.forEach(o => { const u = (t - o.d) / 2.6; if (u < 0 || u > 1) return; thumb(c, o.x + Math.sin(u * 6 + o.ph) * 10, H - ease(u) * H * 0.85, o.s, { color: o.c, fill: 0.25, alpha: 0.55 * Math.sin(u * Math.PI) }); }); } }; },
+  (W, H, P, C) => ({ name: "Badge", dur: 3, draw(c, t) { const u = ease(t / 1.2), x = P.x + 110, y = P.y; c.globalAlpha = 0.5; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 52, -Math.PI / 2, -Math.PI / 2 + u * 7); c.stroke(); c.globalAlpha = 1;
+      thumb(c, x, y, 58 * spring(Math.max(0, t - 0.6) * 1.2), { color: C[0], fill: 0.25, alpha: 0.55 }); } }),
+  (W, H, P, C) => ({ name: "Wiggle", dur: 2.8, draw(c, t) { const a = Math.max(0, 1 - t / 1.8), r = Math.sin(t * 14) * 0.25 * a; thumb(c, W / 2, P.y + 30, 100, { color: C[0], fill: 0.2, rot: r, alpha: 0.5 * Math.min(1, t * 4) });
+      c.globalAlpha = 0.4 * a; c.strokeStyle = C[2]; c.lineWidth = 2.5; c.lineCap = "round"; [[-1, -1], [-1, 0.2], [1, -1], [1, 0.2]].forEach(([sx, sy]) => { c.beginPath(); c.moveTo(W / 2 + sx * 70, P.y + 30 + sy * 30); c.lineTo(W / 2 + sx * 88, P.y + 30 + sy * 30 - 8); c.stroke(); }); c.globalAlpha = 1; } }),
+  (W, H, P, C) => ({ name: "Rise with trail", dur: 3, draw(c, t) { const u = ease(t / 1.4), x = W - 80, y = H - u * (H - P.y); const g = c.createLinearGradient(x, y, x, H); g.addColorStop(0, C[0]); g.addColorStop(1, "transparent");
+      c.globalAlpha = 0.25; c.fillStyle = g; c.fillRect(x - 6, y + 30, 12, H - y); c.globalAlpha = 1; thumb(c, x, y, 70, { color: C[0], fill: 0.25, alpha: 0.55 }); } }),
+  (W, H, P, C) => ({ name: "Thumb and check", dur: 3, draw(c, t) { const x = P.x + 90, y = P.y; thumb(c, x, y, 64, { color: C[0], fill: 0.2, alpha: 0.55 * Math.min(1, t * 3) });
+      const u = ease((t - 0.6) / 0.7); if (u > 0) { c.save(); c.translate(x + 58, y - 6); c.scale(2.6, 2.6); c.translate(-12, -12); c.setLineDash([22 * u, 22]); c.strokeStyle = C[1]; c.lineWidth = 2.2; c.lineCap = c.lineJoin = "round"; c.globalAlpha = 0.6; c.stroke(CHECK); c.restore(); } } }),
+  (W, H, P, C) => ({ name: "Heartbeat glow", dur: 3, draw(c, t) { const b = Math.max(Math.exp(-Math.pow((t - 0.5) * 6, 2)), Math.exp(-Math.pow((t - 1.1) * 6, 2))); c.shadowColor = C[0]; c.shadowBlur = 8 + b * 28;
+      thumb(c, W / 2, P.y + 30, 96 * (1 + b * 0.08), { color: C[0], fill: 0.15 + b * 0.2, alpha: 0.35 + b * 0.3 }); c.shadowBlur = 0; } }),
+];
+let fxRun = null;
+function revFx(band) {
+  if (fxRun) { cancelAnimationFrame(fxRun.raf); fxRun.cv.remove(); fxRun = null; }
+  const list = band === "Excellent" ? FX_EX : band === "Good" ? FX_GOOD : null; if (!list) return;
+  const ring = document.querySelector("#revSheet .rvring svg");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { ring?.classList.remove("allhit"); void ring?.getBoundingClientRect(); ring?.classList.add("allhit"); return; }
+  const panel = document.querySelector("#revSheet .panel"), pr = panel.getBoundingClientRect(), rr = document.querySelector("#revSheet .rvring")?.getBoundingClientRect();
+  const W = panel.clientWidth, H = panel.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const cv = h("canvas", { class: "rvfx", "aria-hidden": "true", width: Math.round(W * dpr), height: Math.round(H * dpr), style: `top:${panel.scrollTop}px;width:${W}px;height:${H}px` });
+  panel.prepend(cv); const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const P = rr ? { x: rr.left - pr.left + rr.width / 2, y: rr.top - pr.top + rr.height / 2 } : { x: W / 2, y: 120 };
+  let last = []; try { last = JSON.parse(localStorage.getItem("brimly.fx." + band) || "[]"); } catch {}
+  const pool = list.map((_, i) => i).filter(i => !last.includes(i)), pick = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem("brimly.fx." + band, JSON.stringify([...last, pick].slice(-3))); } catch {}
+  const fx = list[pick](W, H, P, fxColors()), t0 = performance.now();
+  if (band === "Excellent") chime();
+  const frame = now => {
+    const t = (now - t0) / 1000; c.clearRect(0, 0, W, H);
+    if (t >= fx.dur) { cv.remove(); fxRun = null; return; }
+    c.globalAlpha = 1; c.save(); c.globalAlpha = Math.min(1, (fx.dur - t) / 0.6); fx.draw(c, t); c.restore();
+    fxRun.raf = requestAnimationFrame(frame);
+  };
+  fxRun = { cv, raf: requestAnimationFrame(frame), name: fx.name, pick };
+}
+
 // The prompt: shows on Today in the evening once the day looks complete, and in the morning for yesterday. "Not now" hides it for that day.
 function renderRevPrompt() {
   const card = $("revCard"); if (!card) return;
