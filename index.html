@@ -948,7 +948,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </section>
 
 <div id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbQ">
-  <div class="onbtop"><button type="button" class="backbtn" id="onbBack" aria-label="Back">‹ Back</button><div class="onbprog"><i id="onbBar"></i></div><button type="button" class="linkb" id="onbSkip">Skip</button></div>
+  <div class="onbtop"><button type="button" class="backbtn" id="onbBack" aria-label="Back">‹ Back</button><div class="onbprog"><i id="onbBar"></i></div><button type="button" class="linkb" id="onbSkip">Skip</button><button type="button" class="round" id="onbClose" aria-label="Close without changing your plan" hidden>✕</button></div>
   <div class="onbbody" id="onbBody"></div>
   <div class="onbfoot"><button type="button" class="btn" id="onbNext">Continue</button></div>
 </div>
@@ -1458,7 +1458,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-61";
+const APP_VERSION = "2026.12.22-62";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2946,7 +2946,19 @@ $("revLater").onclick = () => { try { localStorage.setItem("brimly.revLater", S.
    Everything it sets can be changed later in Menu → Targets and goals. */
 const OB = { i: 0, a: {} };
 const onbNew = () => OB.a.level !== "familiar";
-const opt = (label, sub, on, click) => h("button", { type: "button", class: "onbopt", "aria-pressed": String(!!on), onclick: click }, label, sub ? h("small", {}, sub) : null);
+// An answer button. It lights up the moment it's tapped (its neighbors switch off), before the step moves on.
+const opt = (label, sub, on, click) => h("button", { type: "button", class: "onbopt", "aria-pressed": String(!!on), onclick: ev => { const me = ev.currentTarget; [...me.parentNode.children].forEach(x => x.classList.contains("onbopt") && x.setAttribute("aria-pressed", String(x === me))); click(); } }, label, sub ? h("small", {}, sub) : null);
+// Common supplements for the setup checklist: [name, dose, when, amounts, already-have test]. No amounts = looked up after setup.
+const OB_SUPPS = [
+  ["Multivitamin", "1 a day", "With breakfast", null, /multi/i], ["Vitamin D3", "50 mcg (2,000 IU)", "With breakfast", { vit_d: 50 }, /vitamin d|\bd3\b/i],
+  ["Fish oil", "1,000 mg", "With breakfast", { omega3: 300 }, /fish oil|omega/i], ["Magnesium", "200 mg", "Before bed", { magnesium: 200 }, /magnesium/i],
+  ["Creatine", "5 g", "Morning", {}, /creatine/i], ["Vitamin C", "500 mg", "Morning", { vit_c: 500 }, /vitamin c\b/i],
+  ["Vitamin B12", "500 mcg", "Morning", { b12: 500 }, /b-?12/i], ["Zinc", "15 mg", "With dinner", { zinc: 15 }, /zinc/i],
+  ["Iron", "18 mg", "Morning", { iron: 18 }, /\biron\b/i], ["Calcium", "500 mg", "With dinner", { calcium: 500 }, /calcium/i],
+  ["Probiotic", "1 capsule", "Morning", {}, /probiotic/i], ["Pre-workout", "1 scoop, about 200 mg caffeine", "Afternoon", { caffeine: 200 }, /pre-?workout/i],
+];
+const obHas = x => (S.supps || []).some(sp => x[4].test(sp.name));
+const obOther = a => String(a.other || "").split(/[,\n]/).map(x => x.trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).slice(0, 8);
 const OB_STEPS = [
   { id: "level", q: "Welcome to Brimly. How familiar are you with tracking food?", why: "We’ll keep things simple or skip the basics, depending on your answer.", ok: a => !!a.level,
     body: a => h("div", { class: "onbopts" }, opt("New to this", "Walk me through it, with short explanations", a.level === "new", () => obSet({ level: "new" }, true)),
@@ -2968,18 +2980,23 @@ const OB_STEPS = [
       : [["Lose 1 lb a week", "≈500 kcal under maintenance", -1], ["Lose ¾ lb a week", "≈375 kcal under", -0.75], ["Lose ½ lb a week", "≈250 kcal under", -0.5], ["Lose ¼ lb a week", "Recomp pace", -0.25], ["Maintain", "", 0], ["Gain ¼ lb a week", "Lean bulk", 0.25], ["Gain ½ lb a week", "", 0.5]])
       .map(([l, sub, r]) => opt(l, sub, a.rate === r, () => obSet({ rate: r }, true)))) },
   { id: "day", q: "What’s a normal day like?", why: "Everyday movement often burns more than workouts do.", ok: a => !!a.job,
-    body: a => h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbopts" }, ...[["sit", "Mostly sitting", "Desk, driving, studying"], ["mixed", "Some standing and walking", "Teaching, retail, errands"], ["feet", "On my feet most of the day", "Nursing, service, warehouse"], ["labor", "Physical work", "Construction, moving, farm"]].map(([v, l, sub]) => opt(l, sub, a.job === v, () => obSet({ job: v })))),
-      h("label", {}, "Steps on a usual day", h("select", { onchange: e => obSet({ steps: e.target.value }) }, ...[["", "I don’t know"], ["3500", "Under 5,000"], ["6250", "5,000–7,500"], ["8750", "7,500–10,000"], ["11250", "10,000–12,500"], ["13750", "12,500–15,000"], ["17000", "15,000+"]].map(([v, l]) => h("option", { value: v, selected: (a.steps ?? "") === v }, l))))) },
-  { id: "train", q: "Do you work out?", why: "Training changes how much you burn and how much protein helps.", ok: a => a.lift != null && a.car != null,
-    body: a => h("div", { class: "stack", style: "gap:14px" },
-      h("b", {}, "Weight training"), h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v })))),
-      h("b", {}, "Cardio (running, cycling, classes)"), h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }))))) },
+    body: a => h("div", { class: "onbopts" }, ...[["sit", "Mostly sitting", "Desk, driving, studying"], ["mixed", "Some standing and walking", "Teaching, retail, errands"], ["feet", "On my feet most of the day", "Nursing, service, warehouse"], ["labor", "Physical work", "Construction, moving, farm"]].map(([v, l, sub]) => opt(l, sub, a.job === v, () => obSet({ job: v }, true)))) },
+  { id: "steps", q: "About how many steps a day?", why: "Your phone or watch may show this. A rough guess is fine.", ok: a => a.steps != null,
+    body: a => h("div", { class: "onbgrid" }, ...[["", "I don’t know"], ["3500", "Under 5,000"], ["6250", "5,000–7,500"], ["8750", "7,500–10,000"], ["11250", "10,000–12,500"], ["13750", "12,500–15,000"], ["17000", "15,000+"]].map(([v, l]) => opt(l, "", a.steps === v, () => obSet({ steps: v }, true)))) },
+  { id: "lift", q: "Do you lift weights?", why: "Training changes how much you burn and how much protein helps.", ok: a => a.lift != null,
+    body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v }, true)))) },
+  { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long brisk walks count.", ok: a => a.car != null,
+    body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
   { id: "meals", q: "When do you usually eat?", why: "Today will show these meals. Others are one tap away when you need them.", ok: a => (a.meals || []).length > 0,
-    body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => opt(m, "", (a.meals || []).includes(m), () => { const cur = a.meals || []; obSet({ meals: cur.includes(m) ? cur.filter(x => x !== m) : MEALS.filter(x => x === m || cur.includes(x)) }); obRender(); }))) },
+    body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, m); return b; })) },
   { id: "bed", q: "When do you usually go to bed?", why: "Brimly uses it for your supplement reminder and to offer a short review of your day in the evening.", ok: () => true,
     body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
   { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, Brimly gives you a quick checklist and counts them toward your nutrients.", ok: a => a.supps != null,
-    body: a => h("div", { class: "onbgrid" }, opt("Yes", "Set them up after this", a.supps === true, () => obSet({ supps: true }, true)), opt("No", "", a.supps === false, () => obSet({ supps: false }, true))) },
+    body: a => h("div", { class: "onbgrid" }, opt("Yes", "Pick them next", a.supps === true, () => obSet({ supps: true }, true)), opt("No", "", a.supps === false, () => obSet({ supps: false }, true))) },
+  { id: "suppick", q: "Which ones do you take?", why: "Tap all that apply. These are common doses; you can change yours later in Menu → Supplements.", when: a => a.supps === true, ok: a => (a.pick || []).length > 0 || obOther(a).length > 0 || OB_SUPPS.some(obHas),
+    body: a => h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbgrid" }, ...OB_SUPPS.map(x => { const had = obHas(x), on = (a.pick || []).includes(x[0]);
+        const b = h("button", { type: "button", class: "onbopt", disabled: had, "aria-pressed": String(had || on), onclick: () => { const cur = OB.a.pick || [], now = !cur.includes(x[0]); obSet({ pick: now ? [...cur, x[0]] : cur.filter(n => n !== x[0]) }); b.setAttribute("aria-pressed", String(now)); } }, x[0], h("small", {}, had ? "Already on your list" : x[1])); return b; })),
+      h("label", {}, "Anything else? Separate with commas", h("input", { type: "text", placeholder: "e.g. ashwagandha, collagen", value: a.other || "", oninput: e => obSet({ other: e.target.value }) }))) },
   { id: "plan", q: "Here’s your plan", why: "", ok: () => true, body: () => obPlanView() },
 ];
 function obBody(a) {
@@ -3005,32 +3022,49 @@ function obPlanView() {
     P.note ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, P.note) : null,
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, "All of this can be changed later in Menu → Targets and goals."));
 }
-function obSet(o, advance) { if (OB.done) return; Object.assign(OB.a, o); try { localStorage.setItem("brimly.onb", JSON.stringify({ i: OB.i, a: OB.a })); } catch {} if (advance) setTimeout(() => obGo(1), 180); else obButtons(); }
+let obT = 0;
+function obSet(o, advance) {
+  if (OB.done) return; Object.assign(OB.a, o); obSave(); obButtons();
+  if (advance) { const at = OB.i; clearTimeout(obT); obT = setTimeout(() => { if (OB.i === at) obGo(1, true); }, 260); }
+}
+const obSave = () => { try { localStorage.setItem("brimly.onb", JSON.stringify({ id: OB_STEPS[OB.i].id, a: OB.a })); } catch {} };
+function obMove(d) { let i = OB.i + d; while (OB_STEPS[i]?.when && !OB_STEPS[i].when(OB.a)) i += d; OB.i = Math.max(0, Math.min(OB_STEPS.length - 1, i)); obSave(); obRender(); }
 function obButtons() { const st = OB_STEPS[OB.i]; $("onbNext").disabled = !st.ok(OB.a); $("onbNext").textContent = st.id === "plan" ? "Start tracking" : "Continue"; }
 function obRender() {
   const st = OB_STEPS[OB.i];
   $("onbBar").style.width = `${Math.round((OB.i + 1) / OB_STEPS.length * 100)}%`;
   $("onbBack").style.visibility = OB.i ? "visible" : "hidden";
-  $("onbSkip").hidden = !["supps", "bed", "meals", "train", "day"].includes(st.id);
+  $("onbSkip").hidden = !["day", "steps", "lift", "cardio", "meals", "bed", "supps", "suppick"].includes(st.id); $("onbBody").scrollTop = 0; OB.at = performance.now();
   const first = OB.i === 0, end = OB.i === OB_STEPS.length - 1;
   const guide = !brimletOn() ? null : h("div", { class: "onbrim" }, brimlet(first ? "hello" : end ? "cheer" : "idle", (OB.i + 0.6) / (OB_STEPS.length - 0.4), first || end ? 92 : 58), first ? h("p", {}, "Hi, I’m Brimlet. I’ll help you set your goals. It takes about two minutes.") : end ? h("p", {}, "All set. Here’s your plan.") : null);
   $("onbBody").replaceChildren(...[guide, h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
   obButtons();
-  const inp = $("onbBody").querySelector("input"); if (inp && st.id !== "bed") setTimeout(() => inp.focus(), 50);
+  const inp = $("onbBody").querySelector("input"); if (inp && !["bed", "suppick"].includes(st.id)) setTimeout(() => inp.focus(), 50);
 }
-function obGo(d) {
+function obGo(d, auto = false) {
   if (OB.done || $("onb").hidden) return;
   if (d > 0 && !OB_STEPS[OB.i].ok(OB.a)) return;
+  if (d > 0 && !auto && performance.now() - OB.at < 450) return; // a second tap meant for the previous screen
+  clearTimeout(obT);
   if (d > 0 && OB.i === OB_STEPS.length - 1) return obFinish();
-  OB.i = Math.max(0, Math.min(OB_STEPS.length - 1, OB.i + d)); obSet({}); obRender();
+  obMove(d);
 }
 $("onbNext").onclick = () => obGo(1);
 $("onbBack").onclick = () => obGo(-1);
-$("onbSkip").onclick = () => { const id = OB_STEPS[OB.i].id; obSet(id === "day" ? { job: OB.a.job || "sit" } : id === "train" ? { lift: OB.a.lift ?? "0", car: OB.a.car ?? "0" } : id === "meals" ? { meals: OB.a.meals?.length ? OB.a.meals : ["Breakfast", "Lunch", "Dinner"] } : id === "supps" ? { supps: false } : {}); OB.i++; obRender(); };
+$("onbSkip").onclick = () => {
+  const id = OB_STEPS[OB.i].id, a = OB.a; clearTimeout(obT);
+  Object.assign(a, { day: { job: a.job || "sit" }, steps: { steps: a.steps ?? "" }, lift: { lift: a.lift ?? "0" }, cardio: { car: a.car ?? "0" }, meals: { meals: a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"] }, supps: { supps: false }, suppick: { pick: [], other: "" } }[id] || {});
+  obMove(1);
+};
+// A repeat run can be closed at any point; nothing changes until "Start tracking".
+$("onbClose").onclick = () => { clearTimeout(obT); try { localStorage.removeItem("brimly.onb"); } catch {} $("onb").hidden = true; document.body.style.overflow = ""; say("Closed. Your plan is unchanged."); };
 function startOnboarding(fresh = false) {
   let saved = null; try { saved = JSON.parse(localStorage.getItem("brimly.onb") || "null"); } catch {}
   OB.done = false; OB.busy = false;
-  OB.i = !fresh && saved ? saved.i : 0; OB.a = !fresh && saved ? saved.a : { meals: ["Breakfast", "Lunch", "PM Snack", "Dinner"], bed: "22:30" };
+  let again = false; try { again = localStorage.getItem("brimly.onbDone") === "1"; } catch {}
+  OB.a = !fresh && saved ? saved.a : again ? { meals: [...S.meals], bed: remState().at } : { meals: ["Breakfast", "Lunch", "PM Snack", "Dinner"], bed: "22:30" }; // a repeat run keeps your meals and bedtime
+  OB.i = !fresh && saved ? Math.max(0, OB_STEPS.findIndex(x => x.id === saved.id)) : 0;
+  $("onbClose").hidden = !again;
   $("onb").hidden = false; document.body.style.overflow = "hidden"; obRender();
 }
 async function obFinish() {
@@ -3056,9 +3090,22 @@ async function obFinish() {
   } catch {}
   GOAL_RATE = String(a.rate);
   if (b.lb > 0) await write({ t: "weights", op: "upsert", row: { user_id: S.uid, weighed_on: todayStr(), pounds: Math.round(b.lb * 10) / 10 }, conflict: "user_id,weighed_on" });
+  const picks = !a.supps ? [] : [...OB_SUPPS.filter(x => (a.pick || []).includes(x[0]) && !obHas(x)), ...obOther(a).map(n => [n, null, /ashwagandha|melatonin|glycine/i.test(n) ? "Before bed" : "Morning", null])];
+  const add = (x, k, row = {}) => write({ t: "supplements", op: "insert", row: { id: uuid(), user_id: S.uid, active: true, sort: (S.supps || []).length + k, name: x[0], dose: x[1], timing: x[2], micro: x[3] || {}, source: "manual", ...row } });
+  let bad = null; for (const [k, x] of picks.entries()) if (x[3]) { const r = await add(x, k); if (r?.error) bad = r.error; }
   $("onb").hidden = true; document.body.style.overflow = "";
   await loadAll(); renderCoach();
-  if (a.supps) { show("supps"); say("Add your first supplement: type its name and tap Look it up."); }
+  // multivitamins and typed-in ones: look up typical amounts, or save just the name if that isn't available
+  const ask = picks.filter(x => !x[3]);
+  if (ask.length) {
+    await Promise.all(ask.map(async x => {
+      let sp = null; try { sp = (await Promise.race([db.functions.invoke("food-search", { body: { supplement: { name: x[0] } } }), new Promise(r => setTimeout(() => r({}), 12000))])).data?.supplement || null; } catch {}
+      const r = await add(x, picks.indexOf(x), sp ? { dose: x[1] || sp.dose || null, micro: sp.micro || {}, source: sp.source || "ai" } : {}); if (r?.error) bad = r.error;
+    }));
+    await loadSupps();
+  }
+  if (bad) fail("Couldn’t save every supplement", bad);
+  if (a.supps && S.supps.length) { show("today"); renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); }
   else { show("today"); say(onbNew() ? "You’re set. Start by searching for something you ate today." : `Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`); }
 }
 // First steps for people new to tracking: three small checks on Today that tick themselves off.
