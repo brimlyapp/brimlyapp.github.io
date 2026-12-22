@@ -743,13 +743,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .revcard{padding:12px 14px!important;display:flex;flex-direction:column;gap:10px}
 .revrow{display:flex;gap:12px;align-items:center}
 .revico{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:var(--tint);font-size:18px;flex:none}
-.rvhead{font-size:19px;font-weight:600;line-height:1.3;margin:0}
-.rvgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rvgoal div{background:var(--card);border-radius:12px;padding:8px 10px}
-.rvgoal b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
-.rvgoal span{font-size:12px;color:var(--mute)}
-.rvtext{margin:0;font-size:15px;line-height:1.5}
-.rvtom{border-left:3px solid var(--green);padding:8px 12px;border-radius:0;background:var(--tint);font-size:15px}
+.rvtop{display:flex;align-items:center;gap:14px}
+.rvring{position:relative;width:72px;height:72px;flex:none}.rvring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-variant-numeric:tabular-nums}
+.rvband{font-size:19px;font-weight:600}.rvverd{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}
+.rvrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;min-height:26px}.rvrow small{font-variant-numeric:tabular-nums}
+.rvsub{display:block;font-size:12px;margin-top:1px}
+.rvval{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;text-align:right}
+.rvchip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.rvchip.g{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.rvchip.a{background:color-mix(in srgb,var(--lemon) 24%,transparent);color:color-mix(in srgb,var(--lemon) 55%,var(--ink))}
+.rvchip.b{background:color-mix(in srgb,var(--peach) 20%,transparent);color:color-mix(in srgb,var(--peach) 70%,var(--ink))}
+.rvsmall{margin:0;font-size:12px}.rvtext{margin:0;font-size:14px;line-height:1.5}
+.rvfwd{border-left:3px solid var(--green);border-radius:0 16px 16px 0}
+.rvins{margin:0;font-size:14px;font-style:italic;color:var(--mute)}
+.rvparts{font-size:13px}.rvparts summary{cursor:pointer;color:var(--link);margin-bottom:6px}
+.swbar{display:block;margin-top:4px;height:8px;border-radius:4px;background:var(--track);overflow:hidden}.swbar i{display:block;height:100%;border-radius:4px;transition:width .5s}
 .tipx{background:none;border:0;color:var(--mute);font-size:16px;width:32px;height:32px;border-radius:16px;cursor:pointer}
 .tiptext{margin:0;font-size:15px;line-height:1.45}
 .tipmini{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--lemon) 10%,transparent);font-size:14px;line-height:1.45}
@@ -944,6 +952,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </section>
   <details id="nutCard" class="ncard"><summary><span class="ntop"><b>Micronutrients</b><span class="msum" id="nutSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="nutBody" class="stack" style="gap:14px;padding-bottom:12px"></div></details>
   <details id="fibCard" class="ncard"><summary><span class="ntop"><b>Fiber</b><span class="msum" id="fibSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="fibBody" class="fcard"></div></details>
+  <details id="swCard" class="ncard" hidden><summary><span class="ntop" style="flex:1"><b>Sweeteners</b><span class="msum" id="swSum"></span><span class="swbar" id="swBar" role="img"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="swBody" class="stack" style="gap:8px;padding-bottom:12px"></div></details>
   </div>
   <p class="ver" data-ver></p>
 </section>
@@ -1372,7 +1381,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-52";
+const APP_VERSION = "2026.12.21-53";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2327,7 +2336,7 @@ function renderDaySummary(target = $("dsBody")) {
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
-  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review ? `Read your review: “${S.dayRow.review.headline || "Daily review"}”` : "Review this day");
+  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
   target.replaceChildren(...[rvBtn, cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
 function openDay() {
@@ -2338,8 +2347,9 @@ $("sumChip").onclick = openDay;
 $("dayTitle").onclick = openDay;
 $("dayTitle").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDay(); } };
 
-/* ---------- Daily review: prompted in the evening (never required), saved with the day ----------
-   The numbers (energy balance, pace toward your goal) are worked out here; AI only writes the short reading of them. */
+/* ---------- Daily review: a rules-based reading of the day, scored 0-100 ----------
+   Every number and sentence comes from fixed rules, so the review reads the same way every time. AI adds one optional line, only for a pattern the rules can't see.
+   Score parts (weight): goal pace 30, protein 20, fiber 15, hydration 15, quality 10, vitamins and minerals 10. Parts without data are left out and the rest rescaled. */
 const goalRate = () => { let r = null; try { r = localStorage.getItem("brimly.goalRate"); if (r == null) r = (JSON.parse(localStorage.getItem("brimly.tdee") || "{}")).xGoal ?? null; } catch {} return num(r ?? -0.5); };
 const revPromptOn = () => { try { return localStorage.getItem("brimly.revPrompt") !== "off"; } catch { return true; } };
 function goalMath(kcal) {
@@ -2348,73 +2358,193 @@ function goalMath(kcal) {
   const word = rate < -0.05 ? "lose" : rate > 0.05 ? "gain" : "maintain";
   const pace = Math.abs(diff) <= 150 ? "on pace" : word === "lose" ? (diff < 0 ? "a bigger deficit than planned" : "a smaller deficit than planned")
     : word === "gain" ? (diff > 0 ? "a bigger surplus than planned" : "a smaller surplus than planned") : (diff > 0 ? "above maintenance" : "below maintenance");
-  return { maint: Math.round(maint), bal: Math.round(bal), lb: bal / 3500, rate, word, pace, measured: st.ready };
+  return { maint: Math.round(maint), bal: Math.round(bal), plan: Math.round(plan), diff: Math.round(diff), lb: bal / 3500, rate, word, pace, measured: st.ready, st };
 }
-function reviewStats() {
+const lbTxt = v => { const a = Math.abs(v); return `${a === 0.5 ? "½" : a === 0.25 ? "¼" : r1(a)} lb`; };
+const goalLabel = r => r < -0.05 ? `Lose ${lbTxt(r)} a week` : r > 0.05 ? `Gain ${lbTxt(r)} a week` : "Maintain your weight";
+const lerp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return pts.at(-1)[1]; };
+const REV_BANDS = [[90, "Excellent"], [75, "Strong"], [60, "Fair"], [40, "Off pace"], [0, "Rough day"]];
+// Good sources, with USDA amounts per common serving. Used in "Going forward".
+const REV_SRC = {
+  protein: ["chicken breast (35 g per 4 oz cooked)", "Greek yogurt (17 g per ¾ cup)", "canned tuna (20 g per 3 oz)", "cottage cheese (12 g per ½ cup)"],
+  fiber: ["raspberries (8 g per cup)", "lentils (8 g per ½ cup cooked)", "black beans (7 g per ½ cup)", "chia seeds (8 g per 2 tbsp)"],
+  potassium: ["a baked potato with skin (900 mg)", "white beans (500 mg per ½ cup)", "half an avocado (490 mg)", "a banana (420 mg)"],
+  magnesium: ["pumpkin seeds (150 mg per oz)", "almonds (80 mg per oz)", "cooked spinach (80 mg per ½ cup)", "black beans (60 mg per ½ cup)"],
+  calcium: ["plain yogurt (415 mg per cup)", "milk (300 mg per cup)", "calcium-set tofu (250 mg per ½ cup)", "cheddar (200 mg per oz)"],
+  iron: ["fortified cereal (up to 18 mg a serving)", "lentils (3 mg per ½ cup)", "cooked spinach (3 mg per ½ cup)", "beef (2.5 mg per 3 oz)"],
+  zinc: ["beef (5 mg per 3 oz)", "pumpkin seeds (2 mg per oz)", "chickpeas (1.3 mg per ½ cup)", "yogurt (1.5 mg per cup)"],
+  vit_a: ["a baked sweet potato (1,100 mcg)", "cooked spinach (470 mcg per ½ cup)", "carrots (460 mcg per ½ cup)"],
+  vit_c: ["red bell pepper (95 mg per ½ cup)", "strawberries (85 mg per cup)", "an orange (70 mg)", "a kiwi (64 mg)"],
+  vit_d: ["salmon (14 mcg per 3 oz)", "fortified milk (3 mcg per cup)", "eggs (1 mcg each)", "or a vitamin D supplement"],
+  vit_e: ["sunflower seeds (7 mg per oz)", "almonds (7 mg per oz)", "cooked spinach (2 mg per ½ cup)"],
+  vit_k: ["cooked spinach (440 mcg per ½ cup)", "kale (110 mcg per cup raw)", "broccoli (110 mcg per ½ cup cooked)"],
+  b6: ["chickpeas (1.1 mg per cup)", "salmon (0.6 mg per 3 oz)", "a potato (0.4 mg)", "a banana (0.4 mg)"],
+  b12: ["salmon (2.6 mcg per 3 oz)", "beef (2.4 mcg per 3 oz)", "milk (1.2 mcg per cup)", "eggs (0.5 mcg each)"],
+  folate: ["edamame (240 mcg per ½ cup)", "lentils (180 mcg per ½ cup)", "cooked spinach (130 mcg per ½ cup)", "asparagus (90 mcg per 4 spears)"],
+};
+const listOr = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} or ${a.at(-1)}`;
+// Foods you eat often (3+ days in the last 60), with the average amount of a nutrient they gave per log.
+function staplesFor(key) {
+  const by = {};
+  (S.recent || []).forEach(r => { const n = splitEntry(r.name).name, k = n.toLowerCase(); (by[k] ||= { n, days: new Set(), v: 0, c: 0 }); by[k].days.add(r.eaten_on);
+    const v = key === "protein" ? num(r.protein) : r.micros?.[key]; if (v !== undefined && v !== null) { by[k].v += num(v); by[k].c++; } });
+  return Object.values(by).filter(s => s.days.size >= 3 && s.c).map(s => ({ name: s.n, per: s.v / s.c, days: s.days.size })).sort((a, b) => b.per - a.per);
+}
+function weekBalance(maint) {
+  const day = S.day, from = addDays(day, -6), by = {};
+  (S.recent || []).forEach(r => { if (r.eaten_on >= from && r.eaten_on < day) by[r.eaten_on] = (by[r.eaten_on] || 0) + num(r.calories); });
+  by[day] = S.entries.reduce((a, x) => a + num(x.calories), 0);
+  const full = Object.values(by).filter(c => c >= num(S.targets.calories) * 0.5);
+  if (full.length < 3) return { n: full.length };
+  const avg = full.reduce((a, c) => a + c, 0) / full.length - maint;
+  return { n: full.length, perWeek: avg * 7 / 3500 };
+}
+function buildReview() {
   const e = S.entries, T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
-  const kcal = sum("calories"), P = sum("protein"), Cc = sum("carbs"), F = sum("fat");
-  const sup = suppRows(), t = addMicros([...e, ...sup]), lim = LIM(), fx = fluidStats(), pq = proteinQuality(e), g = goalMath(kcal);
-  const gl = e.map(glOf).filter(v => v != null).reduce((a, b) => a + b, 0), na = sodiumCtx(t);
-  const vits = NUTS.filter(n => n[0] !== "fiber");
-  const meals = MEALS.map(m => ({ meal: m, kcal: Math.round(e.filter(x => mealOf(x) === m).reduce((a, x) => a + num(x.calories), 0)) })).filter(x => x.kcal > 0);
-  const drinks = e.filter(isDrink).map(x => ({ name: splitEntry(x.name).name, grade: drinkGrade(x.name)[1] }));
-  return {
-    date: S.day, goal: { direction: g.word, lb_per_week: g.rate, maintenance_kcal: g.maint, maintenance_source: g.measured ? "measured from weight trend" : "from your targets",
-      energy_balance_kcal: g.bal, equivalent_lb: Math.round(g.lb * 100) / 100, pace: g.pace },
-    targets: { kcal: T.calories, protein: T.protein, carbs: T.carbs, fat: T.fat, fiber: nutTarget(NUTS[0]), fat_floor: fatFloor() },
-    eaten: { kcal: Math.round(kcal), protein: r1(P), carbs: r1(Cc), fat: r1(F), fiber: r1(num(t.fiber)), sugar: t.sugar != null ? r1(num(t.sugar)) : null, added_sugar: t.added_sugar != null ? r1(num(t.added_sugar)) : null,
-      sat_fat: t.sat_fat != null ? r1(num(t.sat_fat)) : null, sat_fat_limit: lim[1][3], sodium_mg: Math.round(num(t.sodium)), sodium_ok_in_context: !na.flag, potassium_mg: Math.round(num(t.potassium)) },
-    protein_quality: { complete_g: r1(pq.complete), plant_g: r1(pq.plant) }, glycemic_load: Math.round(gl),
-    meals, top_foods: [...e].sort((a, b) => num(b.calories) - num(a.calories)).slice(0, 5).map(x => `${splitEntry(x.name).name} (${Math.round(num(x.calories))} kcal, ${r1(num(x.protein))} g protein)`),
-    hydration: { total_oz: Math.round(fx.total / ML_OZ), goal_oz: Math.round(fx.goal / ML_OZ), drinks },
-    vitamins_minerals: { met: vits.filter(n => num(t[n[0]]) >= nutTarget(n)).map(n => n[1]), under_half: vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.5).map(n => n[1]) },
-    supplements: { taken: (S.dayRow?.supps || []).map(x => x.name), active: S.supps.filter(x => x.active !== false).length },
-    note: S.dayRow?.note || null,
-  };
+  const kcal = sum("calories"), P = sum("protein"), Cb = sum("carbs"), F = sum("fat");
+  const t = addMicros([...e, ...suppRows()]), lim = LIM(), fx = fluidStats(), g = goalMath(kcal), na = sodiumCtx(t);
+  const fibT = nutTarget(NUTS[0]), fib = num(t.fiber), fl = fatFloor(), ok = gl => Math.max(20, gl * 0.15);
+  const drinks = e.filter(isDrink), ex = drinks.filter(x => drinkGrade(x.name)[0] === 3).length, lowD = drinks.filter(x => drinkGrade(x.name)[0] === 1).length;
+  const hyd = fx.goal ? fx.total / fx.goal : 0;
+  const vits = NUTS.filter(n => n[0] !== "fiber" && t[n[0]] !== undefined);
+  // --- score parts (0-1)
+  const parts = [];
+  parts.push({ k: "goal", label: "Goal pace", w: 30, s: lerp(Math.abs(g.diff), [[150, 1], [600, 0]]) });
+  if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: lerp(P / num(T.protein), [[0.4, 0], [0.6, 0.2], [0.8, 0.6], [0.95, 1]]) });
+  if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: Math.min(1, fib / fibT) });
+  if (fx.goal) parts.push({ k: "hydration", label: "Hydration", w: 15, s: Math.min(1, hyd + Math.min(0.1, ex * 0.05)) });
+  let q = 10, qn = 0;
+  if (t.added_sugar !== undefined) { qn++; if (num(t.added_sugar) > lim[2][3]) q -= 4; }
+  if (t.sat_fat !== undefined) { qn++; if (num(t.sat_fat) > lim[1][3]) q -= 3; }
+  if (t.sodium !== undefined) { qn++; if (na.flag) q -= 3; }
+  if (qn) parts.push({ k: "quality", label: "Food quality", w: 10, s: Math.max(0, q) / 10 });
+  if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / nutTarget(n)), 0) / vits.length });
+  const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.w * p.s, 0) / W * 100);
+  const band = REV_BANDS.find(b => score >= b[0])[1];
+  // --- goal block
+  const wk = weekBalance(g.maint), diff = g.diff, lose = g.word === "lose", gain = g.word === "gain";
+  const dayChip = Math.abs(diff) <= 150 ? ["g", "On track"]
+    : lose ? (g.bal > 0 ? ["b", "Surplus"] : diff < -600 ? ["a", "Deeper than planned"] : diff < 0 ? ["g", "Ahead"] : ["a", "Behind"])
+    : gain ? (g.bal < 0 ? ["b", "Deficit"] : diff > 600 ? ["a", "Bigger surplus"] : diff > 0 ? ["g", "Ahead"] : ["a", "Behind"])
+    : ["a", diff > 0 ? "Above maintenance" : "Below maintenance"];
+  const wkChip = wk.perWeek == null ? null : (() => { const d = wk.perWeek - g.rate;
+    if (Math.abs(d) <= 0.25) return ["g", "On track"];
+    if (lose) return wk.perWeek > 0 ? ["b", "Gaining"] : d < -0.5 ? ["a", "Faster than planned"] : d < 0 ? ["g", "Ahead"] : ["a", "Behind"];
+    if (gain) return wk.perWeek < 0 ? ["b", "Losing"] : d > 0.5 ? ["a", "Faster than planned"] : d > 0 ? ["g", "Ahead"] : ["a", "Behind"];
+    return ["a", d > 0 ? "Trending up" : "Trending down"]; })();
+  const goal = { label: goalLabel(g.rate), bal: g.bal, maint: g.maint, measured: g.measured, dayChip, wk, wkChip, scale: g.st.ready ? g.st.perWeek : null };
+  // --- macros table: [label, value, target text, chip]
+  const pc = num(T.protein), cc = num(T.carbs), fc = num(T.fat), kc = num(T.calories);
+  const macros = [];
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), Math.abs(kcal - kc) <= kc * 0.1 ? ["g", "On target"] : kcal > kc ? (kcal > kc * 1.25 ? ["b", "Well over"] : ["a", "Over"]) : (kcal < kc * 0.7 ? ["b", "Too low"] : ["a", "Under"])]);
+  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, P >= pc * 0.95 ? ["g", "Good"] : P >= pc * 0.8 ? ["a", "Close"] : ["b", "Low"]]);
+  if (cc) macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, Cb - cc <= ok(cc) ? ["g", Cb > cc ? "Fine" : "Good"] : ["a", "Over"]]);
+  if (fc) macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? ["b", "Below floor"] : F - fc <= ok(fc) ? ["g", F < fc ? "Above floor" : "Good"] : ["a", "Over"]]);
+  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, fib >= fibT ? ["g", "Good"] : fib >= fibT * 0.7 ? ["a", "Close"] : ["b", "Low"]]);
+  if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, v <= L ? ["g", "Good"] : v <= L * 1.4 ? ["a", "A bit high"] : ["b", "High"]]); }
+  if (t.sat_fat !== undefined) { const v = num(t.sat_fat), L = lim[1][3]; macros.push(["Saturated fat", `${nfmt(v)} g`, `under ${L} g`, v <= L ? ["g", "Good"] : v <= L * 1.2 ? ["a", "A bit high"] : ["b", "High"]]); }
+  if (t.sodium !== undefined) macros.push(["Sodium", `${fmt(Math.round(na.na))} mg`, `under ${fmt(lim[0][3])} mg`, !na.over ? ["g", "Good"] : !na.flag ? ["g", "Fine in context"] : ["a", "High"]]);
+  // --- hydration
+  const hydChip = hyd >= 1 ? ["g", "Excellent"] : hyd >= 0.8 ? ["g", "Good"] : hyd >= 0.6 ? ["a", "Fair"] : ["b", "Low"];
+  const hydNote = [drinks.length ? `${drinks.length} ${drinks.length === 1 ? "drink" : "drinks"} logged` : null, ex ? `${ex} rated Excellent` : null, lowD ? `${lowD} with alcohol` : null].filter(Boolean).join(", ");
+  const hydration = { total: fx.total, goal: fx.goal, pct: Math.round(hyd * 100), chip: hydChip, note: hydNote };
+  // --- vitamins and minerals
+  const met = vits.filter(n => num(t[n[0]]) >= nutTarget(n)), low = vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.6);
+  const micros = vits.length ? { met: met.length, of: vits.length, low: low.map(n => n[1].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())) } : null;
+  // --- going forward: the 1-3 biggest gaps or excesses, with sources and a food you already eat
+  const gaps = [];
+  const gap = (key, label, val, target, unit, wt) => gaps.push({ key, sev: (1 - val / target) * wt, label, val, target, unit });
+  if (pc && P < pc * 0.95) gap("protein", "Protein", P, pc, "g", 1.5);
+  if (fibT && fib < fibT * 0.9) gap("fiber", "Fiber", fib, fibT, "g", 1.2);
+  if (fx.goal && hyd < 0.8) gaps.push({ key: "hydration", sev: (1 - hyd) * 1.0 });
+  low.forEach(n => gap(n[0], n[1], num(t[n[0]]), nutTarget(n), n[2], 0.5));
+  if (fc && F < fl) gaps.push({ key: "fat", sev: (1 - F / fl) * 1.0 });
+  if (Math.abs(g.diff) > 300) gaps.push({ key: "kcal", sev: Math.min(1, Math.abs(g.diff) / 600) * 0.7 });
+  const topSrc = k => [...e].map(x => [splitEntry(x.name).name, num(x.micros?.[k])]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+  if (t.added_sugar !== undefined && num(t.added_sugar) > lim[2][3]) gaps.push({ key: "added_sugar", sev: num(t.added_sugar) / lim[2][3] - 0.7, val: num(t.added_sugar), lim: lim[2][3], src: topSrc("added_sugar") });
+  if (t.sat_fat !== undefined && num(t.sat_fat) > lim[1][3]) gaps.push({ key: "sat_fat", sev: num(t.sat_fat) / lim[1][3] - 0.8, val: num(t.sat_fat), lim: lim[1][3], src: topSrc("sat_fat") });
+  if (na.flag) gaps.push({ key: "sodium", sev: 0.35 });
+  const forward = gaps.sort((a, b) => b.sev - a.sev).slice(0, 3).map(x => {
+    if (x.key === "hydration") return { t: "Hydration", x: `You drank ${volTxt(fx.total)} of ${volTxt(fx.goal)}. Easy wins: a glass of water with each meal and one between, and milk or kefir with a snack (they hydrate better than water).` };
+    if (x.key === "added_sugar") return { t: "Added sugar", x: `Added sugar was ${nfmt(x.val)} g, over ${x.lim} g${x.src ? `; most came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}. A plain or unsweetened version, with fruit for sweetness, brings it under.` };
+    if (x.key === "sat_fat") return { t: "Saturated fat", x: `Saturated fat was ${nfmt(x.val)} g, over your ${x.lim} g limit${x.src ? `; the biggest share came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}. Olive oil, nuts, fish and leaner cuts keep the fat while lowering it.` };
+    if (x.key === "sodium") return { t: "Sodium", x: NA_INFO(na) };
+    if (x.key === "fat") return { t: "Fat", x: `Fat was ${nfmt(F)} g, under the ${fl} g floor (about 20% of calories) that supports hormone health and vitamin absorption. Olive oil, nuts, avocado, eggs or salmon close the gap.` };
+    if (x.key === "kcal") return { t: "Calories", x: g.diff < 0
+      ? `You ate ${fmt(Math.round(kcal))} kcal, about ${fmt(Math.abs(g.diff))} below what your goal needs. A deficit this deep costs energy, training and muscle; aim for about ${fmt(kc)}.`
+      : `You ate ${fmt(Math.round(kcal))} kcal, about ${fmt(g.diff)} above what your goal needs. One day is easily absorbed; the 7-day average is what counts.` };
+    const gapAmt = x.target - x.val, src = (REV_SRC[x.key] || []).slice(0, 3);
+    const mine = staplesFor(x.key).find(s => s.per >= x.target * 0.08);
+    const u = x.unit === "g" ? " g" : ` ${x.unit}`;
+    return { t: x.label, x: `${x.label} was ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} short.${src.length ? ` Good sources: ${listOr(src)}.` : ""}${mine ? ` From what you already eat: ${mine.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} gives about ${nfmt(mine.per)}${u} a serving.` : ""}` };
+  });
+  // --- the verdict line: goal status, then what helped or held the day back
+  const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
+  const goalBit = gp.s >= 0.8 ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
+  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : ` ${weak.label} held you back.`;
+  const plus = gp.s < 0.8 && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
+  return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
 }
-// Used when AI isn't available (no key, daily limit reached, offline): plain sentences from the same numbers.
-function localReview(x) {
-  const e = x.eaten, t = x.targets, g = x.goal, pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const sec = [
-    { t: "Intake", x: `${fmt(e.kcal)} of ${fmt(t.kcal)} kcal across ${x.meals.length} ${x.meals.length === 1 ? "meal" : "meals"}${x.top_foods[0] ? `; the biggest was ${x.top_foods[0]}` : ""}.` },
-    { t: "Macros", x: `Protein ${e.protein} g (${pct(e.protein, t.protein)}%), fiber ${e.fiber} of ${t.fiber} g, fat ${e.fat} g${e.fat < t.fat_floor ? `, under the ${t.fat_floor} g floor` : ""}.` },
-    { t: "Hydration", x: `${x.hydration.total_oz} of ${x.hydration.goal_oz} oz from drinks.` },
-    { t: "Your goal", x: `About ${Math.abs(g.energy_balance_kcal)} kcal ${g.energy_balance_kcal < 0 ? "under" : "over"} your estimated burn: ${g.pace}. One day is a small step either way; the weekly trend is what counts.` }];
-  const tom = e.protein < t.protein * 0.9 ? "Add a protein-rich breakfast tomorrow, like eggs or Greek yogurt." : e.fiber < t.fiber * 0.7 ? "Add a serving of beans, berries or vegetables tomorrow for fiber." : x.hydration.total_oz < x.hydration.goal_oz * 0.8 ? "Keep a bottle of water in sight tomorrow and drink ahead." : "Repeat what worked today.";
-  return { headline: g.pace === "on pace" ? "A steady day that fits your goal." : "A useful day of data toward your goal.", sections: sec, tomorrow: tom, local: true };
+// Kept for the AI line: a compact set of numbers to look for patterns in.
+function reviewStats(R) {
+  return { score: R.score, band: R.band, goal: R.goal.label, day_balance_kcal: R.goal.bal, week_lb_per_week: R.goal.wk.perWeek != null ? r1(R.goal.wk.perWeek) : null,
+    parts: R.parts.map(p => `${p.label} ${Math.round(p.s * 100)}%`), macros: R.macros.map(m => `${m[0]} ${m[1]} / ${m[2]} (${m[3][1]})`),
+    hydration_pct: R.hydration.pct, low_nutrients: R.micros?.low || [], foods: S.entries.slice(0, 30).map(x => `${splitEntry(x.name).name} ${Math.round(num(x.calories))} kcal`), note: S.dayRow?.note || null };
 }
+const chip = c => h("span", { class: `rvchip ${c[0]}` }, c[1]);
 function renderReview() {
-  const r = S.dayRow?.review, x = reviewStats(), g = x.goal;
+  const R = buildReview(), saved = S.dayRow?.review, G = R.goal;
   const d = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   $("rvTitle").textContent = `Daily review · ${d}`;
-  const goalBox = h("div", { class: "rvgoal" },
-    h("div", {}, h("span", {}, "Energy balance"), h("b", {}, `${g.energy_balance_kcal > 0 ? "+" : ""}${fmt(g.energy_balance_kcal)} kcal`), h("span", {}, `vs. ~${fmt(g.maintenance_kcal)} burn`)),
-    h("div", {}, h("span", {}, `Goal: ${g.direction}${g.direction !== "maintain" ? ` ${Math.abs(g.lb_per_week)} lb/wk` : ""}`), h("b", { style: "font-size:15px" }, g.pace[0].toUpperCase() + g.pace.slice(1)), h("span", {}, g.maintenance_source)));
-  if (!r) return $("rvBody").replaceChildren(goalBox,
-    h("p", { class: "mute", style: "margin:0" }, "A short reading of the day: what you ate, your macros, hydration, and what it means for your goal."),
-    h("button", { type: "button", class: "btn", onclick: writeReview }, "Write my review"));
+  if (!S.entries.length) return $("rvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log something first, then review the day."));
+  const C = 2 * Math.PI * 27, col = R.score >= 75 ? "var(--green)" : R.score >= 60 ? "var(--lemon)" : "var(--peach)";
+  const ring = h("div", { class: "rvring", role: "img", "aria-label": `Day score ${R.score} of 100, ${R.band}` },
+    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
+  const row = (a, b, c) => h("div", { class: "rvrow" }, h("span", {}, a), h("span", { class: "rvval" }, b, c ? chip(c) : null));
+  const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
+  const row2 = (a, sub, c) => h("div", { class: "rvrow" }, h("span", {}, a, h("small", { class: "mute rvsub" }, sub)), c ? chip(c) : null);
+  const wkv = G.wk.perWeek;
+  const goalSec = h("section", { class: "dsec" }, h("h3", {}, `Goal · ${G.label}`),
+    row2("Today", `${sgn(G.bal)} kcal vs. ~${fmt(G.maint)} burn`, G.dayChip),
+    G.wkChip ? row2("Last 7 days", `≈ ${wkv > 0 ? "+" : wkv < 0 ? "−" : ""}${r1(Math.abs(wkv))} lb a week, from ${G.wk.n} logged days`, G.wkChip)
+      : row2("Last 7 days", `Needs 3 logged days (${G.wk.n} so far)`),
+    G.scale != null ? row2("Scale, last 4 weeks", `${G.scale > 0 ? "+" : G.scale < 0 ? "−" : ""}${r1(Math.abs(G.scale))} lb a week`) : null,
+    h("p", { class: "mute rvsmall" }, G.measured ? "Burn measured from your weigh-ins and logs." : "Burn estimated from your targets until Brimly has 2 weeks of weigh-ins."));
+  const macSec = h("section", { class: "dsec" }, h("h3", {}, "Macros"),
+    ...R.macros.map(m => h("div", { class: "rvrow" }, h("span", {}, m[0], h("small", { class: "mute" }, ` ${m[1]} / ${m[2]}`)), chip(m[3]))));
+  const H = R.hydration;
+  const hydSec = h("section", { class: "dsec" }, h("h3", {}, "Hydration"),
+    row(`${volTxt(H.total)} of ${volTxt(H.goal)} · ${H.pct}%`, "", H.chip), H.note ? h("p", { class: "mute rvsmall" }, H.note) : null);
+  const M = R.micros;
+  const micSec = M ? h("section", { class: "dsec" }, h("h3", {}, "Vitamins and minerals"),
+    row(`${M.met} of ${M.of} met`, "", M.met / M.of >= 0.8 ? ["g", "Good"] : M.met / M.of >= 0.5 ? ["a", "Partial"] : ["b", "Low"]),
+    M.low.length ? h("p", { class: "mute rvsmall" }, `Under 60%: ${M.low.join(", ")}.`) : null) : null;
+  const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
+    ...(R.forward.length ? R.forward.map(f => h("p", { class: "rvtext" }, h("b", {}, `${f.t}. `), f.x)) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
+  const ins = saved?.insight ? h("p", { class: "rvins" }, saved.insight) : null;
   $("rvBody").replaceChildren(...[
-    h("p", { class: "rvhead" }, r.headline || "Your day"), goalBox,
-    ...(r.sections || []).map(s => h("section", { class: "dsec" }, h("h3", {}, s.t), h("p", { class: "rvtext" }, s.x))),
-    r.tomorrow ? h("div", { class: "rvtom" }, h("b", {}, "Tomorrow: "), r.tomorrow) : null,
-    h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, `${r.local ? "Written by Brimly" : "Written with AI"} · ${new Date(r.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`),
-      h("button", { type: "button", class: "linkb", onclick: writeReview }, "Update with latest logs"))].filter(Boolean));
+    h("div", { class: "rvtop" }, ring, h("div", {}, h("div", { class: "rvband" }, R.band), h("p", { class: "rvverd" }, R.verdict))),
+    ins, goalSec, macSec, hydSec, micSec, fwd,
+    h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
+      ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
+      h("p", { class: "mute rvsmall" }, "90+ Excellent · 75–89 Strong · 60–74 Fair · 40–59 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
+    h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, saved?.at ? `Reviewed ${new Date(saved.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""),
+      h("button", { type: "button", class: "linkb", onclick: () => writeReview(true) }, "Update with latest logs"))].filter(Boolean));
 }
-async function writeReview() {
-  const x = reviewStats();
-  if (!S.entries.length) return say("Log something first, then review the day.");
-  say("Writing your review…");
-  let rv = null;
+// Saves the review (score, band and the optional AI line) with the day; the rest is rebuilt from the logs each time it opens.
+async function writeReview(fresh = false) {
+  if (!S.entries.length) return;
+  const R = buildReview(), prev = S.dayRow.review;
+  S.dayRow.review = { v: 2, at: new Date().toISOString(), score: R.score, band: R.band, insight: fresh ? null : prev?.v === 2 ? prev.insight ?? null : null };
+  saveDay(); renderReview(); renderRevPrompt();
+  if (S.dayRow.review.insight != null) return;
   try {
-    const { data, error } = await db.functions.invoke("food-search", { body: { review: x } });
-    if (!error && data?.review) rv = data.review;
-    else if (data?.error && !/not_configured/.test(data.error)) say(data.error);
+    const { data, error } = await db.functions.invoke("food-search", { body: { review: reviewStats(R) } });
+    const line = !error && data?.review ? String(data.review.insight ?? "").slice(0, 220) : /not_configured/.test(data?.error || "") ? "" : null;
+    if (line != null && S.dayRow.review) { S.dayRow.review.insight = line; saveDay(); if (line && !$("revSheet").hidden) renderReview(); }
   } catch {}
-  if (!rv) rv = localReview(x);
-  S.dayRow.review = { ...rv, at: new Date().toISOString(), stats: { kcal: x.eaten.kcal, balance: x.goal.energy_balance_kcal, pace: x.goal.pace } };
-  saveDay(); renderReview(); renderRevPrompt(); say();
 }
-function openReview() { renderReview(); openSheet("revSheet"); }
+function openReview() { renderReview(); openSheet("revSheet"); if (S.dayRow?.review?.v !== 2) writeReview(); }
 // The prompt: shows on Today in the evening once the day looks complete, and in the morning for yesterday. "Not now" hides it for that day.
 function renderRevPrompt() {
   const card = $("revCard"); if (!card) return;
@@ -2427,7 +2557,7 @@ function renderRevPrompt() {
   card.hidden = !show;
   if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
 }
-$("revGo").onclick = () => { openReview(); writeReview(); };
+$("revGo").onclick = () => openReview();
 $("revLater").onclick = () => { try { localStorage.setItem("brimly.revLater", S.day); } catch {} $("revCard").hidden = true; say("Okay. You can review any day from its Summary."); };
 
 /* ---------- Onboarding (new accounts): one question per screen, then your plan ----------
@@ -3997,6 +4127,51 @@ function fiberSplit(x) {
   const rs = Math.min(f - sol, Math.max(0, num(x.carbs) - f) * prof[2]); // resistant starch counts as insoluble fiber
   return { f, sol, ins: f - sol, rs, measured };
 }
+/* ---------- Sweeteners (estimate): one bar for the day's total ----------
+   Labels list which sweeteners a product has, not how much, so amounts come from typical levels for each kind of product.
+   The bar is the sum of each sweetener's share of its daily limit (ADI, mg per kg of body weight; the stricter of the US and EU values). */
+const SW_ADI = { aspartame: 40, acek: 15, sucralose: 5, saccharin: 5, steviol: 4 };
+const SW_KINDS = [ // [test, per, typical mg per unit, label]; per "can" = 355 ml of drink
+  [/\b(splenda)\b/i, "unit", { sucralose: 12 }, "sweetener packet"],
+  [/\b(equal|nutrasweet)\b/i, "unit", { aspartame: 37 }, "sweetener packet"],
+  [/\b(sweet'?n'? ?low|saccharin)\b/i, "unit", { saccharin: 36 }, "sweetener packet"],
+  [/\b(stevia|truvia|pure via|monk fruit sweetener)\b/i, "unit", { steviol: 4 }, "sweetener packet"],
+  [/\b(monster|red bull|celsius|bang|reign|ghost energy|c4 energy|alani|prime energy)\b/i, "can", { sucralose: 30, acek: 30 }, "energy drink", /\b(original|regular)\b/i],
+  [/\b(crystal light|mio|propel|gatorade zero|g zero|powerade zero|vitaminwater zero|lyte|liquid i\.?v\.? sugar free|water enhancer)\b/i, "can", { sucralose: 20, acek: 15 }, "zero-sugar drink"],
+  [/\b(diet (coke|pepsi|cola|soda|dr\.? ?pepper|sprite|mountain dew|ginger ale|root beer|7 ?up|rite))\b/i, "can", { aspartame: 180 }, "diet soda"],
+  [/\b(coke zero|pepsi (zero|max)|zero sugar|sprite zero|dr\.? ?pepper zero|fanta zero)\b/i, "can", { aspartame: 90, acek: 45 }, "zero-sugar soda"],
+  [/\b(protein (shake|powder|bar)|whey|isolate|premier protein|fairlife|core power|quest|pure protein|muscle milk|nurri|one bar|barebells|built bar|ghost protein|oikos pro|ratio)\b/i, "unit", { sucralose: 30, acek: 15 }, "protein product"],
+  [/\b(light|lite|triple zero|zero sugar|no sugar added)\b.*\b(yogurt|ice cream|pudding)\b|\b(yogurt|ice cream|pudding)\b.*\b(light|lite|zero)\b/i, "unit", { sucralose: 10, acek: 5 }, "light dessert or yogurt"],
+  [/\b(sugar[- ]free|sf|zero sugar)\b.*\b(gum|candy|syrup|jell-?o|creamer|mints?)\b|\b(gum)\b/i, "unit", { aspartame: 6, acek: 3, sucralose: 3 }, "sugar-free gum, syrup or candy"],
+  [/\b(sugar[- ]free|zero sugar|diet)\b/i, "unit", { sucralose: 15 }, "sugar-free product"],
+];
+function swOf(x) {
+  const n = String(x.name || "");
+  for (const [re, per, mg, label, skip] of SW_KINDS) {
+    if (!re.test(n) || (skip && skip.test(n))) continue;
+    let k = 1; const m = n.match(/×\s?([\d.]+)/);
+    if (per === "can") { const ml = mlIn(n) || drinkFluid(x)?.ml || 0; k = ml > 0 ? ml / 355 : (m ? num(m[1]) : 1); }
+    else if (m) k = num(m[1]);
+    return { label, k, mg: Object.fromEntries(Object.entries(mg).map(([a, v]) => [a, v * k])) };
+  }
+  return null;
+}
+function sweetStats() {
+  const kg = (num(S.weights?.at(-1)?.pounds) || 170) * 0.4536, rows = (S.entries || []).map(x => ({ x, s: swOf(x) })).filter(r => r.s);
+  const load = rows.map(r => ({ ...r, pct: Object.entries(r.s.mg).reduce((a, [t, v]) => a + v / (SW_ADI[t] * kg), 0) * 100 }));
+  return { rows: load, pct: load.reduce((a, r) => a + r.pct, 0), kg };
+}
+function renderSweet() {
+  const c = $("swCard"); if (!c) return;
+  const st = sweetStats(); c.hidden = !st.rows.length; if (!st.rows.length) return;
+  const p = Math.round(st.pct), col = p >= 100 ? "var(--peach)" : p >= 80 ? "var(--lemon)" : "var(--green)";
+  $("swSum").textContent = `~${p}% of a cautious daily limit · estimate`;
+  $("swBar").replaceChildren(h("i", { style: `width:${Math.min(100, p)}%;background:${col}` }));
+  $("swBar").setAttribute("aria-label", `Sweeteners about ${p} percent of a cautious daily limit`);
+  $("swBody").replaceChildren(...[
+    ...[...st.rows].sort((a, b) => b.pct - a.pct).map(r => h("div", { class: "frow" }, h("span", {}, splitEntry(r.x.name).name, h("small", { class: "mute" }, ` · ${r.s.label}`)), h("b", {}, `~${Math.max(1, Math.round(r.pct))}%`))),
+    h("p", { class: "mute", style: "margin:0;font-size:12px" }, `Labels don’t say how much sweetener a product has, so these are typical amounts for each kind of product, compared with each sweetener’s daily limit for your weight (${Math.round(st.kg)} kg) and added together. Treat it as a rough guide.`)]);
+}
 let fibOpenInit = false;
 function renderFiber() {
   const e = [...S.entries, ...suppRows().filter(x => num(x.micros.fiber) > 0)], fib = NUTS[0], goal = nutTarget(fib);
@@ -4029,7 +4204,7 @@ function renderFiber() {
 function renderNutrients() {
   const food = S.entries, sup = suppRows(), e = [...food, ...sup], withData = e.filter(x => x.micros && NUTS.some(n => n[0] !== "fiber" && x.micros[n[0]] !== undefined)), t = addMicros(e);
   const sod = LIM()[0], vits = NUTS.filter(n => n[0] !== "fiber");
-  renderFiber();
+  renderFiber(); renderSweet();
   const hit = vits.filter(n => (t[n[0]] || 0) >= nutTarget(n)).length;
   $("nutSum").textContent = !e.length ? "Vitamins and minerals: log food to see them"
     : !withData.length ? "Filling in…"
