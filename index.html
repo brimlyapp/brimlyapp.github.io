@@ -754,6 +754,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .onbrim{display:flex;align-items:center;gap:14px;margin-bottom:2px}.onbrim p{margin:0;background:var(--card);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4}
 .celeflip{--brR:#fff}.celeflip>.brimlet{position:absolute;left:14px;top:50%;transform:translateY(-50%);height:82%;aspect-ratio:120/112;width:auto!important}.celeflip>.brimlet svg{height:100%;width:100%}
 .nrow .celeflip>.brimlet{left:8px;height:94%}
+#tour{position:fixed;inset:0;z-index:120;cursor:pointer}
+.tourhole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px rgba(4,10,18,.72),0 0 0 3px var(--green);transition:top .35s,left .35s,width .35s,height .35s}
+.tourbub{position:absolute;display:flex;align-items:center;gap:12px;background:var(--solid);color:var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.tourbub p{margin:0;font:600 17px/1.35 Outfit,sans-serif}.tourdots{display:flex;gap:5px;margin-top:8px}.tourdots i{width:18px;height:4px;border-radius:2px;background:var(--track)}.tourdots i.on{background:var(--green)}
+.tourskip{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;height:44px;padding:0 18px;border-radius:22px;background:var(--solid);color:var(--ink);font:600 15px Outfit,sans-serif;border:1px solid var(--line)}
+#weighCard{justify-content:space-between;flex-wrap:wrap;row-gap:10px;padding:12px 16px}#weighCard>div:first-child{flex:1 1 240px}.weighbtns{flex-direction:row!important;align-items:center;gap:12px!important;flex:none}.weighbtns .btn{height:40px;padding:0 14px}
+.wtips{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.tourhole{transition:none}}
+.barcard{padding:0;gap:0}.barcard>summary{border-radius:21px}.barcard[open]>summary{border-radius:21px 21px 0 0}
+.barcard>summary,.barbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:14px 20px;text-align:left;list-style:none;cursor:pointer}
+.barcard>summary::-webkit-details-marker{display:none}.barcard>summary::marker{content:""}
+.barcard>summary{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 88%,#fff),var(--green));color:var(--on)}.barcard>summary .msum{color:inherit;opacity:.88}
+.barcard>form{padding:18px 20px}
+.barbtn{border-radius:22px;background:var(--card);border:1px solid var(--hair);box-shadow:var(--elev);color:var(--link)}.barbtn .msum{color:var(--mute)}
+.barcard .nchev,.barbtn .nchev{flex:none;width:10px;height:10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.barcard[open] .nchev{transform:rotate(225deg);margin-top:4px}.barbtn .nchev{transform:rotate(-45deg);margin-top:0}
 .celehost{position:relative}
 .celeflip{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--green);color:var(--on);border-radius:14px;pointer-events:none;animation:flipin .45s cubic-bezier(.2,.8,.2,1) both;backface-visibility:hidden}
 .wcard.celehost>.celeflip{border-radius:inherit}
@@ -987,6 +1002,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </div>
   <div class="tcol tmid">
   <section id="brimCard" class="brimcard" aria-label="Brimlet" hidden></section>
+  <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
   <button type="button" class="mtodayh" id="mChipsToggle" aria-expanded="true" aria-controls="mealChips"><b>Meals today</b><span class="mute" id="mChipsHint">Choose which meals to show</span>
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
@@ -1007,7 +1023,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="tmac" id="tMac"></div>
   </div>
   <div id="weekBanner" class="wkban" hidden></div>
-  <section id="coachCard" class="ncard revcard" aria-label="Getting started" hidden></section>
+  <section id="coachCard" class="ncard revcard" aria-label="Your first day" hidden></section>
   <section id="revCard" class="ncard revcard" aria-label="Daily review" hidden>
     <div class="revrow"><span class="revico" aria-hidden="true">🌙</span><div style="flex:1;min-width:0"><b id="revTitle">Your day is ready for a review</b><div class="mute" id="revSub" style="font-size:13px">About a minute: intake, macros, hydration and your goal.</div></div></div>
     <div class="supbtns"><button type="button" class="btn" id="revGo">Review</button><button type="button" class="btn alt" id="revLater">Not now</button></div>
@@ -1124,6 +1140,12 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <form id="wForm" class="row"><input id="wIn" inputmode="decimal" placeholder="Today's weight (lb)" aria-label="Today's weight in pounds"><button class="btn" style="flex:none">Log weight</button></form>
     <p class="mute" style="margin:0">One weight per day. Logging again today replaces it.</p>
   </section>
+  <section class="card">
+    <label>Remind me to weigh in<select id="wEvery"></select></label>
+    <div><b style="font:600 16px Outfit,sans-serif">For a number you can trust</b>
+      <ul class="wtips"><li>Weigh in the morning, on an empty stomach, after using the bathroom.</li><li>Use the same scale, in the same kind of clothing.</li><li>A few pounds up or down from day to day is mostly water. The trend over weeks is what counts.</li></ul></div>
+    <p class="mute" style="margin:0;font-size:13px">The reminder shows on Today when a weigh-in is due.</p>
+  </section>
   <section class="card" aria-label="Recent weights"><h2 style="font-size:19px">Recent weights</h2><ul class="hist" id="wHist"></ul></section>
 </section>
 
@@ -1235,12 +1257,11 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
       <option value="m">Men 19 to 50 (recommended amounts)</option>
       <option value="f">Women 19 to 50 (recommended amounts)</option></select></label>
     <button type="button" class="btn soft" data-go="nutr">Customize each nutrient and limit ›</button>
-    <button type="button" class="linkb" style="align-self:flex-start" onclick="startOnboarding(true)">Walk me through my plan again</button>
     <label>Daily fluid goal (fl oz from all drinks)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
     <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
-    <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat, added sugars and cholesterol are limits to stay under.</p>
+    <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat and added sugars are limits to stay under.</p>
   </section>
-  <details class="card" id="xBox">
+  <details class="card barcard" id="xBox">
     <summary><span class="ntop"><b>Calculate my targets</b><span class="msum">Based on your body, daily movement and training</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <form id="xForm" class="stack xform">
       <div class="ugrp" role="group" aria-label="Units" id="xUnits"><button type="button" data-u="imperial">lb · ft · in</button><button type="button" data-u="metric">kg · cm</button></div>
@@ -1275,6 +1296,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     </form>
     <p class="mute" style="margin:0;font-size:13px">A starting point. After 2–3 weeks, compare with your weight trend in Insights and adjust.</p>
   </details>
+  <button type="button" class="barbtn" onclick="startOnboarding(true)"><span class="ntop"><b>Walk me through my plan again</b><span class="msum">Brimlet asks a few questions and sets everything for you</span></span><span class="nchev" aria-hidden="true"></span></button>
   <section class="card xplan" id="xOut" hidden aria-live="polite"></section>
 </section>
 
@@ -1458,7 +1480,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-62";
+const APP_VERSION = "2026.12.22-63";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2220,7 +2242,7 @@ async function loadRecent() {
 }
 async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My foods", error); S.foods = data; renderFoods(); }
 async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
-async function loadWeights() { const { data, error } = await readOr(db.from("weights").select("*").gte("weighed_on", addDays(todayStr(), -120)).order("weighed_on"), d => C.weights = d, () => C.weights); if (error) return fail("Couldn’t load weights", error); S.weights = overlay(data, "weights", () => true, "weighed_on").sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1); renderProgress(); renderWeight(); }
+async function loadWeights() { const { data, error } = await readOr(db.from("weights").select("*").gte("weighed_on", addDays(todayStr(), -120)).order("weighed_on"), d => C.weights = d, () => C.weights); if (error) return fail("Couldn’t load weights", error); S.weights = overlay(data, "weights", () => true, "weighed_on").sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1); renderProgress(); renderWeight(); renderWeigh(); }
 async function loadTargets() {
   const { data, error } = await readOr(db.from("profiles").select("*"), d => C.profiles = d, () => C.profiles);
   if (error) return fail("Couldn’t load targets", error);
@@ -2543,8 +2565,6 @@ function renderDaySummary(target = $("dsBody")) {
   const mealSec = meals.length ? sec("Meals", ...meals.map(({ m, list }) => { const k = list.reduce((a, x) => a + num(x.calories), 0), p = list.reduce((a, x) => a + num(x.protein), 0);
     return row(`${m} (${list.length})`, `${fmt(Math.round(k))} kcal · ${r1(p)} g P`, ["", `${mE(k)}%`]); })) : null;
   // top foods
-  const top = (k, unit) => [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 3).map(x => row(splitEntry(x.name).name, `${k === "calories" ? fmt(Math.round(num(x[k]))) : r1(num(x[k]))} ${unit}`));
-  const topSec = e.length ? sec("Biggest contributors", h("div", { class: "mute", style: "font-size:12px" }, "Calories"), ...top("calories", "kcal"), h("div", { class: "mute", style: "font-size:12px" }, "Protein"), ...top("protein", "g")) : null;
   // quality
   const pq = proteinQuality(e), gl = e.map(glOf).filter(v => v != null), glDay = gl.reduce((a, b) => a + b, 0);
   const qual = e.length ? sec("Food quality",
@@ -2584,12 +2604,11 @@ function renderDaySummary(target = $("dsBody")) {
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
   const rr = reviewReady();
-  const rvBtn = !e.length ? null : !rr.ok ? h("div", { class: "rvlock" }, h("span", { "aria-hidden": "true" }, "🌙"), h("span", {}, reviewLockText(rr))) : h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band === "Strong" ? "Good" : S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
-  target.replaceChildren(...[rvBtn, cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
+  const rvBtn = !e.length ? null : !rr.ok ? h("div", { class: "rvlock" }, h("span", { "aria-hidden": "true" }, "🌙"), h("span", {}, reviewLockText(rr))) : h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? (R => `Your review · ${R.score}, ${R.band}`)(buildReview()) : S.dayRow?.review ? "Read your review" : "Review this day");
+  target.replaceChildren(...[rvBtn, cal, mealSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
 function openDay() {
   renderDaySummary(); openSheet("daySheet");
-  try { const c = JSON.parse(localStorage.getItem("brimly.coach") || "null"); if (c?.on && !c.summary) { localStorage.setItem("brimly.coach", JSON.stringify({ ...c, summary: true })); renderCoach(); } } catch {}
 }
 $("sumChip").onclick = openDay;
 $("dayTitle").onclick = openDay;
@@ -2611,7 +2630,18 @@ function goalMath(kcal) {
 const lbTxt = v => { const a = Math.abs(v); return `${a === 0.5 ? "½" : a === 0.25 ? "¼" : r1(a)} lb`; };
 const goalLabel = r => r < -0.05 ? `Lose ${lbTxt(r)} a week` : r > 0.05 ? `Gain ${lbTxt(r)} a week` : "Maintain your weight";
 const lerp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return pts.at(-1)[1]; };
-const REV_BANDS = [[85, "Excellent"], [70, "Good"], [55, "Fair"], [40, "Off pace"], [0, "Rough day"]];
+// How strict the review is. "lite" is generous on purpose: doing the main things right should feel good. A tighter set can be added for Pro.
+// Curves are [share of target, points 0-1]. Never eased: the fat floor, very deep deficits, and what counts as hitting a goal (100%).
+const GRADE_LITE = {
+  bands: [[80, "Excellent"], [65, "Good"], [50, "Fair"], [35, "Getting there"], [0, "Tough day"]],
+  toward: [[400, 1], [1000, 0.35]], away: [[300, 1], [800, 0.1]], // kcal from plan
+  protein: [[0.3, 0.2], [0.5, 0.5], [0.65, 0.8], [0.8, 1]], fiber: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.7, 1]], fluids: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.75, 1]],
+  proteinShare: 0.4,
+  micros: 0.65, // share of a nutrient's target that earns full points
+  rate: { kcal: [0.15, 0.25, 0.4], protein: [0.85, 0.7, 0.5], fiber: [0.8, 0.6, 0.4], fluids: [0.8, 0.65, 0.4], cap: [1.3, 1.8], micros: [0.6, 0.4, 0.25] }, // Great, Good, Fair
+  onTrack: { day: 250, week: 0.35 }, suggest: { protein: 0.85, fiber: 0.8, fluids: 0.7, kcal: 400 },
+};
+const GR = GRADE_LITE, REV_BANDS = GR.bands;
 // Good sources, with USDA amounts per common serving. Used in "Going forward".
 const REV_SRC = {
   protein: ["chicken breast (35 g per 4 oz cooked)", "Greek yogurt (17 g per ¾ cup)", "canned tuna (20 g per 3 oz)", "cottage cheese (12 g per ½ cup)"],
@@ -2659,26 +2689,27 @@ function buildReview() {
   const parts = [];
   // Eased so a sensible day scores well: going a little further toward your goal costs little; drifting away costs more.
   const toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0);
-  parts.push({ k: "goal", label: "Goal pace", w: 30, s: toward ? lerp(Math.abs(g.diff), [[300, 1], [1000, 0.2]]) : lerp(Math.abs(g.diff), [[250, 1], [700, 0]]) });
-  if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: lerp(P / num(T.protein), [[0.4, 0.1], [0.6, 0.45], [0.75, 0.75], [0.9, 1]]) });
-  if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: lerp(fib / fibT, [[0, 0], [0.3, 0.15], [0.6, 0.6], [0.85, 1]]) });
-  if (fx.goal) parts.push({ k: "hydration", label: "Hydration", w: 15, s: Math.min(1, lerp(hyd, [[0, 0], [0.3, 0.15], [0.6, 0.6], [0.9, 1]]) + Math.min(0.1, ex * 0.05)) });
+  parts.push({ k: "goal", label: "Goal pace", w: 30, s: lerp(Math.abs(g.diff), toward ? GR.toward : GR.away) });
+  const pShare = kcal > 0 ? P * 4 / kcal : 0, pTop = pShare >= GR.proteinShare; // 40% of calories or more from protein is Excellent, whatever the gram target
+  if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: pTop ? 1 : lerp(P / num(T.protein), GR.protein) });
+  if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: lerp(fib / fibT, GR.fiber) });
+  if (fx.goal) parts.push({ k: "hydration", label: "Hydration", w: 15, s: Math.min(1, lerp(hyd, GR.fluids) + Math.min(0.1, ex * 0.05)) });
   let q = 10, qn = 0;
-  if (t.added_sugar !== undefined) { qn++; if (num(t.added_sugar) > lim[2][3]) q -= num(t.added_sugar) > lim[2][3] * 1.2 ? 3 : 1; }
-  if (t.sat_fat !== undefined) { qn++; if (num(t.sat_fat) > lim[1][3]) q -= 2; }
-  if (t.sodium !== undefined) { qn++; if (na.flag) q -= 2; }
+  if (t.added_sugar !== undefined) { qn++; if (num(t.added_sugar) > lim[2][3]) q -= num(t.added_sugar) > lim[2][3] * 1.5 ? 3 : 1; }
+  if (t.sat_fat !== undefined) { qn++; if (num(t.sat_fat) > lim[1][3]) q -= num(t.sat_fat) > lim[1][3] * 1.25 ? 2 : 1; }
+  if (t.sodium !== undefined) { qn++; if (na.flag) q -= 1; }
   if (qn) parts.push({ k: "quality", label: "Food quality", w: 10, s: Math.max(0, q) / 10 });
-  if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / (nutTarget(n) * 0.8)), 0) / vits.length });
+  if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / (nutTarget(n) * GR.micros)), 0) / vits.length });
   const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.w * p.s, 0) / W * 100);
   const band = REV_BANDS.find(b => score >= b[0])[1];
   // --- goal block
   const wk = weekBalance(g.maint), diff = g.diff, lose = g.word === "lose", gain = g.word === "gain";
-  const dayChip = Math.abs(diff) <= 150 ? ["g", "On track"]
+  const dayChip = Math.abs(diff) <= GR.onTrack.day ? ["g", "On track"]
     : lose ? (g.bal > 0 ? ["b", "Surplus"] : diff < -600 ? ["a", "Deeper than planned"] : diff < 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : gain ? (g.bal < 0 ? ["b", "Deficit"] : diff > 600 ? ["a", "Bigger surplus"] : diff > 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : ["a", diff > 0 ? "Above maintenance" : "Below maintenance"];
   const wkChip = wk.perWeek == null ? null : (() => { const d = wk.perWeek - g.rate;
-    if (Math.abs(d) <= 0.25) return ["g", "On track"];
+    if (Math.abs(d) <= GR.onTrack.week) return ["g", "On track"];
     if (lose) return wk.perWeek > 0 ? ["b", "Gaining"] : d < -0.5 ? ["a", "Faster than planned"] : d < 0 ? ["g", "Ahead"] : ["a", "Behind"];
     if (gain) return wk.perWeek < 0 ? ["b", "Losing"] : d > 0.5 ? ["a", "Faster than planned"] : d > 0 ? ["g", "Ahead"] : ["a", "Behind"];
     return ["a", d > 0 ? "Trending up" : "Trending down"]; })();
@@ -2688,18 +2719,18 @@ function buildReview() {
   const macros = [];
   // One rating scale everywhere: Great (on the mark), Good (almost there), Fair, Low. An optional short note explains it.
   const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
-  const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * 1.2 ? 1 : v <= L * 1.6 ? 2 : 3;
+  const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * GR.rate.cap[0] ? 1 : v <= L * GR.rate.cap[1] ? 2 : 3;
   const dev = kc ? Math.abs(kcal - kc) / kc : 0;
-  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(dev <= 0.12 ? 0 : dev <= 0.22 ? 1 : dev <= 0.35 ? 2 : 3, dev > 0.12 ? (kcal > kc ? "over target" : "under target") : "")]);
-  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, RT(up(P / pc, 0.9, 0.75, 0.6), P > pc * 1.05 ? "over is fine" : "")]);
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - GR.rate.kcal.filter(x => dev <= x).length, dev > GR.rate.kcal[0] ? (kcal > kc ? "over target" : "under target") : "")]);
+  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, pTop ? ["g", "Excellent", `${Math.round(pShare * 100)}% of your calories`] : RT(up(P / pc, ...GR.rate.protein), `${Math.round(pShare * 100)}% of your calories`)]);
   if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
-  if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.85 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
-  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, 0.9, 0.7, 0.5))]);
+  if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.75 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
+  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, ...GR.rate.fiber))]);
   if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over the limit" : "")]); }
   if (t.sat_fat !== undefined) { const v = num(t.sat_fat), L = lim[1][3]; macros.push(["Saturated fat", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over your limit" : "")]); }
   if (t.sodium !== undefined) macros.push(["Sodium", `${fmt(Math.round(na.na))} mg`, `under ${fmt(lim[0][3])} mg`, !na.over ? RT(0) : !na.flag ? RT(1, "over, but fine with your hydration and potassium") : RT(na.na > lim[0][3] * 1.5 ? 3 : 2, "over, with low fluids or potassium")]);
   // --- hydration
-  const hydChip = RT(up(hyd, 0.9, 0.75, 0.5));
+  const hydChip = RT(up(hyd, ...GR.rate.fluids));
   const hydNote = [drinks.length ? `${drinks.length} ${drinks.length === 1 ? "drink" : "drinks"} logged` : null, ex ? `${ex} rated Excellent` : null, lowD ? `${lowD} with alcohol` : null].filter(Boolean).join(", ");
   const hydration = { total: fx.total, goal: fx.goal, pct: Math.round(hyd * 100), chip: hydChip, note: hydNote };
   // --- vitamins and minerals
@@ -2708,12 +2739,12 @@ function buildReview() {
   // --- going forward: the 1-3 biggest gaps or excesses, with sources and a food you already eat
   const gaps = [];
   const gap = (key, label, val, target, unit, wt) => gaps.push({ key, sev: (1 - val / target) * wt, label, val, target, unit });
-  if (pc && P < pc * 0.95) gap("protein", "Protein", P, pc, "g", 1.5);
-  if (fibT && fib < fibT * 0.9) gap("fiber", "Fiber", fib, fibT, "g", 1.2);
-  if (fx.goal && hyd < 0.8) gaps.push({ key: "hydration", sev: (1 - hyd) * 1.0 });
+  if (pc && !pTop && P < pc * GR.suggest.protein) gap("protein", "Protein", P, pc, "g", 1.5);
+  if (fibT && fib < fibT * GR.suggest.fiber) gap("fiber", "Fiber", fib, fibT, "g", 1.2);
+  if (fx.goal && hyd < GR.suggest.fluids) gaps.push({ key: "hydration", sev: (1 - hyd) * 1.0 });
   low.forEach(n => gap(n[0], n[1], num(t[n[0]]), nutTarget(n), n[2], 0.5));
   if (fc && F < fl) gaps.push({ key: "fat", sev: (1 - F / fl) * 1.0 });
-  if (Math.abs(g.diff) > 300) gaps.push({ key: "kcal", sev: Math.min(1, Math.abs(g.diff) / 600) * 0.7 });
+  if (Math.abs(g.diff) > GR.suggest.kcal) gaps.push({ key: "kcal", sev: Math.min(1, Math.abs(g.diff) / 600) * 0.7 });
   const topSrc = k => [...e].map(x => [splitEntry(x.name).name, num(x.micros?.[k])]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
   if (t.added_sugar !== undefined && num(t.added_sugar) > lim[2][3]) gaps.push({ key: "added_sugar", sev: num(t.added_sugar) / lim[2][3] - 0.7, val: num(t.added_sugar), lim: lim[2][3], src: topSrc("added_sugar") });
   if (t.sat_fat !== undefined && num(t.sat_fat) > lim[1][3]) gaps.push({ key: "sat_fat", sev: num(t.sat_fat) / lim[1][3] - 0.8, val: num(t.sat_fat), lim: lim[1][3], src: topSrc("sat_fat") });
@@ -2736,9 +2767,10 @@ function buildReview() {
   });
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
-  const goalBit = gp.s >= 0.75 ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
-  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : score >= 70 ? ` Next to build on: ${weak.label.toLowerCase()}.` : ` ${weak.label} held you back.`;
-  const plus = gp.s < 0.8 && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
+  const near = Math.abs(g.diff) <= GR.onTrack.day || (toward && Math.abs(g.diff) <= 600); // generous scoring never turns an off-plan day into "on track"
+  const goalBit = near ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
+  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : score >= 50 ? ` Next to build on: ${weak.label.toLowerCase()}.` : ` ${weak.label} held you back.`;
+  const plus = !near && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
   return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
 }
 // Kept for the AI line: a compact set of numbers to look for patterns in.
@@ -2753,7 +2785,7 @@ function renderReview() {
   const d = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   $("rvTitle").textContent = `Daily review · ${d}`;
   if (!S.entries.length) return $("rvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log something first, then review the day."));
-  const C = 2 * Math.PI * 27, col = R.score >= 70 ? "var(--green)" : R.score >= 55 ? "var(--lemon)" : "var(--peach)";
+  const C = 2 * Math.PI * 27, col = R.score >= 65 ? "var(--green)" : R.score >= 50 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
   const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
     svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(x => x[3] > 0 && x[2] >= x[3]) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
@@ -2774,7 +2806,7 @@ function renderReview() {
     row(`${volTxt(H.total)} of ${volTxt(H.goal)} · ${H.pct}%`, "", H.chip), H.note ? h("p", { class: "mute rvsmall" }, H.note) : null);
   const M = R.micros;
   const micSec = M ? h("section", { class: "dsec" }, h("h3", {}, "Vitamins and minerals"),
-    row(`${M.met} of ${M.of} met`, "", [["g", "Great"], ["g2", "Good"], ["a", "Fair"], ["b", "Low"]][(r => r >= 0.7 ? 0 : r >= 0.5 ? 1 : r >= 0.3 ? 2 : 3)(M.met / M.of)]),
+    row(`${M.met} of ${M.of} met`, "", [["g", "Great"], ["g2", "Good"], ["a", "Fair"], ["b", "Low"]][3 - GR.rate.micros.filter(x => M.met / M.of >= x).length]),
     M.low.length ? h("p", { class: "mute rvsmall" }, `Under 50%: ${M.low.join(", ")}.`) : null) : null;
   const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
     ...(R.forward.length ? R.forward.map(f => h("div", { class: "rvitem" }, h("h4", {}, f.t), ...f.x.map(l => h("p", { class: "rvtext" }, l)))) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
@@ -2784,7 +2816,7 @@ function renderReview() {
     ins, goalSec, macSec, hydSec, micSec, fwd,
     h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
       ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
-      h("p", { class: "mute rvsmall" }, "85+ Excellent · 70–84 Good · 55–69 Fair · 40–54 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
+      h("p", { class: "mute rvsmall" }, "80+ Excellent · 65–79 Good · 50–64 Fair · 35–49 Getting there · under 35 Tough day. Parts without data are left out and the rest scaled to 100.")),
     h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, saved?.at ? `Reviewed ${new Date(saved.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""),
       h("button", { type: "button", class: "linkb", onclick: () => writeReview(true) }, "Update with latest logs"))].filter(Boolean));
 }
@@ -2960,12 +2992,12 @@ const OB_SUPPS = [
 const obHas = x => (S.supps || []).some(sp => x[4].test(sp.name));
 const obOther = a => String(a.other || "").split(/[,\n]/).map(x => x.trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).slice(0, 8);
 const OB_STEPS = [
-  { id: "level", q: "Welcome to Brimly. How familiar are you with tracking food?", why: "We’ll keep things simple or skip the basics, depending on your answer.", ok: a => !!a.level,
+  { id: "level", q: "Welcome to Brimly. How familiar are you with tracking food?", why: "New to this? We’ll explain as we go. Done it before? We’ll keep it quick.", ok: a => !!a.level,
     body: a => h("div", { class: "onbopts" }, opt("New to this", "Walk me through it, with short explanations", a.level === "new", () => obSet({ level: "new" }, true)),
       opt("I’ve tracked before", "Keep it quick; I know calories and macros", a.level === "familiar", () => obSet({ level: "familiar" }, true))) },
   { id: "sex", q: "What’s your sex?", why: "Men and women burn energy differently and need different amounts of some nutrients, like iron and fiber.", ok: a => !!a.sex,
     body: a => h("div", { class: "onbgrid" }, opt("Male", "", a.sex === "m", () => obSet({ sex: "m" }, true)), opt("Female", "", a.sex === "f", () => obSet({ sex: "f" }, true))) },
-  { id: "age", q: "How old are you?", why: "Your resting burn slowly drops with age.", ok: a => num(a.age) >= 13 && num(a.age) <= 100,
+  { id: "age", q: "How old are you?", why: "Your body burns a little less at rest as you get older.", ok: a => num(a.age) >= 13 && num(a.age) <= 100,
     body: a => h("input", { type: "number", inputmode: "numeric", min: "13", max: "100", placeholder: "Age", value: a.age ?? "", oninput: e => obSet({ age: e.target.value }), "aria-label": "Age" }) },
   { id: "body", q: "Your height and weight", why: "These set your calorie, protein and fluid goals. Today’s weight becomes your first weigh-in.", ok: a => obBody(a).lb > 60 && obBody(a).inch > 36,
     body: a => { const met = UNITS === "metric"; return h("div", { class: "stack", style: "gap:12px" },
@@ -2983,15 +3015,15 @@ const OB_STEPS = [
     body: a => h("div", { class: "onbopts" }, ...[["sit", "Mostly sitting", "Desk, driving, studying"], ["mixed", "Some standing and walking", "Teaching, retail, errands"], ["feet", "On my feet most of the day", "Nursing, service, warehouse"], ["labor", "Physical work", "Construction, moving, farm"]].map(([v, l, sub]) => opt(l, sub, a.job === v, () => obSet({ job: v }, true)))) },
   { id: "steps", q: "About how many steps a day?", why: "Your phone or watch may show this. A rough guess is fine.", ok: a => a.steps != null,
     body: a => h("div", { class: "onbgrid" }, ...[["", "I don’t know"], ["3500", "Under 5,000"], ["6250", "5,000–7,500"], ["8750", "7,500–10,000"], ["11250", "10,000–12,500"], ["13750", "12,500–15,000"], ["17000", "15,000+"]].map(([v, l]) => opt(l, "", a.steps === v, () => obSet({ steps: v }, true)))) },
-  { id: "lift", q: "Do you lift weights?", why: "Training changes how much you burn and how much protein helps.", ok: a => a.lift != null,
+  { id: "lift", q: "Do you lift weights?", why: "Lifting burns extra energy, and your muscles need more protein to recover.", ok: a => a.lift != null,
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v }, true)))) },
-  { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long brisk walks count.", ok: a => a.car != null,
+  { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long, brisk walks all count.", ok: a => a.car != null,
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
-  { id: "meals", q: "When do you usually eat?", why: "Today will show these meals. Others are one tap away when you need them.", ok: a => (a.meals || []).length > 0,
+  { id: "meals", q: "When do you usually eat?", why: "Your Today screen will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
     body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, m); return b; })) },
-  { id: "bed", q: "When do you usually go to bed?", why: "Brimly uses it for your supplement reminder and to offer a short review of your day in the evening.", ok: () => true,
+  { id: "bed", q: "When do you usually go to bed?", why: "This sets the time for your supplement reminder.", ok: () => true,
     body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
-  { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, Brimly gives you a quick checklist and counts them toward your nutrients.", ok: a => a.supps != null,
+  { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, you’ll get a quick daily checklist, and they’ll count toward your nutrients.", ok: a => a.supps != null,
     body: a => h("div", { class: "onbgrid" }, opt("Yes", "Pick them next", a.supps === true, () => obSet({ supps: true }, true)), opt("No", "", a.supps === false, () => obSet({ supps: false }, true))) },
   { id: "suppick", q: "Which ones do you take?", why: "Tap all that apply. These are common doses; you can change yours later in Menu → Supplements.", when: a => a.supps === true, ok: a => (a.pick || []).length > 0 || obOther(a).length > 0 || OB_SUPPS.some(obHas),
     body: a => h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbgrid" }, ...OB_SUPPS.map(x => { const had = obHas(x), on = (a.pick || []).includes(x[0]);
@@ -3069,6 +3101,7 @@ function startOnboarding(fresh = false) {
 }
 async function obFinish() {
   if (OB.busy) return; OB.busy = true;
+  let again = false; try { again = localStorage.getItem("brimly.onbDone") === "1"; } catch {}
   const a = OB.a, P = OB.plan || obPlan(), b = obBody(a);
   $("onbNext").disabled = true; $("onbNext").textContent = "Saving…";
   const t = { calories: P.cal, protein: P.protein, carbs: P.carbs, fat: P.fat };
@@ -3086,7 +3119,7 @@ async function obFinish() {
     localStorage.setItem("brimly.goalRate", String(a.rate));
     localStorage.setItem("brimly.rem", JSON.stringify({ ...remState(), at: a.bed || "22:30" }));
     localStorage.setItem("brimly.onbDone", "1"); localStorage.removeItem("brimly.onb");
-    if (onbNew()) localStorage.setItem("brimly.coach", JSON.stringify({ on: true, summary: false }));
+    localStorage.removeItem("brimly.coach"); if (onbNew() && !again) localStorage.setItem("brimly.first", JSON.stringify({ day: todayStr() }));
   } catch {}
   GOAL_RATE = String(a.rate);
   if (b.lb > 0) await write({ t: "weights", op: "upsert", row: { user_id: S.uid, weighed_on: todayStr(), pounds: Math.round(b.lb * 10) / 10 }, conflict: "user_id,weighed_on" });
@@ -3105,21 +3138,75 @@ async function obFinish() {
     await loadSupps();
   }
   if (bad) fail("Couldn’t save every supplement", bad);
-  if (a.supps && S.supps.length) { show("today"); renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); }
-  else { show("today"); say(onbNew() ? "You’re set. Start by searching for something you ate today." : `Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`); }
+  const list = () => { if (!a.supps || !S.supps.length) return false; renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); return true; };
+  show("today");
+  if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); });
+  if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
 }
-// First steps for people new to tracking: three small checks on Today that tick themselves off.
+/* ---------- Show me around: five short highlights on Today (about 10 seconds) for people new to tracking ----------
+   Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. */
+const TOUR = [
+  [".tsum", "Your calories and macros add up here."],
+  ["#find", "Add food here: type, speak or scan."],
+  ["#meals > :first-child", "Or tap + to add straight to a meal."],
+  ["#fluCard", "Track your drinks here. One tap adds water."],
+  ["#nutCard,#fibCard", "Vitamins, minerals and fiber fill in on their own."],
+];
+let tourT = 0;
+function startTour(done = () => {}) {
+  show("today"); if (S.day !== todayStr()) { S.day = todayStr(); loadEntries(); loadDay(); }
+  $("tour")?.remove(); clearTimeout(tourT);
+  const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false;
+  const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
+  const bub = h("div", { class: "tourbub" }, brimletOn() ? brimlet("hello", 0.6, 62) : null, h("div", {}, text, dots));
+  const end = () => { if (over) return; over = true; clearTimeout(tourT); el.remove(); removeEventListener("keydown", key); scrollTo(0, 0); done(); };
+  const el = h("div", { id: "tour", role: "dialog", "aria-label": "Show me around", onclick: e => { if (!e.target.closest(".tourskip")) next(); } }, hole, bub, h("button", { type: "button", class: "tourskip", onclick: end }, "Skip"));
+  const key = e => { if (e.key === "Escape") end(); };
+  function next() {
+    clearTimeout(tourT); if (++i >= stops.length) return end();
+    const els = [...document.querySelectorAll(stops[i][0])]; els[0].scrollIntoView({ block: "center", behavior: "auto" });
+    const rs = els.map(x => x.getBoundingClientRect()), pad = 8, t = Math.max(4, Math.min(...rs.map(r => r.top)) - pad), l = Math.max(4, Math.min(...rs.map(r => r.left)) - pad), r = Math.min(innerWidth - 4, Math.max(...rs.map(r => r.right)) + pad), b = Math.min(innerHeight - 4, Math.max(...rs.map(r => r.bottom)) + pad, t + innerHeight * 0.5);
+    Object.assign(hole.style, { top: t + "px", left: l + "px", width: r - l + "px", height: b - t + "px" });
+    text.textContent = stops[i][1]; [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    const w = Math.min(360, innerWidth - 32), below = innerHeight - b > 150; bub.style.width = w + "px"; bub.style.left = Math.max(16, Math.min(innerWidth - w - 16, (l + r) / 2 - w / 2)) + "px";
+    bub.style.top = below ? b + 14 + "px" : "auto"; bub.style.bottom = below ? "auto" : innerHeight - t + 14 + "px";
+    if (auto) tourT = setTimeout(next, i ? 2100 : 2400);
+  }
+  document.body.append(el); addEventListener("keydown", key); next();
+}
+/* ---------- The end of the first day: an offer to see how it added up (evening, or the next morning) ---------- */
+const firstGet = () => { try { return JSON.parse(localStorage.getItem("brimly.first") || "null"); } catch { return null; } };
+const firstDone = () => { try { localStorage.removeItem("brimly.first"); } catch {} renderCoach(); };
 function renderCoach() {
   const card = $("coachCard"); if (!card) return;
-  let c = null; try { c = JSON.parse(localStorage.getItem("brimly.coach") || "null"); } catch {}
-  if (!c?.on || S.day !== todayStr()) return card.hidden = true;
-  const steps = [["Log your first food: type it in the search bar", S.entries.length > 0], ["Add a glass of water: tap + 8 oz under Hydration", num(S.dayRow?.water_oz) > 0], ["See your day add up: tap Summary under the date", !!c.summary]];
-  if (steps.every(x => x[1])) { try { localStorage.setItem("brimly.coach", JSON.stringify({ on: false })); } catch {} card.hidden = true; return say("Nice: that’s the basics. Brimly gets smarter the more you log."); }
+  const f = firstGet(), today = todayStr(); card.hidden = true; if (!f?.day || S.day !== today) return;
+  const later = f.day < today, had = later ? (S.recent || []).some(r => r.eaten_on === f.day) : S.entries.length > 0;
+  if (later && (f.day < addDays(today, -3) || !had) && S.goalArmed) return firstDone();
+  if (!had || (!later && new Date().getHours() < 19)) return;
   card.hidden = false;
-  card.replaceChildren(h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("b", {}, "Getting started"),
-      h("button", { type: "button", class: "tipx", "aria-label": "Hide getting started", onclick: () => { try { localStorage.setItem("brimly.coach", JSON.stringify({ on: false })); } catch {} card.hidden = true; } }, "✕")),
-    ...steps.map(([t, done]) => h("div", { class: "coachstep" + (done ? " done" : "") }, h("span", { class: "ck", "aria-hidden": "true" }, "✓"), h("span", {}, t))));
+  card.replaceChildren(h("div", { class: "revrow" }, brimletOn() ? brimlet("cheer", 0.95, 64) : null, h("div", { style: "flex:1;min-width:0" }, h("b", {}, later ? "You finished your first day." : "That’s your first day."), h("div", { class: "mute", style: "font-size:14px" }, "Want to see how it added up?"))),
+    h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn", onclick: async () => { firstDone(); if (later) { S.day = f.day; await Promise.all([loadEntries(), loadDay()]); } openDay(); } }, "Show my day"),
+      h("button", { type: "button", class: "btn alt", onclick: firstDone }, "Not now")));
 }
+/* ---------- Weigh-in reminder: a card on Today when the last weigh-in is older than your chosen pace (default: weekly) ----------
+   The choice is kept with your targets, so it follows your account. */
+const WEIGH_OPTS = [[1, "Every day"], [3, "Every 3 days"], [7, "Once a week"], [14, "Every 2 weeks"], [30, "Once a month"], [0, "Don’t remind me"]];
+const weighEvery = () => CT._weigh ?? 7;
+function renderWeigh() {
+  const card = $("weighCard"); if (!card) return; const every = weighEvery(), today = todayStr(), last = (S.weights || []).at(-1)?.weighed_on;
+  let off = ""; try { off = localStorage.getItem("brimly.weighOff") || ""; } catch {}
+  const due = every > 0 && S.goalArmed && S.day === today && off !== today && (last ? last <= addDays(today, -every) : (S.recent || []).length > 0);
+  card.hidden = !due || !$("coachCard").hidden; if (card.hidden) return;
+  const am = new Date().getHours() < 12, hide = () => { try { localStorage.setItem("brimly.weighOff", today); } catch {} card.hidden = true; };
+  card.replaceChildren(h("div", {}, h("b", {}, am ? "Time to weigh in" : "Weigh-in due"), h("span", { class: "mute" }, am ? "Best before you eat or drink anything." : "Tomorrow morning, on an empty stomach, is the best time.")),
+    h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => { show("weight"); $("wIn").focus(); } }, "Weigh in"), h("button", { type: "button", class: "linkb", onclick: hide }, am ? "Not today" : "Okay")));
+}
+$("wEvery").replaceChildren(...WEIGH_OPTS.map(([v, l]) => h("option", { value: v }, v === 7 ? `${l} (recommended)` : l)));
+$("wEvery").onchange = () => {
+  CT._weigh = Number($("wEvery").value); try { localStorage.setItem("brimly.ct", JSON.stringify(CT)); localStorage.removeItem("brimly.weighOff"); } catch {}
+  renderWeigh(); const msg = CT._weigh ? `Brimly will remind you ${WEIGH_OPTS.find(x => x[0] === CT._weigh)[1].toLowerCase()}.` : "Weigh-in reminders are off.";
+  db.from("profiles").upsert({ user_id: S.uid, custom_targets: CT }, { onConflict: "user_id" }).then(r => sayInline(r?.error ? "Saved on this device." : msg), () => sayInline("Saved on this device; it will sync when you’re online."));
+};
 /* ---------- day row: water and note (setup6.sql) ---------- */
 let WATER_GOAL = 64, WATER_SET = false; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; WATER_SET = num(localStorage.getItem("brimly.water")) > 0; } catch {}
 // Personal fluid goal (drinks): about ½ oz per pound of body weight, which lands on the US guideline
@@ -3875,7 +3962,7 @@ $("pkQ").addEventListener("input", renderPick);
 $("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
 
 const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays(), loadSupps()])
-  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderBrimCard(); }, 1500)); // celebrations only for goals crossed after everything has loaded
+  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderBrimCard(); renderWeigh(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
@@ -4225,7 +4312,7 @@ function renderToday() {
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); checkGoals();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); renderWeigh(); checkGoals();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -5389,6 +5476,7 @@ function renderWeightTrend(all) {
   $("trend").textContent = trend; $("wChart").replaceChildren(chart);
 }
 function renderWeight() {
+  $("wEvery").value = weighEvery();
   const today = todayStr(), ws = S.weights;
   if (ws.length) { const last = ws[ws.length - 1]; $("wNow").textContent = r1(num(last.pounds)); $("wWhen").textContent = last.weighed_on === today ? "lb today" : "lb on " + parseDay(last.weighed_on).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
   else { $("wNow").textContent = "—"; $("wWhen").textContent = ""; }
@@ -5418,7 +5506,7 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("App", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Evening review prompt", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening." : "Review prompts are off. You can still review any day from its Summary."); }),
@@ -5505,7 +5593,7 @@ function renderNutrScreen() {
     grp("Daily goals", `Defaults: ${basisName()} (change the basis on Targets and goals). The fluid goal is set there too.`,
       NUTS.map(n => ntRow(n[0], n[1], n[2], nutDefault(n), ""))),
     grp("Daily limits", "Brimly flags these when you go over.", NT_LIMITS().map(r => ntRow(...r))),
-    h("button", { type: "button", class: "btn alt", onclick: () => { if (!Object.keys(CT).length) return sayInline("Everything is already on the defaults."); CT = {}; saveCT("Every target", "the defaults"); renderNutrScreen(); } }, "Reset all to defaults"));
+    h("button", { type: "button", class: "btn alt", onclick: () => { if (!Object.keys(CT).some(k => k[0] !== "_")) return sayInline("Everything is already on the defaults."); CT = CT._weigh == null ? {} : { _weigh: CT._weigh }; saveCT("Every target", "the defaults"); renderNutrScreen(); } }, "Reset all to defaults"));
 }
 function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = fluidGoal(); tWaterHint(); $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
 async function saveTargets(t) {
