@@ -11,11 +11,11 @@
 <meta property="og:title" content="Brimly">
 <meta property="og:description" content="Food, hydration and lifting, all in one calm place.">
 <meta property="og:url" content="https://brimly.fit/">
-<meta property="og:image" content="https://brimly.fit/og.png">
+<meta property="og:image" content="https://brimly.fit/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://brimly.fit/og.png">
+<meta name="twitter:image" content="https://brimly.fit/og.png?v=3">
 <script>
 // Theme: picked by hand, or by the calendar (October Halloween, December Christmas or Snowy, January-February Snowy, June-August Beach).
 function brimlyTheme() {
@@ -40,9 +40,9 @@ brimlyZoom(brimlyLayout().desk);
 </script>
 <title>Brimly</title>
 <meta name="description" content="Brimly: food, macros, hydration and lifting in one place.">
-<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -298,7 +298,7 @@ html.desk #authView .hero p{max-width:420px;font-size:18px}
 html.desk #authView>p{text-align:left!important}
 html.desk #tabs{top:0;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:22px 14px;gap:18px;border-right:1px solid var(--line)}
 html.desk .sbrand{display:flex;align-items:center;gap:10px;font:700 22px Outfit,sans-serif;padding:0 8px}
-html.desk .sbrand img{border-radius:10px}
+html.desk .sbrand svg{width:150px;height:44px}
 html.desk #tabs .tbtns{flex-direction:column;gap:4px;max-width:none}
 html.desk #tabs button{flex:none;flex-direction:row;gap:10px;font-size:15px;padding:6px 8px;border-radius:14px;justify-content:flex-start}
 html.desk #tabs button span{width:40px;height:34px}
@@ -742,6 +742,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .revcard{padding:12px 14px!important;display:flex;flex-direction:column;gap:10px}
 .revrow{display:flex;gap:12px;align-items:center}
 .revico{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:var(--tint);font-size:18px;flex:none}
+:root{--lgP:#E8604A;--lgG:#D09A1E;--lgM:#7DA345;--lgT:#17897F;--lgW:#11343A;--brR:#2F7C82}
+[data-theme=midnight],[data-theme=christmas],[data-theme=halloween]{--lgP:#FF8A73;--lgG:#E9C25A;--lgM:#A9CB7E;--lgT:#35C2AE;--lgW:#F4FBFA;--brR:#DDF3F4}
+#splash:not([hidden]){position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+#splash.bye{opacity:0;pointer-events:none}#splash svg{width:min(74vw,380px)}
+.logoh{margin:0;line-height:0}.logoh svg{width:min(66vw,270px);aspect-ratio:312/92}
+.brimlet{display:block;flex:none}.brimlet svg{display:block;width:100%;overflow:visible}
+.brimcard:not([hidden]){display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--hair);box-shadow:var(--elev);border-radius:18px;padding:10px 16px}
+.brimcard div{display:flex;flex-direction:column;gap:2px;min-width:0}.brimcard b{font:600 17px/1.3 Outfit,sans-serif}.brimcard .mute{font-size:14px;line-height:1.4}
+#supBrim{background:var(--tint);border:0;box-shadow:none}
+.onbrim{display:flex;align-items:center;gap:14px;margin-bottom:2px}.onbrim p{margin:0;background:var(--card);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4}
+.celeflip{--brR:#fff}.celeflip>.brimlet{position:absolute;left:14px;top:50%;transform:translateY(-50%);height:82%;aspect-ratio:120/112;width:auto!important}.celeflip>.brimlet svg{height:100%;width:100%}
+.nrow .celeflip>.brimlet{left:8px;height:94%}
 .celehost{position:relative}
 .celeflip{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--green);color:var(--on);border-radius:14px;pointer-events:none;animation:flipin .45s cubic-bezier(.2,.8,.2,1) both;backface-visibility:hidden}
 .wcard.celehost>.celeflip{border-radius:inherit}
@@ -751,7 +763,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .celeflip.out{animation:flipout .4s ease-in both}
 .celeflip.float.shine{position:fixed}
 .gspark{position:fixed;inset:0;width:100%;height:100%;z-index:51;pointer-events:none}
-.tsum.shine::before{inset:-6px -4px;border-radius:18px}
+html:not(.desk) .tsum.shine::before{inset:-6px -4px;border-radius:18px}
 @keyframes flipin{from{transform:perspective(600px) rotateX(-90deg);opacity:.3}to{transform:perspective(600px) rotateX(0);opacity:1}}
 @keyframes flipout{to{transform:perspective(600px) rotateX(90deg);opacity:0}}
 .shine{position:relative}
@@ -884,6 +896,28 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </style>
 </head>
 <body>
+<div id="splash" hidden aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgFlow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="205.7" y2="0"><stop offset=".04" style="stop-color:var(--lgP)"/><stop offset=".45" style="stop-color:var(--lgG)"/><stop offset=".68" style="stop-color:var(--lgM)"/><stop offset=".92" style="stop-color:var(--lgT)"/></linearGradient></defs>
+<symbol id="logo" viewBox="16 14 312 92"><path class="p" d="M63.34 28.18A32 32 0 0 1 91.69 64.45" fill="none" style="stroke:var(--lgP)" stroke-width="12.500" stroke-linecap="round"/><path class="p" d="M85.89 78.81A32 32 0 0 1 40.30 85.22" fill="none" style="stroke:var(--lgG)" stroke-width="12.500" stroke-linecap="round"/><path class="p" d="M30.77 73.02A32 32 0 0 1 48.01 30.33" fill="none" style="stroke:var(--lgT)" stroke-width="12.500" stroke-linecap="round"/><path class="p" d="M43 61H51L56.500 51L64 70L69 61H77" fill="none" style="stroke:var(--lgW)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(116 86)"><path class="l" d="M24.12 0.74Q20.28 0.74 17.17 -0.89Q14.06 -2.52 12.21 -5.33Q10.36 -8.14 10.21 -11.62V-24.35Q10.36 -27.82 12.25 -30.6Q14.13 -33.37 17.24 -34.93Q20.35 -36.48 24.12 -36.48Q29.08 -36.48 33 -34.04Q36.93 -31.6 39.18 -27.38Q41.44 -23.16 41.44 -17.83Q41.44 -12.58 39.18 -8.36Q36.93 -4.14 33 -1.7Q29.08 0.74 24.12 0.74ZM4.29 0V-53.5H13.99V-26.94L12.36 -18.35L13.91 -9.62V0ZM22.5 -8.21Q25.16 -8.21 27.2 -9.43Q29.23 -10.66 30.38 -12.84Q31.52 -15.02 31.52 -17.91Q31.52 -20.72 30.38 -22.9Q29.23 -25.09 27.16 -26.31Q25.09 -27.53 22.42 -27.53Q19.76 -27.53 17.72 -26.31Q15.69 -25.09 14.54 -22.9Q13.39 -20.72 13.39 -17.91Q13.39 -15.02 14.54 -12.84Q15.69 -10.66 17.76 -9.43Q19.83 -8.21 22.5 -8.21Z" fill="url(#lgFlow)"/><path class="l" d="M46.2 0V-35.74H55.9V0ZM55.9 -19.76 52.12 -22.27Q52.79 -28.86 55.97 -32.67Q59.15 -36.48 65.15 -36.48Q67.74 -36.48 69.81 -35.63Q71.88 -34.78 73.58 -32.86L67.52 -25.9Q66.7 -26.79 65.56 -27.23Q64.41 -27.68 62.93 -27.68Q59.82 -27.68 57.86 -25.71Q55.9 -23.75 55.9 -19.76Z" fill="url(#lgFlow)"/><path class="l" d="M76.72 0V-35.74H86.49V0ZM81.6 -41.51Q79.24 -41.51 77.68 -43.1Q76.13 -44.7 76.13 -47.06Q76.13 -49.36 77.68 -50.99Q79.24 -52.61 81.6 -52.61Q84.05 -52.61 85.56 -50.99Q87.08 -49.36 87.08 -47.06Q87.08 -44.7 85.56 -43.1Q84.05 -41.51 81.6 -41.51Z" fill="url(#lgFlow)"/><path class="l" d="M93.47 0V-35.74H103.17V0ZM116.78 0V-21.09Q116.78 -24.2 114.82 -25.94Q112.86 -27.68 109.97 -27.68Q108.05 -27.68 106.5 -26.9Q104.94 -26.12 104.05 -24.64Q103.17 -23.16 103.17 -21.09L99.39 -22.94Q99.39 -27.08 101.2 -30.12Q103.02 -33.15 106.13 -34.82Q109.23 -36.48 113.16 -36.48Q116.86 -36.48 119.89 -34.82Q122.92 -33.15 124.7 -30.16Q126.48 -27.16 126.48 -22.94V0ZM140.09 0V-21.09Q140.09 -24.2 138.13 -25.94Q136.17 -27.68 133.28 -27.68Q131.43 -27.68 129.84 -26.9Q128.25 -26.12 127.36 -24.64Q126.48 -23.16 126.48 -21.09L120.93 -22.42Q121.22 -26.71 123.22 -29.86Q125.22 -33 128.47 -34.74Q131.73 -36.48 135.73 -36.48Q139.72 -36.48 142.9 -34.82Q146.09 -33.15 147.94 -30.04Q149.79 -26.94 149.79 -22.64V0Z" fill="url(#lgFlow)"/><path class="l" d="M156.03 0V-53.5H165.72V0Z" fill="url(#lgFlow)"/><path class="l" d="M183.96 0.3 169.01 -35.74H179.52L189.43 -8.21H185.88L196.17 -35.74H206.75L190.84 0.3ZM174.04 14.95 184.92 -8.07 190.84 0.3 184.33 14.95Z" fill="url(#lgFlow)"/></g></symbol></svg>
+<script>
+// The opening: once a day the three strands draw the logo, then the app shows. It loads underneath meanwhile; a tap skips it.
+(() => {
+  const el = document.getElementById("splash"), d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  try { if (localStorage.getItem("brimly.splash") === day) return; localStorage.setItem("brimly.splash", day); } catch { return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&](supps|invite)=/.test(location.search) || /type=(recovery|invite)/.test(location.hash)) return;
+  const sym = document.getElementById("logo"); el.innerHTML = `<svg viewBox="${sym.getAttribute("viewBox")}">${sym.innerHTML}</svg>`; el.hidden = false;
+  const p = [...el.querySelectorAll(".p")], len = p.map(e => e.getTotalLength()), l = [...el.querySelectorAll(".l")], t0 = performance.now(); let over = false;
+  const c = v => Math.min(1, Math.max(0, v)), out = v => 1 - (1 - c(v)) ** 3, io = v => (v = c(v)) < 0.5 ? 4 * v ** 3 : 1 - (2 - 2 * v) ** 3 / 2, pop = v => v <= 0 ? 0 : 1 - Math.exp(-6 * v) * Math.cos(9 * v);
+  const end = () => { if (over) return; over = true; el.classList.add("bye"); setTimeout(() => { el.hidden = true; el.replaceChildren(); }, 320); };
+  const frame = now => {
+    const t = Math.max(0, now - t0) / 1000 * 1.2; if (over) return;
+    p.forEach((e, i) => { const u = i < 3 ? out((t - i * 0.32) / 0.6) : io((t - 1.2) / 0.5); e.style.visibility = u > 0 ? "visible" : "hidden"; e.style.strokeDasharray = u >= 1 ? "none" : `${len[i] * u} ${len[i] + 30}`; });
+    l.forEach((e, i) => { const a = t - (0.3 + Math.floor(i / 2) * 0.32 + i % 2 * 0.07); e.style.opacity = c(a * 7); e.setAttribute("transform", `translate(0 ${(26 * (1 - pop(a * 1.3))).toFixed(2)})`); });
+    t < 2.15 ? requestAnimationFrame(frame) : end();
+  };
+  frame(t0); requestAnimationFrame(frame); el.onclick = end; setTimeout(end, 3000);
+})();
+</script>
 <div class="wrap">
 <button type="button" id="updBar" hidden>A newer version of Brimly is ready. Tap to update.</button>
 <button type="button" id="syncPill" hidden></button>
@@ -891,8 +925,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <section id="authView" class="screen auth">
   <div class="hero">
-    <img src="icon.svg?v=2" width="76" height="76" alt="">
-    <h1>Brimly</h1>
+    <h1 class="logoh" aria-label="Brimly"><svg aria-hidden="true"><use href="#logo"/></svg></h1>
     <p>Food, hydration and lifting, all in one calm place.</p>
   </div>
   <form id="auth" class="card" aria-label="Sign in">
@@ -953,6 +986,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="kbd">Shortcuts: / search · ← → change day · N quick add</p>
   </div>
   <div class="tcol tmid">
+  <section id="brimCard" class="brimcard" aria-label="Brimlet" hidden></section>
   <button type="button" class="mtodayh" id="mChipsToggle" aria-expanded="true" aria-controls="mealChips"><b>Meals today</b><span class="mute" id="mChipsHint">Choose which meals to show</span>
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
@@ -1286,7 +1320,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </div>
 </div>
 
-<nav id="tabs" hidden aria-label="Main"><div class="sbrand"><img src="icon.svg?v=2" alt="" width="34" height="34">Brimly</div><div class="tbtns"></div><p class="ver sver" data-ver></p></nav>
+<nav id="tabs" hidden aria-label="Main"><div class="sbrand" role="img" aria-label="Brimly"><svg aria-hidden="true"><use href="#logo"/></svg></div><div class="tbtns"></div><p class="ver sver" data-ver></p></nav>
 
 <!-- SHEETS -->
 <div id="restBar" hidden role="timer" aria-live="polite">
@@ -1349,6 +1383,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <div class="sheet" id="supSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="supTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="supTitle" style="margin:0">Supplements</h2><button type="button" class="round" data-close="supSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><p class="mute" id="supSum" style="margin:0"></p>
+  <div id="supBrim" class="brimcard" role="status" hidden></div>
   <div id="supList" class="suplist"></div>
   <div class="supbtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" id="supEdit">Edit regimen</button></div>
   <p class="mute" id="supRemLine" style="margin:0;font-size:13px"></p>
@@ -1423,7 +1458,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-60";
+const APP_VERSION = "2026.12.22-61";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1790,6 +1825,7 @@ const ICON = {
   refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12l2.2 2.2L15.5 9.5"/>',
   moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+  brimlet:'<circle cx="12" cy="13.5" r="7.5"/><path d="M9.5 12.6v.9M14.5 12.6v.9M10 16.3q2 1.6 4 0"/><circle cx="12" cy="3" r=".9" fill="currentColor"/>',
   pill:'<path d="M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1z"/><path d="M7.1 7.1l7.1 7.1"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 5"/>',
   out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'
@@ -1817,6 +1853,86 @@ let CT = {}; try { CT = JSON.parse(localStorage.getItem("brimly.ct") || "{}") ||
 const ctv = k => num(CT[k]) > 0 ? num(CT[k]) : null;
 const CAF_DEF = 400, SWEET_DEF = 100;
 const cafLimit = () => ctv("caffeine") ?? CAF_DEF, sweetLimit = () => ctv("sweet") ?? SWEET_DEF;
+/* ---------- Brimlet, the guide: a round glass body whose liquid rises with your day ----------
+   Shows up in setup, on an empty day, when a goal is hit, and at the bedtime supplement check. Never comments on what or how much you ate.
+   Menu > Brimlet turns him off. brimlet(pose, level 0-1, size) returns an element; one shared loop animates whichever are on screen. */
+const brimletOn = () => { try { return localStorage.getItem("brimly.brimlet") !== "off"; } catch { return true; } };
+const BR_ARM = d => `<path d="${d}" fill="none" style="stroke:var(--brR)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const BR_EYE = {
+  open: x => `<ellipse cx="${x}" cy="60" rx="6.2" ry="7.6" fill="#fff"/><circle cx="${x + 1}" cy="61" r="3.7" fill="#0B1622"/><circle cx="${x + 2.4}" cy="59.2" r="1.3" fill="#fff"/>`,
+  happy: x => `<path d="M${x - 6} 62Q${x} 53 ${x + 6} 62" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>`,
+  sleep: x => `<path d="M${x - 6} 60Q${x} 66 ${x + 6} 60" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`,
+};
+const BR_MOUTH = {
+  smile: '<path d="M53 72Q60 79 67 72" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>',
+  small: '<path d="M56 73Q60 76 64 73" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  grin: '<path d="M51.5 70H68.5Q67 81 60 81T51.5 70Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+};
+const BR_DOT = '<circle class="bdot" cx="60" cy="18" r="5.6" fill="#E9C25A"/>';
+const BR_POSE = { // eyes, mouth, behind the body, in front of it
+  idle: ["open", "smile", "", BR_DOT],
+  hello: ["open", "smile", `<g class="bwave">${BR_ARM("M93 58L107 42")}</g>`, BR_DOT],
+  sleepy: ["sleep", "small", "", BR_DOT],
+  cheer: ["happy", "grin", `<g class="bcheer">${BR_ARM("M27 54L13 38")}${BR_ARM("M93 54L107 38")}</g>`, BR_DOT],
+  night: ["sleep", "small", "", '<path d="M30 45C32 20 52 8 72 13C92 18 104 32 106 52C99 44 94 41 89 41C78 32 46 32 30 45Z" fill="#6A7BEA"/><path d="M31 45Q60 26 89 45" fill="none" stroke="#D5DBFF" stroke-width="8" stroke-linecap="round"/><circle cx="106" cy="55" r="5.6" fill="#E9C25A"/>'],
+};
+const BR_LIVE = new Set(); let brId = 0, brRaf = 0;
+function brimlet(pose = "idle", level = 0.5, size = 72) {
+  const [eyes, mouth, back, front] = BR_POSE[pose], id = "br" + ++brId;
+  const el = h("span", { class: "brimlet", "aria-hidden": "true", style: `width:${size}px` });
+  el.innerHTML = `<svg viewBox="0 0 120 112"><defs><linearGradient id="${id}l" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#4FE0CA"/><stop offset="1" stop-color="#3E8EF0"/></linearGradient><clipPath id="${id}c"><circle cx="60" cy="62" r="33"/></clipPath></defs>
+    <g class="bbody">${back}<ellipse cx="47" cy="101" rx="8" ry="4.5" style="fill:var(--brR)"/><ellipse cx="73" cy="101" rx="8" ry="4.5" style="fill:var(--brR)"/><circle cx="60" cy="62" r="33" fill="#1B3042"/>
+    <g clip-path="url(#${id}c)"><path class="bliq" fill="url(#${id}l)"/></g><circle cx="60" cy="62" r="35.5" fill="none" style="stroke:var(--brR)" stroke-width="5"/><path d="M36 50Q39 42 46 38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <g class="beyes">${BR_EYE[eyes](48)}${BR_EYE[eyes](72)}</g>${BR_MOUTH[mouth]}${front}</g></svg>`;
+  const q = s => el.querySelector(s), b = { el, pose, eyes, level, now: 0, t0: performance.now(), body: q(".bbody"), liq: q(".bliq"), eye: q(".beyes"), dot: q(".bdot"), wave: q(".bwave"), cheer: q(".bcheer") };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { b.now = level; brDraw(b, b.t0, true); return el; }
+  brDraw(b, b.t0); BR_LIVE.add(b); if (!brRaf) brRaf = requestAnimationFrame(brLoop);
+  return el;
+}
+function brDraw(b, now, still = false) {
+  const t = now / 1000, a = (now - b.t0) / 1000, gap = b.level - b.now; b.now += gap * 0.05;
+  const y = 97 - b.now * 72, am = 2.5 + Math.min(4, Math.abs(gap) * 20); let d = `M22 ${y.toFixed(1)}`;
+  for (let x = 24; x <= 98; x += 5) d += `L${x} ${(y + (Math.sin(x / 9 + t * 2.4) * 0.6 + Math.sin(x / 17 - t * 1.5) * 0.4) * am).toFixed(1)}`;
+  b.liq.setAttribute("d", d + "V100H22Z"); if (still) return;
+  const hop = b.pose === "cheer" ? Math.abs(Math.sin(a * 5)) * 6 * Math.exp(-a * 0.35) : 0, br = Math.sin(t * 1.8) * 0.012, tilt = b.eyes === "sleep" ? Math.sin(t * 0.9) * 2 : 0;
+  b.body.setAttribute("transform", `translate(0 ${(-hop).toFixed(2)}) rotate(${tilt.toFixed(2)} 60 100) translate(60 104) scale(${1 - br} ${1 + br}) translate(-60 -104)`);
+  const blink = b.eyes === "open" && t % 3.7 < 0.13 ? 0.1 : 1; b.eye.setAttribute("transform", `translate(0 ${60 * (1 - blink)}) scale(1 ${blink})`);
+  b.dot?.setAttribute("cy", (17 + Math.sin(t * 2.2) * 2).toFixed(2));
+  b.wave?.setAttribute("transform", `rotate(${(Math.sin(t * 7) * 14 * Math.max(0, 1 - a / 3)).toFixed(2)} 93 58)`);
+  b.cheer?.setAttribute("transform", `translate(0 ${(Math.sin(t * 9) * 2 * Math.max(0, 1 - a / 4)).toFixed(2)})`);
+}
+function brLoop(now) {
+  BR_LIVE.forEach(b => { if (b.el.isConnected) { b.seen = true; if (b.el.offsetParent !== null || b.el.closest(".float")) brDraw(b, now); } else if (b.seen || now - b.t0 > 2000) BR_LIVE.delete(b); });
+  brRaf = BR_LIVE.size ? requestAnimationFrame(brLoop) : 0;
+}
+// An empty day (after everything has loaded): a greeting by time of day, or a welcome back after 3+ days away.
+// The reminder notification shows Brimlet too; the service worker can't read settings, so "off" is kept where it can look.
+function brimletFlag() { try { caches.open("brimly-prefs").then(c => brimletOn() ? c.delete("/brimlet-off") : c.put("/brimlet-off", new Response("1"))).catch(() => {}); } catch {} }
+let brimKey = "";
+function renderBrimCard() {
+  const card = $("brimCard"); if (!card) return;
+  const show = brimletOn() && S.goalArmed && S.day === todayStr() && !(S.entries || []).length && $("coachCard").hidden && $("onb").hidden;
+  card.hidden = !show; if (!show) { brimKey = ""; return; }
+  const hr = new Date().getHours(), last = (S.recent || []).reduce((a, r) => r.eaten_on < S.day && r.eaten_on > a ? r.eaten_on : a, ""), away = last && last <= addDays(S.day, -4);
+  const [pose, title, sub] = away ? ["hello", "Good to see you.", "Today’s a fresh start."]
+    : hr >= 4 && hr < 11 ? ["sleepy", "Morning. What’s for breakfast?", "Log it and I’ll start filling up."]
+    : hr >= 11 && hr < 15 ? ["idle", "What’s for lunch?", "Log it and I’ll start filling up."]
+    : hr >= 15 && hr < 21 ? ["idle", "Nothing logged yet today.", "Add what you remember; close is good enough."]
+    : ["sleepy", "Quiet day.", "Add anything you remember, or start fresh tomorrow."];
+  const key = pose + title; if (key === brimKey && card.firstChild) return; brimKey = key;
+  card.replaceChildren(brimlet(pose, 0.1, 74), h("div", {}, h("b", {}, title), h("span", { class: "mute" }, sub)));
+}
+// The bedtime supplement check: from 3 hours before bedtime until 4 AM, or when opened from the reminder.
+let brimBedKey = "";
+function renderBrimBed(reg) {
+  const box = $("supBrim"); if (!box) return;
+  const [bh, bm] = (remState().at || "22:00").split(":").map(Number), now = new Date(), m = now.getHours() * 60 + now.getMinutes(), bed = bh * 60 + (bm || 0), late = m < 240 || ((bed < 720 ? bed + 1440 : bed) - m <= 180);
+  const open = reg.filter(x => !isTaken(x)).map(x => x.name), show = brimletOn() && S.day === todayStr() && reg.length > 0 && (late || openedSupps);
+  box.hidden = !show; if (!show) { brimBedKey = ""; return; }
+  const line = !open.length ? "All done. Sleep well." : open.length === 1 ? `${open[0]} is still open.` : open.length === 2 ? `${open[0]} and ${open[1]} are still open.` : `${open.length} supplements are still open.`;
+  if (line === brimBedKey) return; brimBedKey = line;
+  box.replaceChildren(brimlet("night", 1 - open.length / reg.length * 0.6, 74), h("div", {}, h("b", {}, line)));
+}
 /* ---------- Goal celebrations: Protein, Fiber and Hydration ----------
    Fires once per goal per day, at the moment you cross it while logging (never on load or when switching days).
    Sound is a soft chime that follows the phone's ring/silent switch ("ambient" audio) and can be turned off in Menu. */
@@ -1889,7 +2005,7 @@ function celebrate([k, label, val, tg, unit]) {
   if (seen) { card.classList.remove("shine"); void card.offsetWidth; card.classList.add("shine"); setTimeout(() => card.classList.remove("shine"), 1300); }
   host.querySelector(":scope > .celeflip")?.remove();
   const amt = unit === "fl" ? `${volTxt(val)} of ${volTxt(tg)}` : `${nfmt(val)} of ${fmt(tg)} g`;
-  const f = h("div", { class: `celeflip${seen ? "" : " float shine"}`, role: "status" }, h("b", {}, `${label} goal hit ✓`), h("span", {}, amt));
+  const f = h("div", { class: `celeflip${seen ? "" : " float shine"}`, role: "status" }, brimletOn() ? brimlet("cheer", 1, 64) : null, h("b", {}, `${label} goal hit ✓`), h("span", {}, amt));
   if (seen) spot.classList.add("celehost"); host.append(f); goalSparks(seen ? spot : f);
   setTimeout(() => { f.classList.add("out"); setTimeout(() => { f.remove(); if (seen) spot.classList.remove("celehost"); }, 420); }, 2300);
 }
@@ -2249,7 +2365,7 @@ function renderSupps() {
       h("span", { class: "ck", "aria-hidden": "true" }, ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')),
       h("span", {}, h("div", { class: "snm" }, sp.name), sp.dose ? h("div", { class: "sds" }, sp.dose) : null)));
   }
-  $("supList").replaceChildren(...out);
+  $("supList").replaceChildren(...out); renderBrimBed(reg);
   const rem = remState();
   $("supRemLine").textContent = rem.on ? `Bedtime reminder at ${fmtTime(rem.at)} on this device.` : "Tip: turn on a bedtime reminder under Edit regimen.";
 }
@@ -2896,7 +3012,9 @@ function obRender() {
   $("onbBar").style.width = `${Math.round((OB.i + 1) / OB_STEPS.length * 100)}%`;
   $("onbBack").style.visibility = OB.i ? "visible" : "hidden";
   $("onbSkip").hidden = !["supps", "bed", "meals", "train", "day"].includes(st.id);
-  $("onbBody").replaceChildren(...[h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
+  const first = OB.i === 0, end = OB.i === OB_STEPS.length - 1;
+  const guide = !brimletOn() ? null : h("div", { class: "onbrim" }, brimlet(first ? "hello" : end ? "cheer" : "idle", (OB.i + 0.6) / (OB_STEPS.length - 0.4), first || end ? 92 : 58), first ? h("p", {}, "Hi, I’m Brimlet. I’ll help you set your goals. It takes about two minutes.") : end ? h("p", {}, "All set. Here’s your plan.") : null);
+  $("onbBody").replaceChildren(...[guide, h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
   obButtons();
   const inp = $("onbBody").querySelector("input"); if (inp && st.id !== "bed") setTimeout(() => inp.focus(), 50);
 }
@@ -3710,7 +3828,7 @@ $("pkQ").addEventListener("input", renderPick);
 $("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
 
 const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays(), loadSupps()])
-  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); }, 1500)); // celebrations only for goals crossed after everything has loaded
+  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderBrimCard(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
@@ -4060,7 +4178,7 @@ function renderToday() {
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); checkGoals();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); checkGoals();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -5257,6 +5375,7 @@ $("menuBox").replaceChildren(
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Evening review prompt", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening." : "Review prompts are off. You can still review any day from its Summary."); }),
+    mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); say(e.target.checked ? "Brimlet is back. He shows up on empty days, goal hits and at bedtime." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
