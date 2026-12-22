@@ -1480,7 +1480,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-63";
+const APP_VERSION = "2026.12.22-64";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2999,7 +2999,7 @@ const OB_STEPS = [
     body: a => h("div", { class: "onbgrid" }, opt("Male", "", a.sex === "m", () => obSet({ sex: "m" }, true)), opt("Female", "", a.sex === "f", () => obSet({ sex: "f" }, true))) },
   { id: "age", q: "How old are you?", why: "Your body burns a little less at rest as you get older.", ok: a => num(a.age) >= 13 && num(a.age) <= 100,
     body: a => h("input", { type: "number", inputmode: "numeric", min: "13", max: "100", placeholder: "Age", value: a.age ?? "", oninput: e => obSet({ age: e.target.value }), "aria-label": "Age" }) },
-  { id: "body", q: "Your height and weight", why: "These set your calorie, protein and fluid goals. Today’s weight becomes your first weigh-in.", ok: a => obBody(a).lb > 60 && obBody(a).inch > 36,
+  { id: "body", q: "Your height and weight", why: "These set your calorie, protein and fluid goals. Your weight here is only for the plan; log weigh-ins in Weight check.", ok: a => obBody(a).lb > 60 && obBody(a).inch > 36,
     body: a => { const met = UNITS === "metric"; return h("div", { class: "stack", style: "gap:12px" },
       h("div", { class: "ugrp", role: "group", "aria-label": "Units" }, ...[["imperial", "lb · ft · in"], ["metric", "kg · cm"]].map(([u, l]) => h("button", { type: "button", "aria-pressed": String(UNITS === u), onclick: () => { const b = obBody(OB.a); setUnits(u); obSet(u === "metric" ? { cm: b.inch ? Math.round(b.inch * 2.54) : "", kg: b.lb ? Math.round(b.lb * 0.4536 * 10) / 10 : "" } : { ft: b.inch ? Math.floor(b.inch / 12) : "", inch: b.inch ? Math.round(b.inch % 12) : "", lb: b.lb ? Math.round(b.lb) : "" }); obRender(); } }, l))),
       met ? h("input", { type: "number", inputmode: "decimal", placeholder: "Height (cm)", "aria-label": "Height in centimeters", value: a.cm ?? "", oninput: e => obSet({ cm: e.target.value }) })
@@ -3122,7 +3122,7 @@ async function obFinish() {
     localStorage.removeItem("brimly.coach"); if (onbNew() && !again) localStorage.setItem("brimly.first", JSON.stringify({ day: todayStr() }));
   } catch {}
   GOAL_RATE = String(a.rate);
-  if (b.lb > 0) await write({ t: "weights", op: "upsert", row: { user_id: S.uid, weighed_on: todayStr(), pounds: Math.round(b.lb * 10) / 10 }, conflict: "user_id,weighed_on" });
+  // The weight typed here only sets the plan (kept in brimly.tdee). Weigh-ins come from Weight check alone.
   const picks = !a.supps ? [] : [...OB_SUPPS.filter(x => (a.pick || []).includes(x[0]) && !obHas(x)), ...obOther(a).map(n => [n, null, /ashwagandha|melatonin|glycine/i.test(n) ? "Before bed" : "Morning", null])];
   const add = (x, k, row = {}) => write({ t: "supplements", op: "insert", row: { id: uuid(), user_id: S.uid, active: true, sort: (S.supps || []).length + k, name: x[0], dose: x[1], timing: x[2], micro: x[3] || {}, source: "manual", ...row } });
   let bad = null; for (const [k, x] of picks.entries()) if (x[3]) { const r = await add(x, k); if (r?.error) bad = r.error; }
@@ -3195,7 +3195,7 @@ const weighEvery = () => CT._weigh ?? 7;
 function renderWeigh() {
   const card = $("weighCard"); if (!card) return; const every = weighEvery(), today = todayStr(), last = (S.weights || []).at(-1)?.weighed_on;
   let off = ""; try { off = localStorage.getItem("brimly.weighOff") || ""; } catch {}
-  const due = every > 0 && S.goalArmed && S.day === today && off !== today && (last ? last <= addDays(today, -every) : (S.recent || []).length > 0);
+  const due = every > 0 && S.goalArmed && S.day === today && off !== today && (last ? last <= addDays(today, -every) : (S.recent || []).length > 0 && firstGet()?.day !== today);
   card.hidden = !due || !$("coachCard").hidden; if (card.hidden) return;
   const am = new Date().getHours() < 12, hide = () => { try { localStorage.setItem("brimly.weighOff", today); } catch {} card.hidden = true; };
   card.replaceChildren(h("div", {}, h("b", {}, am ? "Time to weigh in" : "Weigh-in due"), h("span", { class: "mute" }, am ? "Best before you eat or drink anything." : "Tomorrow morning, on an empty stomach, is the best time.")),
@@ -3809,6 +3809,8 @@ function openCardio() {
   $("cdMin").value = ""; $("cdDist").value = ""; $("cdKcal").value = ""; $("cdDay").value = S.tab === "lift" && S.L.day ? S.L.day : todayStr(); $("cdDay").max = addDays(todayStr(), 30);
   renderCardio(); openSheet("cardioSheet"); setTimeout(() => $("cdMin").focus(), 60);
 }
+// The weight given in setup or the calculator: a stand-in for estimates until there is a real weigh-in. Never shown as one.
+function setupLb() { try { return num(JSON.parse(localStorage.getItem("brimly.tdee") || "{}").xWt) || 0; } catch { return 0; } }
 function lastLb() { const w = [...(S.weights || [])].sort((a, b) => a.weighed_on < b.weighed_on ? 1 : -1)[0]; return w ? num(w.pounds) : null; }
 function renderCardio() {
   $("cdKind").replaceChildren(...Object.keys(CARDIO).map(k => h("button", { type: "button", "aria-pressed": CD.kind === k, onclick: () => { CD.kind = k; renderCardio(); } }, k)));
@@ -4676,7 +4678,7 @@ function swOf(x) {
   return null;
 }
 function sweetStats() {
-  const kg = (num(S.weights?.at(-1)?.pounds) || 170) * 0.4536, rows = (S.entries || []).map(x => ({ x, s: swOf(x) })).filter(r => r.s);
+  const kg = (num(S.weights?.at(-1)?.pounds) || setupLb() || 170) * 0.4536, rows = (S.entries || []).map(x => ({ x, s: swOf(x) })).filter(r => r.s);
   const load = rows.map(r => ({ ...r, pct: Object.entries(r.s.mg).reduce((a, [t, v]) => a + v / (SW_ADI[t] * kg), 0) * 100 }));
   return { rows: load, pct: load.reduce((a, r) => a + r.pct, 0), kg };
 }
