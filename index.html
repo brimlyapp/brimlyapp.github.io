@@ -745,14 +745,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .celehost{position:relative}
 .celeflip{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--green);color:var(--on);border-radius:14px;pointer-events:none;animation:flipin .45s cubic-bezier(.2,.8,.2,1) both;backface-visibility:hidden}
 .wcard.celehost>.celeflip{border-radius:inherit}
-.nrow.celehost>.celeflip,.legend.celehost>.celeflip{inset:-8px -6px}
+.nrow.celehost>.celeflip{inset:-8px -6px}.tsum.celehost>.celeflip{inset:-6px -4px;border-radius:18px}
+.celeflip.float{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 16px auto;height:72px;max-width:440px;margin:0 auto;border-radius:18px;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .celeflip b{font:600 16px Outfit,sans-serif;letter-spacing:.01em}.celeflip span{font-size:12px;opacity:.9;font-variant-numeric:tabular-nums}
 .celeflip.out{animation:flipout .4s ease-in both}
+.celeflip.float.shine{position:fixed}
+.gspark{position:fixed;inset:0;width:100%;height:100%;z-index:51;pointer-events:none}
+.tsum.shine::before{inset:-6px -4px;border-radius:18px}
 @keyframes flipin{from{transform:perspective(600px) rotateX(-90deg);opacity:.3}to{transform:perspective(600px) rotateX(0);opacity:1}}
 @keyframes flipout{to{transform:perspective(600px) rotateX(90deg);opacity:0}}
-.shine{position:relative;overflow:hidden}
-.shine::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-110%);animation:sweep 1.1s ease-out forwards;pointer-events:none}
-@keyframes sweep{to{transform:translateX(110%)}}
+.shine{position:relative}
+.shine::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%) 100% 0/300% 100% no-repeat;animation:sweep 1.1s ease-out forwards;pointer-events:none}
+@keyframes sweep{to{background-position:0 0}}
 .lgb.hit em::after,#fibCard.hit .ntop>b::after,#fluCard.hit .wtitle::after{content:" ✓";color:var(--green)}
 #fibCard.hit .fbar i,#fluCard.hit #wFill{filter:brightness(1.12) saturate(1.25)}
 .rvring svg.allhit{animation:ringglow 1.8s ease-out 1}
@@ -770,6 +774,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .rvfx{position:absolute;left:0;z-index:0;pointer-events:none}
 #revSheet .panel{position:relative}#revSheet .panel>:not(.rvfx){position:relative;z-index:1}
 .rvring[role=button]{cursor:pointer}
+.rvlock{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--mute)}
 .rvtop{display:flex;align-items:center;gap:14px}
 .rvring{position:relative;width:72px;height:72px;flex:none}.rvring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-variant-numeric:tabular-nums}
 .rvband{font-size:19px;font-weight:600}.rvverd{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}
@@ -1418,7 +1423,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-56";
+const APP_VERSION = "2026.12.22-60";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1850,25 +1855,43 @@ function checkGoalsNow() {
   const day = S.day, g = goalVals(), now = new Set(g.filter(x => x[3] > 0 && x[2] >= x[3]).map(x => x[0]));
   if (S.goalArmed && goalPrev.day === day && day === todayStr()) {
     const saved = hitsFor(day);
-    g.filter(x => now.has(x[0]) && !goalPrev.set.has(x[0]) && !saved.includes(x[0])).forEach((x, i) => { hitsAdd(day, x[0]); setTimeout(() => celebrate(x), i * 900); });
+    g.filter(x => now.has(x[0]) && !goalPrev.set.has(x[0]) && !saved.includes(x[0])).forEach((x, i) => { hitsAdd(day, x[0]); setTimeout(() => celebrate(x), i * 2800); });
   }
   goalPrev = { day, set: now };
   document.querySelector('.lgb[data-mx="protein"]')?.classList.toggle("hit", now.has("protein"));
   document.querySelector("#tMac .mp")?.classList.toggle("hit", now.has("protein"));
   $("fibCard")?.classList.toggle("hit", now.has("fiber")); $("fluCard")?.classList.toggle("hit", now.has("fluids"));
 }
+// Stars and confetti burst up from the card that was hit (skipped with Reduce Motion).
+function goalSparks(el) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), C = fxColors(), life = 1.7;
+  const cv = h("canvas", { class: "gspark", "aria-hidden": "true", width: Math.round(W * dpr), height: Math.round(H * dpr) }), c = cv.getContext("2d");
+  document.body.append(cv); c.scale(dpr, dpr);
+  const ps = Array.from({ length: 70 }, (_, i) => { const u = i / 69; return { x: r.left + r.width * u, y: r.top + rnd(0, 14), vx: (u - 0.5) * 170 + rnd(-50, 50), vy: -rnd(110, 290), r: rnd(4, 10), c: pickOf(C), s: rnd(-6, 6), star: Math.random() < 0.5 }; });
+  const t0 = performance.now(), frame = now => {
+    const t = Math.max(0, (now - t0) / 1000); c.clearRect(0, 0, W, H); if (t > life) return cv.remove();
+    c.globalAlpha = Math.min(1, (life - t) / 0.6);
+    ps.forEach(p => { const x = p.x + p.vx * t, y = p.y + p.vy * t + 260 * t * t; c.fillStyle = p.c;
+      if (p.star) { starPath(c, x, y, p.r, 0.45, 5, p.s * t); c.fill(); } else { c.save(); c.translate(x, y); c.rotate(p.s * t); c.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); c.restore(); } });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 function celebrate([k, label, val, tg, unit]) {
   const desk = document.documentElement.classList.contains("desk");
   const card = k === "protein" ? document.querySelector(".tsum") : $(k === "fiber" ? "fibCard" : "fluCard");
-  const spot = k === "protein" ? document.querySelector(desk ? "#tMac .mp" : ".tsum .legend") : k === "fiber" ? $("fibCard").querySelector("summary") : $("fluCard");
+  const spot = k === "protein" ? document.querySelector(desk ? "#tMac .mp" : ".tsum") : k === "fiber" ? $("fibCard").querySelector("summary") : $("fluCard");
   if (!card || !spot || S.tab !== "today") return;
   chime();
-  card.classList.remove("shine"); void card.offsetWidth; card.classList.add("shine"); setTimeout(() => card.classList.remove("shine"), 1300);
-  spot.querySelector(".celeflip")?.remove();
+  // the card may be scrolled out of view (Fiber and Hydration sit low on phones): then the same card drops in at the top of the screen
+  const r = spot.getBoundingClientRect(), seen = r.top >= 0 && r.bottom <= innerHeight - (desk ? 0 : 76), host = seen ? spot : document.body;
+  if (seen) { card.classList.remove("shine"); void card.offsetWidth; card.classList.add("shine"); setTimeout(() => card.classList.remove("shine"), 1300); }
+  host.querySelector(":scope > .celeflip")?.remove();
   const amt = unit === "fl" ? `${volTxt(val)} of ${volTxt(tg)}` : `${nfmt(val)} of ${fmt(tg)} g`;
-  const f = h("div", { class: "celeflip", role: "status" }, h("b", {}, `${label} goal hit ✓`), h("span", {}, amt));
-  spot.classList.add("celehost"); spot.append(f);
-  setTimeout(() => { f.classList.add("out"); setTimeout(() => { f.remove(); spot.classList.remove("celehost"); }, 420); }, 2300);
+  const f = h("div", { class: `celeflip${seen ? "" : " float shine"}`, role: "status" }, h("b", {}, `${label} goal hit ✓`), h("span", {}, amt));
+  if (seen) spot.classList.add("celehost"); host.append(f); goalSparks(seen ? spot : f);
+  setTimeout(() => { f.classList.add("out"); setTimeout(() => { f.remove(); if (seen) spot.classList.remove("celehost"); }, 420); }, 2300);
 }
 const NUTS = [
   ["fiber", "Fiber", "g", { dv: 28, m: 38, f: 25 }], ["potassium", "Potassium", "mg", { dv: 4700, m: 3400, f: 2600 }],
@@ -2444,7 +2467,8 @@ function renderDaySummary(target = $("dsBody")) {
     row("Items logged", `${e.length}`),
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
-  const rvBtn = h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band === "Strong" ? "Good" : S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
+  const rr = reviewReady();
+  const rvBtn = !e.length ? null : !rr.ok ? h("div", { class: "rvlock" }, h("span", { "aria-hidden": "true" }, "🌙"), h("span", {}, reviewLockText(rr))) : h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? `Your review · ${S.dayRow.review.score}, ${S.dayRow.review.band === "Strong" ? "Good" : S.dayRow.review.band}` : S.dayRow?.review ? "Read your review" : "Review this day");
   target.replaceChildren(...[rvBtn, cal, mealSec, topSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
 function openDay() {
@@ -2471,7 +2495,7 @@ function goalMath(kcal) {
 const lbTxt = v => { const a = Math.abs(v); return `${a === 0.5 ? "½" : a === 0.25 ? "¼" : r1(a)} lb`; };
 const goalLabel = r => r < -0.05 ? `Lose ${lbTxt(r)} a week` : r > 0.05 ? `Gain ${lbTxt(r)} a week` : "Maintain your weight";
 const lerp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return pts.at(-1)[1]; };
-const REV_BANDS = [[90, "Excellent"], [75, "Good"], [60, "Fair"], [40, "Off pace"], [0, "Rough day"]];
+const REV_BANDS = [[85, "Excellent"], [70, "Good"], [55, "Fair"], [40, "Off pace"], [0, "Rough day"]];
 // Good sources, with USDA amounts per common serving. Used in "Going forward".
 const REV_SRC = {
   protein: ["chicken breast (35 g per 4 oz cooked)", "Greek yogurt (17 g per ¾ cup)", "canned tuna (20 g per 3 oz)", "cottage cheese (12 g per ½ cup)"],
@@ -2517,16 +2541,18 @@ function buildReview() {
   const vits = NUTS.filter(n => n[0] !== "fiber" && t[n[0]] !== undefined);
   // --- score parts (0-1)
   const parts = [];
-  parts.push({ k: "goal", label: "Goal pace", w: 30, s: lerp(Math.abs(g.diff), [[150, 1], [600, 0]]) });
-  if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: lerp(P / num(T.protein), [[0.4, 0], [0.6, 0.2], [0.8, 0.6], [0.95, 1]]) });
-  if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: Math.min(1, fib / fibT) });
-  if (fx.goal) parts.push({ k: "hydration", label: "Hydration", w: 15, s: Math.min(1, hyd + Math.min(0.1, ex * 0.05)) });
+  // Eased so a sensible day scores well: going a little further toward your goal costs little; drifting away costs more.
+  const toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0);
+  parts.push({ k: "goal", label: "Goal pace", w: 30, s: toward ? lerp(Math.abs(g.diff), [[300, 1], [1000, 0.2]]) : lerp(Math.abs(g.diff), [[250, 1], [700, 0]]) });
+  if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: lerp(P / num(T.protein), [[0.4, 0.1], [0.6, 0.45], [0.75, 0.75], [0.9, 1]]) });
+  if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: lerp(fib / fibT, [[0, 0], [0.3, 0.15], [0.6, 0.6], [0.85, 1]]) });
+  if (fx.goal) parts.push({ k: "hydration", label: "Hydration", w: 15, s: Math.min(1, lerp(hyd, [[0, 0], [0.3, 0.15], [0.6, 0.6], [0.9, 1]]) + Math.min(0.1, ex * 0.05)) });
   let q = 10, qn = 0;
-  if (t.added_sugar !== undefined) { qn++; if (num(t.added_sugar) > lim[2][3]) q -= 4; }
-  if (t.sat_fat !== undefined) { qn++; if (num(t.sat_fat) > lim[1][3]) q -= 3; }
-  if (t.sodium !== undefined) { qn++; if (na.flag) q -= 3; }
+  if (t.added_sugar !== undefined) { qn++; if (num(t.added_sugar) > lim[2][3]) q -= num(t.added_sugar) > lim[2][3] * 1.2 ? 3 : 1; }
+  if (t.sat_fat !== undefined) { qn++; if (num(t.sat_fat) > lim[1][3]) q -= 2; }
+  if (t.sodium !== undefined) { qn++; if (na.flag) q -= 2; }
   if (qn) parts.push({ k: "quality", label: "Food quality", w: 10, s: Math.max(0, q) / 10 });
-  if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / nutTarget(n)), 0) / vits.length });
+  if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / (nutTarget(n) * 0.8)), 0) / vits.length });
   const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.w * p.s, 0) / W * 100);
   const band = REV_BANDS.find(b => score >= b[0])[1];
   // --- goal block
@@ -2548,20 +2574,20 @@ function buildReview() {
   const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
   const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * 1.2 ? 1 : v <= L * 1.6 ? 2 : 3;
   const dev = kc ? Math.abs(kcal - kc) / kc : 0;
-  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(dev <= 0.1 ? 0 : dev <= 0.2 ? 1 : dev <= 0.3 ? 2 : 3, dev > 0.1 ? (kcal > kc ? "over target" : "under target") : "")]);
-  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, RT(up(P / pc, 0.95, 0.85, 0.7), P > pc * 1.05 ? "over is fine" : "")]);
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(dev <= 0.12 ? 0 : dev <= 0.22 ? 1 : dev <= 0.35 ? 2 : 3, dev > 0.12 ? (kcal > kc ? "over target" : "under target") : "")]);
+  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, RT(up(P / pc, 0.9, 0.75, 0.6), P > pc * 1.05 ? "over is fine" : "")]);
   if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
   if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.85 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
-  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, 1, 0.85, 0.6))]);
+  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, 0.9, 0.7, 0.5))]);
   if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over the limit" : "")]); }
   if (t.sat_fat !== undefined) { const v = num(t.sat_fat), L = lim[1][3]; macros.push(["Saturated fat", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over your limit" : "")]); }
   if (t.sodium !== undefined) macros.push(["Sodium", `${fmt(Math.round(na.na))} mg`, `under ${fmt(lim[0][3])} mg`, !na.over ? RT(0) : !na.flag ? RT(1, "over, but fine with your hydration and potassium") : RT(na.na > lim[0][3] * 1.5 ? 3 : 2, "over, with low fluids or potassium")]);
   // --- hydration
-  const hydChip = RT(up(hyd, 1, 0.8, 0.6));
+  const hydChip = RT(up(hyd, 0.9, 0.75, 0.5));
   const hydNote = [drinks.length ? `${drinks.length} ${drinks.length === 1 ? "drink" : "drinks"} logged` : null, ex ? `${ex} rated Excellent` : null, lowD ? `${lowD} with alcohol` : null].filter(Boolean).join(", ");
   const hydration = { total: fx.total, goal: fx.goal, pct: Math.round(hyd * 100), chip: hydChip, note: hydNote };
   // --- vitamins and minerals
-  const met = vits.filter(n => num(t[n[0]]) >= nutTarget(n)), low = vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.6);
+  const met = vits.filter(n => num(t[n[0]]) >= nutTarget(n)), low = vits.filter(n => num(t[n[0]]) < nutTarget(n) * 0.5);
   const micros = vits.length ? { met: met.length, of: vits.length, low: low.map(n => n[1].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())) } : null;
   // --- going forward: the 1-3 biggest gaps or excesses, with sources and a food you already eat
   const gaps = [];
@@ -2594,8 +2620,8 @@ function buildReview() {
   });
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
-  const goalBit = gp.s >= 0.8 ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
-  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : ` ${weak.label} held you back.`;
+  const goalBit = gp.s >= 0.75 ? "On track for your goal." : lose && g.bal > 0 ? "A surplus day, off your goal." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
+  const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : score >= 70 ? ` Next to build on: ${weak.label.toLowerCase()}.` : ` ${weak.label} held you back.`;
   const plus = gp.s < 0.8 && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
   return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
 }
@@ -2611,7 +2637,7 @@ function renderReview() {
   const d = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   $("rvTitle").textContent = `Daily review · ${d}`;
   if (!S.entries.length) return $("rvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log something first, then review the day."));
-  const C = 2 * Math.PI * 27, col = R.score >= 75 ? "var(--green)" : R.score >= 60 ? "var(--lemon)" : "var(--peach)";
+  const C = 2 * Math.PI * 27, col = R.score >= 70 ? "var(--green)" : R.score >= 55 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
   const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
     svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(x => x[3] > 0 && x[2] >= x[3]) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
@@ -2632,8 +2658,8 @@ function renderReview() {
     row(`${volTxt(H.total)} of ${volTxt(H.goal)} · ${H.pct}%`, "", H.chip), H.note ? h("p", { class: "mute rvsmall" }, H.note) : null);
   const M = R.micros;
   const micSec = M ? h("section", { class: "dsec" }, h("h3", {}, "Vitamins and minerals"),
-    row(`${M.met} of ${M.of} met`, "", [["g", "Great"], ["g2", "Good"], ["a", "Fair"], ["b", "Low"]][(r => r >= 0.8 ? 0 : r >= 0.6 ? 1 : r >= 0.4 ? 2 : 3)(M.met / M.of)]),
-    M.low.length ? h("p", { class: "mute rvsmall" }, `Under 60%: ${M.low.join(", ")}.`) : null) : null;
+    row(`${M.met} of ${M.of} met`, "", [["g", "Great"], ["g2", "Good"], ["a", "Fair"], ["b", "Low"]][(r => r >= 0.7 ? 0 : r >= 0.5 ? 1 : r >= 0.3 ? 2 : 3)(M.met / M.of)]),
+    M.low.length ? h("p", { class: "mute rvsmall" }, `Under 50%: ${M.low.join(", ")}.`) : null) : null;
   const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
     ...(R.forward.length ? R.forward.map(f => h("div", { class: "rvitem" }, h("h4", {}, f.t), ...f.x.map(l => h("p", { class: "rvtext" }, l)))) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
   const ins = saved?.insight ? h("p", { class: "rvins" }, saved.insight) : null;
@@ -2642,7 +2668,7 @@ function renderReview() {
     ins, goalSec, macSec, hydSec, micSec, fwd,
     h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
       ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
-      h("p", { class: "mute rvsmall" }, "90+ Excellent · 75–89 Good · 60–74 Fair · 40–59 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
+      h("p", { class: "mute rvsmall" }, "85+ Excellent · 70–84 Good · 55–69 Fair · 40–54 Off pace · under 40 Rough day. Parts without data are left out and the rest scaled to 100.")),
     h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, saved?.at ? `Reviewed ${new Date(saved.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""),
       h("button", { type: "button", class: "linkb", onclick: () => writeReview(true) }, "Update with latest logs"))].filter(Boolean));
 }
@@ -2659,19 +2685,27 @@ async function writeReview(fresh = false) {
     if (line != null && S.dayRow.review) { S.dayRow.review.insight = line; saveDay(); if (line && !$("revSheet").hidden) renderReview(); }
   } catch {}
 }
+// A review needs a mostly-logged day: 90% of your calorie target for today, 80% for earlier days (they're finished).
+function reviewReady() {
+  const kc = num(S.targets?.calories), got = (S.entries || []).reduce((a, x) => a + num(x.calories), 0), need = S.day === todayStr() ? 0.9 : 0.8;
+  return { ok: !!S.dayRow?.review || (kc > 0 && got >= kc * need), pct: kc ? Math.round(got / kc * 100) : 0, need: Math.round(need * 100), today: S.day === todayStr() };
+}
+const reviewLockText = r => r.today ? `Your daily review unlocks once you’ve logged ${r.need}% of your calories. You’re at ${r.pct}%.`
+  : `Reviews are for days logged to at least ${r.need}% of your calories. This day reached ${r.pct}%.`;
 function openReview() {
+  const rr = reviewReady(); if (!rr.ok) return say(reviewLockText(rr));
   renderReview(); openSheet("revSheet"); if (S.dayRow?.review?.v !== 2) writeReview();
   // first open of this day's review plays its celebration; tapping the score ring replays it
   let seen = []; try { seen = JSON.parse(localStorage.getItem("brimly.fxSeen") || "[]"); } catch {}
   if (S.entries.length && !seen.includes(S.day)) { try { localStorage.setItem("brimly.fxSeen", JSON.stringify([...seen, S.day].slice(-30))); } catch {} setTimeout(() => revFx(buildReview().band), 350); }
 }
 /* ---------- Review celebrations: behind the review, first open of the day only (tap the ring to replay) ----------
-   Excellent: one of 10 celebrations. Good: one of 10 thumbs-up encouragements. Never the same as the last three. */
+   Excellent: one of 5 big celebrations. Good: one of 9 quieter encouragements. Never the same as the last three. */
 const THUMB = new Path2D("M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3"); // Tabler icons (MIT)
 const THUMB_LEN = 62, CHECK = new Path2D("M5 12.5l4.5 4.5L19 7.5");
 const rnd = (a, b) => a + Math.random() * (b - a), ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const spring = t => t <= 0 ? 0 : 1 - Math.exp(-6 * t) * Math.cos(9 * t);
-function fxColors() { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(); return [v("--green"), v("--leaf"), v("--lemon"), v("--peach"), v("--water")].filter(Boolean); }
+function fxColors() { const cs = getComputedStyle(document.documentElement), C = ["--green", "--leaf", "--lemon", "--peach", "--water"].map(n => cs.getPropertyValue(n).trim() || "#2FB8A6"); C.light = cs.colorScheme === "light"; return C; }
 function thumb(c, x, y, size, o = {}) { // o: draw (0-1 stroke progress), fill, rot, alpha, color
   c.save(); c.translate(x, y); c.rotate(o.rot || 0); const k = size / 24; c.scale(k, k); c.translate(-12, -12);
   c.globalAlpha *= o.alpha ?? 1; c.lineWidth = (o.lw || 2) / Math.max(0.5, k / 3); c.lineCap = c.lineJoin = "round"; c.strokeStyle = o.color; c.fillStyle = o.color;
@@ -2679,54 +2713,77 @@ function thumb(c, x, y, size, o = {}) { // o: draw (0-1 stroke progress), fill, 
   if (o.fill) { c.globalAlpha *= o.fill; c.fill(THUMB); c.globalAlpha /= o.fill; }
   c.stroke(THUMB); c.restore();
 }
+const TAU = Math.PI * 2, pickOf = a => a[Math.floor(Math.random() * a.length)], clamp01 = v => Math.min(1, Math.max(0, v));
+const clear = c => /^#[0-9a-f]{6}$/i.test(c) ? c + "00" : "transparent"; // same color, zero alpha: plain "transparent" leaves gray halos
+function starPath(c, x, y, r, inner = 0.45, n = 5, rot = 0) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot - Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * inner : r; c[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); }
+const glint = (c, x, y, r, rot = 0) => { starPath(c, x, y, r, 0.16, 4, rot); c.fill(); };
+function glow(c, x, y, r, color, a) { if (r <= 0 || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, clear(color)); c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; }
+// W, H: canvas size; P: center of the score ring; C: theme colors [green, leaf, lemon, peach, water]
 const FX_EX = [
-  (W, H, P, C) => { const ps = Array.from({ length: 90 }, () => ({ x: rnd(0, W), y: rnd(-H * 0.6, -10), vy: rnd(40, 90), sw: rnd(0.5, 2), ph: rnd(0, 6), r: rnd(0, 6), vr: rnd(-3, 3), w: rnd(5, 9), c: C[Math.floor(rnd(0, C.length))] }));
-    return { name: "Confetti drift", dur: 4.2, draw(c, t) { ps.forEach(p => { const y = p.y + p.vy * t, x = p.x + Math.sin(p.ph + t * p.sw) * 18; c.save(); c.translate(x, y); c.rotate(p.r + p.vr * t); c.scale(1, Math.abs(Math.sin(t * 3 + p.ph))); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); c.restore(); }); } }; },
-  (W, H, P, C) => { const bursts = [0, 0.7, 1.4].map((d, i) => ({ d, x: P.x + [-70, 80, 0][i], y: P.y + [10, -10, -30][i], c: C[i % C.length], n: 26 }));
-    return { name: "Fireworks", dur: 3.6, draw(c, t) { bursts.forEach(b => { const u = t - b.d; if (u < 0) return; const r = ease(u / 1.2) * 70, a = Math.max(0, 1 - u / 1.6);
-      c.globalAlpha = a; c.fillStyle = b.c; for (let i = 0; i < b.n; i++) { const an = i / b.n * Math.PI * 2, x = b.x + Math.cos(an) * r, y = b.y + Math.sin(an) * r + u * u * 14; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } c.globalAlpha = 1; }); } }; },
-  (W, H, P, C) => ({ name: "Aurora", dur: 4, draw(c, t) { for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = 0; x <= W; x += 8) { const y = 60 + k * 26 + Math.sin(x / 70 + t * 1.6 + k) * 18; x ? c.lineTo(x, y) : c.moveTo(x, y); }
-      c.strokeStyle = C[k % C.length]; c.lineWidth = 22; c.globalAlpha = 0.18 * Math.sin(Math.min(1, t / 4) * Math.PI); c.shadowColor = C[k % C.length]; c.shadowBlur = 24; c.stroke(); } c.shadowBlur = 0; c.globalAlpha = 1; } }),
-  (W, H, P, C) => { const bs = Array.from({ length: 34 }, () => ({ x: rnd(0, W), y: H + rnd(0, 200), r: rnd(4, 14), v: rnd(60, 130), ph: rnd(0, 6), pop: rnd(1.6, 3.4) }));
-    return { name: "Rising bubbles", dur: 4, draw(c, t) { bs.forEach(b => { if (t > b.pop + 0.25) return; const y = b.y - b.v * t, x = b.x + Math.sin(t * 2 + b.ph) * 10, pp = t > b.pop ? (t - b.pop) / 0.25 : 0;
-      c.globalAlpha = 1 - pp; c.strokeStyle = C[4] || C[0]; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, b.r * (1 + pp * 0.6), 0, 7); c.stroke(); c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(x - b.r * 0.35, y - b.r * 0.35, b.r * 0.22, 0, 7); c.fill(); }); c.globalAlpha = 1; } }; },
-  (W, H, P, C) => ({ name: "Starburst", dur: 3.2, draw(c, t) { const n = 18, a = Math.sin(Math.min(1, t / 3.2) * Math.PI); c.save(); c.translate(P.x, P.y); c.rotate(t * 0.5);
-      for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); c.globalAlpha = a * (i % 2 ? 0.25 : 0.45); c.fillStyle = C[i % 2 ? 2 : 0]; c.beginPath(); c.moveTo(48, -2); c.lineTo(48 + ease(t / 1.2) * Math.max(W, H) * 0.6, -8); c.lineTo(48 + ease(t / 1.2) * Math.max(W, H) * 0.6, 8); c.lineTo(48, 2); c.fill(); } c.restore(); c.globalAlpha = 1; } }),
-  (W, H, P, C) => { const ds = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(0, H * 0.8), d: rnd(0, 2.4), s: rnd(2, 5) }));
-    return { name: "Gold dust", dur: 3.8, draw(c, t) { ds.forEach(d => { const u = (t - d.d) / 1.2; if (u < 0 || u > 1) return; const a = Math.sin(u * Math.PI), s = d.s * a;
-      c.globalAlpha = a; c.strokeStyle = C[2] || C[0]; c.lineWidth = 1.4; c.beginPath(); c.moveTo(d.x - s, d.y); c.lineTo(d.x + s, d.y); c.moveTo(d.x, d.y - s); c.lineTo(d.x, d.y + s); c.stroke(); }); c.globalAlpha = 1; } }; },
-  (W, H, P, C) => ({ name: "Ripple", dur: 3.4, draw(c, t) { for (let i = 0; i < 4; i++) { const u = (t - i * 0.45) / 2; if (u < 0 || u > 1) continue; c.globalAlpha = (1 - u) * 0.6; c.strokeStyle = C[i % 2 ? 1 : 0]; c.lineWidth = 3 * (1 - u) + 1; c.beginPath(); c.arc(P.x, P.y, 40 + ease(u) * Math.max(W, H) * 0.7, 0, 7); c.stroke(); } c.globalAlpha = 1; } }),
-  (W, H, P, C) => { const ss = [0, 0.8, 1.5].map(d => ({ d, x: rnd(W * 0.3, W * 1.1), y: rnd(-20, H * 0.25), L: rnd(120, 200) }));
-    return { name: "Shooting stars", dur: 3.4, draw(c, t) { ss.forEach(s => { const u = (t - s.d) / 1.1; if (u < 0 || u > 1) return; const x = s.x - ease(u) * W * 0.8, y = s.y + ease(u) * H * 0.45, g = c.createLinearGradient(x, y, x + s.L, y - s.L * 0.55);
-      g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.globalAlpha = Math.sin(u * Math.PI); c.strokeStyle = g; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + s.L, y - s.L * 0.55); c.stroke();
-      c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }); c.globalAlpha = 1; } }; },
-  (W, H, P, C) => { const ls = Array.from({ length: 26 }, () => ({ x: rnd(0, W), y: rnd(-H * 0.5, -10), v: rnd(45, 80), ph: rnd(0, 6), s: rnd(7, 12), c: C[Math.random() < 0.6 ? 0 : 1] }));
-    return { name: "Falling leaves", dur: 4.4, draw(c, t) { ls.forEach(l => { const y = l.y + l.v * t, x = l.x + Math.sin(t * 1.3 + l.ph) * 30; c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.3 + l.ph) * 0.9);
-      c.fillStyle = l.c; c.beginPath(); c.moveTo(0, -l.s); c.quadraticCurveTo(l.s * 0.8, 0, 0, l.s); c.quadraticCurveTo(-l.s * 0.8, 0, 0, -l.s); c.fill(); c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -l.s); c.lineTo(0, l.s); c.stroke(); c.restore(); }); } }; },
-  (W, H, P, C) => { const ls = Array.from({ length: 16 }, () => ({ x: rnd(10, W - 10), y: H + rnd(0, 160), v: rnd(50, 90), ph: rnd(0, 6), s: rnd(8, 14) }));
-    return { name: "Lanterns", dur: 4.4, draw(c, t) { ls.forEach(l => { const y = l.y - l.v * t, x = l.x + Math.sin(t + l.ph) * 8, f = 0.75 + Math.sin(t * 6 + l.ph) * 0.15;
-      const g = c.createRadialGradient(x, y, 0, x, y, l.s * 2.6); g.addColorStop(0, `rgba(255,200,110,${0.55 * f})`); g.addColorStop(1, "rgba(255,200,110,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, l.s * 2.6, 0, 7); c.fill();
-      c.fillStyle = `rgba(255,214,140,${0.85 * f})`; c.beginPath(); c.ellipse(x, y, l.s * 0.6, l.s * 0.8, 0, 0, 7); c.fill(); }); } }; },
+  (W, H, P, C) => { // two cannons from the bottom corners, then a long shower
+    const shape = () => ({ k: Math.floor(rnd(0, 3)), w: rnd(6, 13), c: pickOf(C), r: rnd(0, 6), vr: rnd(-6, 6), ph: rnd(0, 6) });
+    const shots = Array.from({ length: 150 }, (_, i) => { const left = i % 2, a = rnd(0.95, 1.5); const v = rnd(0.75, 1.55) * H; return { ...shape(), x: left ? -8 : W + 8, y: H + 8, vx: Math.cos(a) * v * (left ? 1 : -1) * 0.75, vy: -Math.sin(a) * v, d: (i % 4 < 2 ? 0 : 0.7) + rnd(0, 0.12) }; });
+    const rain = Array.from({ length: 170 }, () => ({ ...shape(), x: rnd(0, W), y: rnd(-H * 0.9, -12), v: rnd(0.28, 0.5) * H, sw: rnd(1, 2.5) }));
+    const bit = (c, p, x, y, t) => { c.save(); c.translate(x, y); c.rotate(p.r + p.vr * t); c.scale(1, 0.25 + 0.75 * Math.abs(Math.sin(t * 5 + p.ph))); c.fillStyle = p.c;
+      if (p.k === 0) c.fillRect(-p.w / 2, -p.w / 3, p.w, p.w / 1.5); else if (p.k === 1) { c.beginPath(); c.arc(0, 0, p.w * 0.4, 0, TAU); c.fill(); } else c.fillRect(-p.w, -p.w / 7, p.w * 2, p.w / 3.5); c.restore(); };
+    return { name: "Confetti", dur: 5.2, draw(c, t) {
+      shots.forEach(p => { const u = t - p.d; if (u < 0) return; const drag = (1 - Math.exp(-1.7 * u)) / 1.7, x = p.x + p.vx * drag + Math.sin(u * 3 + p.ph) * 8, y = p.y + p.vy * drag * 1.25 + 0.17 * H * u * u; if (y < H + 20) bit(c, p, x, y, u); });
+      if (t > 0.8) rain.forEach(p => { const u = t - 0.8, y = p.y + p.v * u; if (y > -15 && y < H + 15) bit(c, p, p.x + Math.sin(p.ph + u * p.sw) * 24, y, u); }); } }; },
+  (W, H, P, C) => { // rockets climb and burst across the whole sheet
+    const n = 11, bs = Array.from({ length: n }, (_, i) => ({ d: i < 8 ? i * 0.34 : 3 + (i - 8) * 0.12, x: W * (i < 8 ? [0.25, 0.75, 0.5, 0.15, 0.85, 0.4, 0.65, 0.3][i] : [0.2, 0.8, 0.5][i - 8]) + rnd(-15, 15), y: H * (i < 8 ? rnd(0.12, 0.6) : [0.3, 0.3, 0.16][i - 8]), R: rnd(85, 130) * (i < 8 ? 1 : 1.35), a: C[i % C.length], b: C[(i + 2) % C.length], rot: rnd(0, 1) }));
+    return { name: "Fireworks", dur: 5.4, draw(c, t) { c.lineCap = "round"; bs.forEach(b => {
+      const u = t - b.d; if (u < 0) return;
+      if (u < 0.4) { const y = H - (H - b.y) * ease(u / 0.4); const g = c.createLinearGradient(0, y, 0, y + 70); g.addColorStop(0, b.a); g.addColorStop(1, clear(b.a)); c.strokeStyle = g; c.lineWidth = 3; c.beginPath(); c.moveTo(b.x, y); c.lineTo(b.x, y + 70); c.stroke(); return; }
+      const v = u - 0.4, life = 1.5; if (v > life) return; const k = ease(v / 0.9), a = 1 - Math.pow(v / life, 2);
+      glow(c, b.x, b.y, b.R * 0.9, b.a, Math.max(0, 0.55 - v * 1.5));
+      [[34, 1, b.a, 3], [22, 0.62, b.b, 2.6], [12, 0.32, b.a, 2.2]].forEach(([m, s, col, lw]) => { c.strokeStyle = c.fillStyle = col; c.lineWidth = lw; for (let i = 0; i < m; i++) { const an = b.rot + i / m * TAU, r1 = b.R * s * k, r0 = b.R * s * Math.max(0, k - 0.22 * (1 - v / life)), dy = v * v * 26;
+        c.globalAlpha = a * (v > 0.8 ? 0.45 + 0.55 * Math.abs(Math.sin(v * 22 + i)) : 1); c.beginPath(); c.moveTo(b.x + Math.cos(an) * r0, b.y + Math.sin(an) * r0 + dy * 0.8); c.lineTo(b.x + Math.cos(an) * r1, b.y + Math.sin(an) * r1 + dy); c.stroke(); } }); c.globalAlpha = 1; }); } }; },
+  (W, H, P, C) => { // light pours out of the score ring, with stars thrown outward
+    const R = Math.hypot(W, H), st = Array.from({ length: 70 }, (_, i) => ({ a: rnd(-0.6, 2.2), v: rnd(0.35, 1) * R * 0.6, d: Math.floor(i / 24) * 0.75 + rnd(0, 0.2), r: rnd(6, 15), c: pickOf(C), s: rnd(-4, 4) }));
+    return { name: "Starburst", dur: 4.8, draw(c, t) {
+      const a = Math.sin(clamp01(t / 4.8) * Math.PI), len = 44 + ease(t / 0.8) * R;
+      [[16, 0.35, C[0], 0.42, 0.075], [16, -0.25, C[2], 0.36, 0.05]].forEach(([n, sp, col, al, w]) => { const g = c.createRadialGradient(P.x, P.y, 40, P.x, P.y, R * 0.85); g.addColorStop(0, col); g.addColorStop(1, clear(col)); c.fillStyle = g; c.globalAlpha = al * a * (0.85 + 0.15 * Math.sin(t * 6));
+        for (let i = 0; i < n; i++) { const an = t * sp + i / n * TAU; c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(P.x + Math.cos(an - w) * len, P.y + Math.sin(an - w) * len); c.lineTo(P.x + Math.cos(an + w) * len, P.y + Math.sin(an + w) * len); c.fill(); } });
+      [0, 0.75, 1.5].forEach(d => { const u = (t - d) / 0.9; if (u > 0 && u < 1) { glow(c, P.x, P.y, 60 + u * 160, C[2], (1 - u) * 0.6); c.globalAlpha = 1 - u; c.strokeStyle = C[2]; c.lineWidth = 5 * (1 - u) + 1; c.beginPath(); c.arc(P.x, P.y, 38 + ease(u) * 210, 0, TAU); c.stroke(); } });
+      st.forEach(s => { const u = (t - s.d) / 2.4; if (u < 0 || u > 1) return; const r = 40 + ease(u) * s.v; c.globalAlpha = 1 - u * u; c.fillStyle = s.c; starPath(c, P.x + Math.cos(s.a) * r, P.y + Math.sin(s.a) * r + u * u * 60, s.r, 0.45, 5, s.s * u); c.fill(); }); c.globalAlpha = 1; } }; },
+  (W, H, P, C) => { // glitter pours down while big glints flash
+    const G = C.light ? ["#C98A12", "#E0A92E", "#B77A0C"] : ["#FFE9AE", "#F6CC5E", "#E9B23C"];
+    const fall = Array.from({ length: 260 }, () => ({ x: rnd(0, W), y: rnd(-H * 1.1, 0), v: rnd(0.25, 0.6) * H, s: rnd(1, 2.8), ph: rnd(0, 6), c: pickOf(G) })), big = Array.from({ length: 46 }, () => ({ x: rnd(0, W), y: rnd(0, H), d: rnd(0, 3.6), s: rnd(10, 26), c: pickOf(G) }));
+    return { name: "Gold dust", dur: 5, draw(c, t) {
+      const sw = (t / 1.6 - 0.25) * W; if (t < 2.2) { const g = c.createLinearGradient(sw - 110, 0, sw + 110, 70); g.addColorStop(0, clear(G[1])); g.addColorStop(0.5, G[1]); g.addColorStop(1, clear(G[1])); c.globalAlpha = 0.28; c.fillStyle = g; c.fillRect(0, 0, W, H); }
+      fall.forEach(p => { const y = p.y + p.v * t; if (y < -5 || y > H + 5) return; c.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 5 + p.ph)); c.fillStyle = p.c; c.beginPath(); c.arc(p.x + Math.sin(t * 1.5 + p.ph) * 14, y, p.s, 0, TAU); c.fill(); });
+      big.forEach(b => { const u = (t - b.d) / 1; if (u < 0 || u > 1) return; const k = Math.sin(u * Math.PI); glow(c, b.x, b.y, b.s * 1.3 * k, b.c, 0.45 * k); c.globalAlpha = k; c.fillStyle = b.c; glint(c, b.x, b.y, b.s * k, u * 0.6); }); c.globalAlpha = 1; } }; },
+  (W, H, P, C) => { // a full meteor shower over a twinkling sky, ending with one big comet
+    const hot = C.light ? C[0] : "#FFFFFF", sky = Array.from({ length: 80 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.7, 2), ph: rnd(0, 6) }));
+    const ss = Array.from({ length: 48 }, (_, i) => ({ d: i * 0.07 + rnd(0, 0.08), x: rnd(W * 0.25, W * 1.9), y: rnd(-90, H * 0.4), L: rnd(150, 280), w: rnd(2.6, 5), T: rnd(0.8, 1.25), c: i % 3 ? hot : C[[2, 4, 0][(i / 3) % 3]] || hot })); ss.push({ d: 3.35, x: W * 1.25, y: -30, L: 420, w: 11, T: 1.4, c: C[2], big: 1 });
+    return { name: "Shooting stars", dur: 5, draw(c, t) { c.lineCap = "round";
+      c.fillStyle = hot; sky.forEach(s => { c.globalAlpha = clamp01(t * 2) * (0.15 + 0.6 * Math.abs(Math.sin(t * 2.4 + s.ph))); c.beginPath(); c.arc(s.x, s.y, s.r, 0, TAU); c.fill(); }); c.globalAlpha = 1;
+      ss.forEach(s => { const u = (t - s.d) / s.T; if (u < 0 || u > 1) return; const D = Math.max(W, H) * 1.25, x = s.x - u * D * 0.8, y = s.y + u * D * 0.6, tx = x + s.L * 0.8, ty = y - s.L * 0.6, g = c.createLinearGradient(x, y, tx, ty), al = Math.min(1, (1 - u) * 4, u * 8);
+        g.addColorStop(0, s.c); g.addColorStop(1, clear(s.c)); c.globalAlpha = al; c.strokeStyle = g; c.lineWidth = s.w; c.beginPath(); c.moveTo(x, y); c.lineTo(tx, ty); c.stroke(); glow(c, x, y, s.w * 6, s.c, 0.6 * al); c.globalAlpha = al; c.fillStyle = hot; glint(c, x, y, s.w * 3);
+        if (s.big) for (let i = 1; i < 16; i++) { c.globalAlpha = al * (1 - i / 16); c.fillStyle = s.c; glint(c, x + i * 19 * 0.8 + Math.sin(i * 7) * 11, y - i * 19 * 0.6 + Math.cos(i * 5) * 11, 6 - i * 0.25, i); } }); c.globalAlpha = 1; } }; },
 ];
 const FX_GOOD = [
-  (W, H, P, C) => ({ name: "Draw and nod", dur: 3, draw(c, t) { thumb(c, P.x + 110, P.y, 90, { draw: ease(t / 1.1), color: C[0], lw: 2, rot: t > 1.1 ? Math.sin((t - 1.1) * 9) * 0.12 * Math.max(0, 1 - (t - 1.1) / 0.8) : 0, alpha: 0.55 }); } }),
-  (W, H, P, C) => ({ name: "Spring pop", dur: 2.8, draw(c, t) { const s = spring(t * 1.1); thumb(c, W / 2, P.y + 20, 110 * s, { color: C[0], fill: 0.25, alpha: 0.5 });
-      if (t > 0.25 && t < 1.4) { const u = (t - 0.25) / 1.15; c.globalAlpha = (1 - u) * 0.5; c.fillStyle = C[2]; for (let i = 0; i < 10; i++) { const a = i / 10 * 7, r = 60 + u * 60; c.beginPath(); c.arc(W / 2 + Math.cos(a) * r, P.y + 20 + Math.sin(a) * r, 2.5, 0, 7); c.fill(); } c.globalAlpha = 1; } } }),
-  (W, H, P, C) => ({ name: "Twin thumbs", dur: 3, draw(c, t) { const u = ease(t / 1.1); thumb(c, 40 + u * 30, H - u * (H * 0.55), 70, { color: C[0], fill: 0.2, rot: -0.3 + u * 0.3, alpha: 0.5 }); thumb(c, W - 70 - u * 30, H - ease((t - 0.2) / 1.1) * (H * 0.55), 70, { color: C[1], fill: 0.2, rot: 0.3 - u * 0.3, alpha: 0.5 }); } }),
-  (W, H, P, C) => ({ name: "Stamp", dur: 2.8, draw(c, t) { const u = Math.min(1, t / 0.35), s = 1.8 - 0.8 * ease(u); thumb(c, P.x + 110, P.y, 80 * s, { color: C[0], fill: 0.3, alpha: 0.55 * u });
-      if (t > 0.35) { const v = (t - 0.35) / 1.2; if (v < 1) { c.globalAlpha = (1 - v) * 0.45; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(P.x + 110, P.y, 50 + v * 90, 0, 7); c.stroke(); c.globalAlpha = 1; } } } }),
-  (W, H, P, C) => { const ts = Array.from({ length: 9 }, (_, i) => ({ x: rnd(20, W - 20), d: i * 0.18, s: rnd(24, 40), ph: rnd(0, 6), c: C[i % 3] }));
-    return { name: "Floating thumbs", dur: 3.4, draw(c, t) { ts.forEach(o => { const u = (t - o.d) / 2.6; if (u < 0 || u > 1) return; thumb(c, o.x + Math.sin(u * 6 + o.ph) * 10, H - ease(u) * H * 0.85, o.s, { color: o.c, fill: 0.25, alpha: 0.55 * Math.sin(u * Math.PI) }); }); } }; },
-  (W, H, P, C) => ({ name: "Badge", dur: 3, draw(c, t) { const u = ease(t / 1.2), x = P.x + 110, y = P.y; c.globalAlpha = 0.5; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 52, -Math.PI / 2, -Math.PI / 2 + u * 7); c.stroke(); c.globalAlpha = 1;
-      thumb(c, x, y, 58 * spring(Math.max(0, t - 0.6) * 1.2), { color: C[0], fill: 0.25, alpha: 0.55 }); } }),
-  (W, H, P, C) => ({ name: "Wiggle", dur: 2.8, draw(c, t) { const a = Math.max(0, 1 - t / 1.8), r = Math.sin(t * 14) * 0.25 * a; thumb(c, W / 2, P.y + 30, 100, { color: C[0], fill: 0.2, rot: r, alpha: 0.5 * Math.min(1, t * 4) });
-      c.globalAlpha = 0.4 * a; c.strokeStyle = C[2]; c.lineWidth = 2.5; c.lineCap = "round"; [[-1, -1], [-1, 0.2], [1, -1], [1, 0.2]].forEach(([sx, sy]) => { c.beginPath(); c.moveTo(W / 2 + sx * 70, P.y + 30 + sy * 30); c.lineTo(W / 2 + sx * 88, P.y + 30 + sy * 30 - 8); c.stroke(); }); c.globalAlpha = 1; } }),
-  (W, H, P, C) => ({ name: "Rise with trail", dur: 3, draw(c, t) { const u = ease(t / 1.4), x = W - 80, y = H - u * (H - P.y); const g = c.createLinearGradient(x, y, x, H); g.addColorStop(0, C[0]); g.addColorStop(1, "transparent");
-      c.globalAlpha = 0.25; c.fillStyle = g; c.fillRect(x - 6, y + 30, 12, H - y); c.globalAlpha = 1; thumb(c, x, y, 70, { color: C[0], fill: 0.25, alpha: 0.55 }); } }),
-  (W, H, P, C) => ({ name: "Thumb and check", dur: 3, draw(c, t) { const x = P.x + 90, y = P.y; thumb(c, x, y, 64, { color: C[0], fill: 0.2, alpha: 0.55 * Math.min(1, t * 3) });
-      const u = ease((t - 0.6) / 0.7); if (u > 0) { c.save(); c.translate(x + 58, y - 6); c.scale(2.6, 2.6); c.translate(-12, -12); c.setLineDash([22 * u, 22]); c.strokeStyle = C[1]; c.lineWidth = 2.2; c.lineCap = c.lineJoin = "round"; c.globalAlpha = 0.6; c.stroke(CHECK); c.restore(); } } }),
-  (W, H, P, C) => ({ name: "Heartbeat glow", dur: 3, draw(c, t) { const b = Math.max(Math.exp(-Math.pow((t - 0.5) * 6, 2)), Math.exp(-Math.pow((t - 1.1) * 6, 2))); c.shadowColor = C[0]; c.shadowBlur = 8 + b * 28;
-      thumb(c, W / 2, P.y + 30, 96 * (1 + b * 0.08), { color: C[0], fill: 0.15 + b * 0.2, alpha: 0.35 + b * 0.3 }); c.shadowBlur = 0; } }),
+  (W, H, P, C) => ({ name: "Stamp", dur: 2.8, draw(c, t) { const u = Math.min(1, t / 0.35), s = 1.8 - 0.8 * ease(u); thumb(c, W - 95, P.y, 80 * s, { color: C[0], fill: 0.3, alpha: 0.6 * u });
+    if (t > 0.35) { const v = (t - 0.35) / 1.2; if (v < 1) { c.globalAlpha = (1 - v) * 0.5; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(W - 95, P.y, 50 + v * 90, 0, TAU); c.stroke(); c.globalAlpha = 1; } } } }),
+  (W, H, P, C) => { const ts = Array.from({ length: 12 }, (_, i) => ({ x: W * (0.08 + 0.84 * ((i * 5) % 12) / 11), d: i * 0.13, s: rnd(26, 44), ph: rnd(0, 6), c: C[i % 3] }));
+    return { name: "Floating thumbs", dur: 3.8, draw(c, t) { ts.forEach(o => { const u = (t - o.d) / 2.3; if (u < 0 || u > 1) return; thumb(c, o.x + Math.sin(u * 6 + o.ph) * 10, H - ease(u) * H * 0.9, o.s, { color: o.c, fill: 0.25, alpha: 0.6 * Math.sin(u * Math.PI) }); }); } }; },
+  (W, H, P, C) => ({ name: "Badge", dur: 3, draw(c, t) { const u = ease(t / 1.2), x = W - 85, y = P.y + 6; c.globalAlpha = 0.55; c.strokeStyle = C[0]; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 52, -Math.PI / 2, -Math.PI / 2 + u * TAU); c.stroke(); c.globalAlpha = 1;
+    thumb(c, x, y, 58 * spring(Math.max(0, t - 0.6) * 1.2), { color: C[0], fill: 0.25, alpha: 0.6 }); } }),
+  (W, H, P, C) => ({ name: "Wiggle", dur: 2.8, draw(c, t) { const a = Math.max(0, 1 - t / 1.8), r = Math.sin(t * 14) * 0.25 * a, y = P.y + 30; thumb(c, W / 2, y, 100, { color: C[0], fill: 0.2, rot: r, alpha: 0.55 * Math.min(1, t * 4) });
+    c.globalAlpha = 0.55 * a; c.strokeStyle = C[2]; c.lineWidth = 3; c.lineCap = "round"; [[-1, -1], [-1, 0.2], [1, -1], [1, 0.2]].forEach(([sx, sy]) => { c.beginPath(); c.moveTo(W / 2 + sx * 70, y + sy * 30); c.lineTo(W / 2 + sx * 90, y + sy * 30 - 8); c.stroke(); }); c.globalAlpha = 1; } }),
+  (W, H, P, C) => ({ name: "Rise with trail", dur: 3, draw(c, t) { const u = ease(t / 1.4), x = W - 80, y = H - u * (H - P.y), g = c.createLinearGradient(x, y, x, H); g.addColorStop(0, C[0]); g.addColorStop(1, clear(C[0]));
+    c.globalAlpha = 0.3; c.fillStyle = g; c.fillRect(x - 6, y + 30, 12, H - y); c.globalAlpha = 1; thumb(c, x, y, 70, { color: C[0], fill: 0.25, alpha: 0.6 }); } }),
+  (W, H, P, C) => ({ name: "Heartbeat glow", dur: 3, draw(c, t) { const b = Math.max(Math.exp(-Math.pow((t - 0.5) * 6, 2)), Math.exp(-Math.pow((t - 1.1) * 6, 2))), y = P.y + 30; glow(c, W / 2, y, 70 + b * 60, C[0], 0.12 + b * 0.3);
+    thumb(c, W / 2, y, 96 * (1 + b * 0.1), { color: C[0], fill: 0.15 + b * 0.2, alpha: 0.4 + b * 0.3 }); } }),
+  (W, H, P, C) => ({ name: "Gold star", dur: 3.2, draw(c, t) { const x = W / 2, y = P.y + 40, s = Math.max(0, spring(t)); glow(c, x, y, 95 * s, C[2], 0.28); c.globalAlpha = 0.65; c.fillStyle = C[2]; c.lineJoin = "round"; starPath(c, x, y, 52 * s, 0.48, 5, (1 - ease(t / 0.9)) * -2.5); c.fill();
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + t * 0.9, k = ease((t - 0.3) / 0.7); c.globalAlpha = 0.6 * k; starPath(c, x + Math.cos(a) * 88 * k, y + Math.sin(a) * 62 * k, 8, 0.45); c.fill(); } c.globalAlpha = 1; } }),
+  (W, H, P, C) => ({ name: "Big check", dur: 3, draw(c, t) { const x = W / 2, y = P.y + 44, u = ease(t / 0.7), v = ease((t - 0.5) / 0.5); c.lineCap = c.lineJoin = "round"; c.strokeStyle = C[0]; c.globalAlpha = 0.55; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 56, -Math.PI / 2, -Math.PI / 2 + u * TAU); c.stroke();
+    if (v > 0) { c.save(); c.translate(x, y); c.scale(4, 4); c.translate(-12, -12); c.setLineDash([22 * v, 40]); c.lineWidth = 2.2; c.globalAlpha = 0.7; c.stroke(CHECK); c.restore(); }
+    const q = (t - 0.95) / 0.9; if (q > 0 && q < 1) { c.globalAlpha = (1 - q) * 0.7; c.lineWidth = 4; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = 68 + ease(q) * 42; c.strokeStyle = C[i % 2 ? 2 : 0]; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a) * (r + 13 * (1 - q)), y + Math.sin(a) * (r + 13 * (1 - q))); c.stroke(); } } c.globalAlpha = 1; } }),
+  (W, H, P, C) => ({ name: "Medal", dur: 3.4, draw(c, t) { const x = W - 90, drop = spring(t * 0.9), L = 118 * drop, an = Math.sin(t * 5) * 0.32 * Math.exp(-t * 0.9); c.save(); c.translate(x, -14); c.rotate(an); c.globalAlpha = 0.6;
+    c.fillStyle = C[0]; c.beginPath(); c.moveTo(-30, 0); c.lineTo(-10, 0); c.lineTo(9, L - 22); c.lineTo(-9, L - 22); c.fill(); c.fillStyle = C[1]; c.beginPath(); c.moveTo(30, 0); c.lineTo(10, 0); c.lineTo(-9, L - 22); c.lineTo(9, L - 22); c.fill();
+    c.globalAlpha = 0.75; c.fillStyle = C[2]; c.beginPath(); c.arc(0, L + 8, 34, 0, TAU); c.fill(); c.globalAlpha = 0.55; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(0, L + 8, 27, 0, TAU); c.stroke(); c.fillStyle = "#fff"; starPath(c, 0, L + 9, 16, 0.46); c.fill();
+    const s = Math.sin(clamp01((t - 1.3) / 0.8) * Math.PI); c.globalAlpha = s; glint(c, 20, L - 14, 16 * s, t); c.restore(); c.globalAlpha = 1; } }),
 ];
 let fxRun = null;
 function revFx(band) {
@@ -2747,7 +2804,7 @@ function revFx(band) {
   const frame = now => {
     const t = (now - t0) / 1000; c.clearRect(0, 0, W, H);
     if (t >= fx.dur) { cv.remove(); fxRun = null; return; }
-    c.globalAlpha = 1; c.save(); c.globalAlpha = Math.min(1, (fx.dur - t) / 0.6); fx.draw(c, t); c.restore();
+    cv.style.opacity = Math.min(1, (fx.dur - t) / 0.7); c.save(); fx.draw(c, t); c.restore();
     fxRun.raf = requestAnimationFrame(frame);
   };
   fxRun = { cv, raf: requestAnimationFrame(frame), name: fx.name, pick };
@@ -2759,8 +2816,8 @@ function renderRevPrompt() {
   const today = todayStr(), hr = new Date().getHours();
   let later = ""; try { later = localStorage.getItem("brimly.revLater") || ""; } catch {}
   const e = S.entries, kcal = e.reduce((a, x) => a + num(x.calories), 0), meals = new Set(e.map(mealOf)).size;
-  const evening = S.day === today && hr >= 19 && (meals >= 2 || kcal >= num(S.targets.calories) * 0.6);
-  const morning = S.day === addDays(today, -1) && kcal > 0;
+  const evening = S.day === today && hr >= 19 && reviewReady().ok;
+  const morning = S.day === addDays(today, -1) && reviewReady().ok;
   const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning);
   card.hidden = !show;
   if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
