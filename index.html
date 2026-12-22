@@ -284,7 +284,7 @@ html.desk #foodHint{text-align:left!important}
 html.desk .tmac{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 html.desk .tsum .legend{display:none}
 .tmac .nrow.mp .nb i{background:var(--peach)}.tmac .nrow.mc .nb i{background:var(--lemon)}.tmac .nrow.mf .nb i{background:var(--leaf)}
-#s-today .head{order:0}.tsum{order:1}#weekBanner{order:2}.tleft>*{order:3}.tmid>*{order:4}.tright>#tipCard,.tright>.wcard,.tright>#nutCard,.tright>#fibCard,.tright>#noteCard{order:5}#s-today>.ver{order:6}
+#s-today .head{order:0}.tsum{order:1}#weekBanner{order:2}.tleft>*{order:3}.tmid>*{order:4}.tright>#tipCard,.tright>.wcard,.tright>#nutCard,.tright>#fibCard,.tright>#swCard,.tright>#noteCard{order:5}#s-today>.ver{order:6}
 /* ---------- desktop layout (wide screens, or forced in Appearance) ---------- */
 html.desk body{font-size:15px}
 html.desk.signedin .wrap{max-width:none;padding:0 32px 0 252px}
@@ -751,6 +751,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .rvval{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;text-align:right}
 .rvchip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .rvchip.g{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.rvchip.g2{background:color-mix(in srgb,var(--leaf) 14%,transparent);color:color-mix(in srgb,var(--leaf) 75%,var(--ink))}
+.rvitem{display:flex;flex-direction:column;gap:3px}.rvitem+.rvitem{border-top:1px solid var(--line);padding-top:10px}.rvitem h4{margin:0;font-size:15px;font-weight:700}
 .rvchip.a{background:color-mix(in srgb,var(--lemon) 24%,transparent);color:color-mix(in srgb,var(--lemon) 55%,var(--ink))}
 .rvchip.b{background:color-mix(in srgb,var(--peach) 20%,transparent);color:color-mix(in srgb,var(--peach) 70%,var(--ink))}
 .rvsmall{margin:0;font-size:12px}.rvtext{margin:0;font-size:14px;line-height:1.5}
@@ -1381,7 +1383,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.21-53";
+const APP_VERSION = "2026.12.21-54";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2436,16 +2438,20 @@ function buildReview() {
   // --- macros table: [label, value, target text, chip]
   const pc = num(T.protein), cc = num(T.carbs), fc = num(T.fat), kc = num(T.calories);
   const macros = [];
-  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), Math.abs(kcal - kc) <= kc * 0.1 ? ["g", "On target"] : kcal > kc ? (kcal > kc * 1.25 ? ["b", "Well over"] : ["a", "Over"]) : (kcal < kc * 0.7 ? ["b", "Too low"] : ["a", "Under"])]);
-  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, P >= pc * 0.95 ? ["g", "Good"] : P >= pc * 0.8 ? ["a", "Close"] : ["b", "Low"]]);
-  if (cc) macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, Cb - cc <= ok(cc) ? ["g", Cb > cc ? "Fine" : "Good"] : ["a", "Over"]]);
-  if (fc) macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? ["b", "Below floor"] : F - fc <= ok(fc) ? ["g", F < fc ? "Above floor" : "Good"] : ["a", "Over"]]);
-  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, fib >= fibT ? ["g", "Good"] : fib >= fibT * 0.7 ? ["a", "Close"] : ["b", "Low"]]);
-  if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, v <= L ? ["g", "Good"] : v <= L * 1.4 ? ["a", "A bit high"] : ["b", "High"]]); }
-  if (t.sat_fat !== undefined) { const v = num(t.sat_fat), L = lim[1][3]; macros.push(["Saturated fat", `${nfmt(v)} g`, `under ${L} g`, v <= L ? ["g", "Good"] : v <= L * 1.2 ? ["a", "A bit high"] : ["b", "High"]]); }
-  if (t.sodium !== undefined) macros.push(["Sodium", `${fmt(Math.round(na.na))} mg`, `under ${fmt(lim[0][3])} mg`, !na.over ? ["g", "Good"] : !na.flag ? ["g", "Fine in context"] : ["a", "High"]]);
+  // One rating scale everywhere: Great (on the mark), Good (almost there), Fair, Low. An optional short note explains it.
+  const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
+  const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * 1.2 ? 1 : v <= L * 1.6 ? 2 : 3;
+  const dev = kc ? Math.abs(kcal - kc) / kc : 0;
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(dev <= 0.1 ? 0 : dev <= 0.2 ? 1 : dev <= 0.3 ? 2 : 3, dev > 0.1 ? (kcal > kc ? "over target" : "under target") : "")]);
+  if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, RT(up(P / pc, 0.95, 0.85, 0.7), P > pc * 1.05 ? "over is fine" : "")]);
+  if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
+  if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.85 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
+  if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, 1, 0.85, 0.6))]);
+  if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over the limit" : "")]); }
+  if (t.sat_fat !== undefined) { const v = num(t.sat_fat), L = lim[1][3]; macros.push(["Saturated fat", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over your limit" : "")]); }
+  if (t.sodium !== undefined) macros.push(["Sodium", `${fmt(Math.round(na.na))} mg`, `under ${fmt(lim[0][3])} mg`, !na.over ? RT(0) : !na.flag ? RT(1, "over, but fine with your hydration and potassium") : RT(na.na > lim[0][3] * 1.5 ? 3 : 2, "over, with low fluids or potassium")]);
   // --- hydration
-  const hydChip = hyd >= 1 ? ["g", "Excellent"] : hyd >= 0.8 ? ["g", "Good"] : hyd >= 0.6 ? ["a", "Fair"] : ["b", "Low"];
+  const hydChip = RT(up(hyd, 1, 0.8, 0.6));
   const hydNote = [drinks.length ? `${drinks.length} ${drinks.length === 1 ? "drink" : "drinks"} logged` : null, ex ? `${ex} rated Excellent` : null, lowD ? `${lowD} with alcohol` : null].filter(Boolean).join(", ");
   const hydration = { total: fx.total, goal: fx.goal, pct: Math.round(hyd * 100), chip: hydChip, note: hydNote };
   // --- vitamins and minerals
@@ -2465,18 +2471,20 @@ function buildReview() {
   if (t.sat_fat !== undefined && num(t.sat_fat) > lim[1][3]) gaps.push({ key: "sat_fat", sev: num(t.sat_fat) / lim[1][3] - 0.8, val: num(t.sat_fat), lim: lim[1][3], src: topSrc("sat_fat") });
   if (na.flag) gaps.push({ key: "sodium", sev: 0.35 });
   const forward = gaps.sort((a, b) => b.sev - a.sev).slice(0, 3).map(x => {
-    if (x.key === "hydration") return { t: "Hydration", x: `You drank ${volTxt(fx.total)} of ${volTxt(fx.goal)}. Easy wins: a glass of water with each meal and one between, and milk or kefir with a snack (they hydrate better than water).` };
-    if (x.key === "added_sugar") return { t: "Added sugar", x: `Added sugar was ${nfmt(x.val)} g, over ${x.lim} g${x.src ? `; most came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}. A plain or unsweetened version, with fruit for sweetness, brings it under.` };
-    if (x.key === "sat_fat") return { t: "Saturated fat", x: `Saturated fat was ${nfmt(x.val)} g, over your ${x.lim} g limit${x.src ? `; the biggest share came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}. Olive oil, nuts, fish and leaner cuts keep the fat while lowering it.` };
-    if (x.key === "sodium") return { t: "Sodium", x: NA_INFO(na) };
-    if (x.key === "fat") return { t: "Fat", x: `Fat was ${nfmt(F)} g, under the ${fl} g floor (about 20% of calories) that supports hormone health and vitamin absorption. Olive oil, nuts, avocado, eggs or salmon close the gap.` };
+    if (x.key === "hydration") return { t: "Hydration", x: [`You drank ${volTxt(fx.total)} of ${volTxt(fx.goal)}.`, "Easy wins: a glass of water with each meal and one between, and milk or kefir with a snack (they hydrate better than water)."] };
+    if (x.key === "added_sugar") return { t: "Added sugar", x: [`${nfmt(x.val)} g, over the ${x.lim} g limit${x.src ? `. Most came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}.`, "A plain or unsweetened version, with fruit for sweetness, brings it under."] };
+    if (x.key === "sat_fat") return { t: "Saturated fat", x: [`${nfmt(x.val)} g, over your ${x.lim} g limit${x.src ? `. The biggest share came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}.`, "Olive oil, nuts, fish and leaner cuts keep the fat while lowering it."] };
+    if (x.key === "sodium") return { t: "Sodium", x: [NA_INFO(na)] };
+    if (x.key === "fat") return { t: "Fat", x: [`${nfmt(F)} g, under the ${fl} g floor (about 20% of calories) that supports hormone health and vitamin absorption.`, "Good sources: olive oil, nuts, avocado, eggs or salmon."] };
     if (x.key === "kcal") return { t: "Calories", x: g.diff < 0
-      ? `You ate ${fmt(Math.round(kcal))} kcal, about ${fmt(Math.abs(g.diff))} below what your goal needs. A deficit this deep costs energy, training and muscle; aim for about ${fmt(kc)}.`
-      : `You ate ${fmt(Math.round(kcal))} kcal, about ${fmt(g.diff)} above what your goal needs. One day is easily absorbed; the 7-day average is what counts.` };
+      ? [`${fmt(Math.round(kcal))} kcal, about ${fmt(Math.abs(g.diff))} below what your goal needs.`, `A deficit this deep costs energy, training and muscle. Aim for about ${fmt(kc)}.`]
+      : [`${fmt(Math.round(kcal))} kcal, about ${fmt(g.diff)} above what your goal needs.`, "One day is easily absorbed; the 7-day average is what counts."] };
     const gapAmt = x.target - x.val, src = (REV_SRC[x.key] || []).slice(0, 3);
     const mine = staplesFor(x.key).find(s => s.per >= x.target * 0.08);
     const u = x.unit === "g" ? " g" : ` ${x.unit}`;
-    return { t: x.label, x: `${x.label} was ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} short.${src.length ? ` Good sources: ${listOr(src)}.` : ""}${mine ? ` From what you already eat: ${mine.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} gives about ${nfmt(mine.per)}${u} a serving.` : ""}` };
+    return { t: x.label, x: [`You were low: ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} short.`,
+      src.length ? `Good sources: ${listOr(src)}.` : null,
+      mine ? `From what you already eat: ${mine.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} gives about ${nfmt(mine.per)}${u} a serving.` : null].filter(Boolean) };
   });
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
@@ -2511,16 +2519,16 @@ function renderReview() {
     G.scale != null ? row2("Scale, last 4 weeks", `${G.scale > 0 ? "+" : G.scale < 0 ? "−" : ""}${r1(Math.abs(G.scale))} lb a week`) : null,
     h("p", { class: "mute rvsmall" }, G.measured ? "Burn measured from your weigh-ins and logs." : "Burn estimated from your targets until Brimly has 2 weeks of weigh-ins."));
   const macSec = h("section", { class: "dsec" }, h("h3", {}, "Macros"),
-    ...R.macros.map(m => h("div", { class: "rvrow" }, h("span", {}, m[0], h("small", { class: "mute" }, ` ${m[1]} / ${m[2]}`)), chip(m[3]))));
+    ...R.macros.map(m => h("div", { class: "rvrow" }, h("span", {}, m[0], h("small", { class: "mute" }, ` ${m[1]} / ${m[2]}`), m[3][2] ? h("small", { class: "mute rvsub" }, m[3][2]) : null), chip(m[3]))));
   const H = R.hydration;
   const hydSec = h("section", { class: "dsec" }, h("h3", {}, "Hydration"),
     row(`${volTxt(H.total)} of ${volTxt(H.goal)} · ${H.pct}%`, "", H.chip), H.note ? h("p", { class: "mute rvsmall" }, H.note) : null);
   const M = R.micros;
   const micSec = M ? h("section", { class: "dsec" }, h("h3", {}, "Vitamins and minerals"),
-    row(`${M.met} of ${M.of} met`, "", M.met / M.of >= 0.8 ? ["g", "Good"] : M.met / M.of >= 0.5 ? ["a", "Partial"] : ["b", "Low"]),
+    row(`${M.met} of ${M.of} met`, "", [["g", "Great"], ["g2", "Good"], ["a", "Fair"], ["b", "Low"]][(r => r >= 0.8 ? 0 : r >= 0.6 ? 1 : r >= 0.4 ? 2 : 3)(M.met / M.of)]),
     M.low.length ? h("p", { class: "mute rvsmall" }, `Under 60%: ${M.low.join(", ")}.`) : null) : null;
   const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
-    ...(R.forward.length ? R.forward.map(f => h("p", { class: "rvtext" }, h("b", {}, `${f.t}. `), f.x)) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
+    ...(R.forward.length ? R.forward.map(f => h("div", { class: "rvitem" }, h("h4", {}, f.t), ...f.x.map(l => h("p", { class: "rvtext" }, l)))) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
   const ins = saved?.insight ? h("p", { class: "rvins" }, saved.insight) : null;
   $("rvBody").replaceChildren(...[
     h("div", { class: "rvtop" }, ring, h("div", {}, h("div", { class: "rvband" }, R.band), h("p", { class: "rvverd" }, R.verdict))),
