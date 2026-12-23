@@ -257,7 +257,7 @@ Onboarding (why it works this way)
   screen explains itself. Answers feed the same calculator used in Targets, set
   vitamin targets by sex, show the chosen meals, set the bedtime used by the
   reminder and review. A weight typed here is only used for the estimate; the
-  weight log holds real weigh-ins only. Nothing in it is Pro-only. A 10-second
+  weight log holds real weigh-ins only. Nothing in it is Pro-only. A 20-second
   tour follows, and Menu > Show me around replays it.
 
 Supplements

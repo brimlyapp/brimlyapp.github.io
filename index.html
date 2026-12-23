@@ -1492,7 +1492,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-70";
+const APP_VERSION = "2026.12.23-71";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3234,7 +3234,7 @@ async function obFinish() {
   if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); });
   if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
 }
-/* ---------- Show me around: five short highlights on Today (about 10 seconds) for people new to tracking ----------
+/* ---------- Show me around: five short highlights on Today (about 20 seconds) for people new to tracking ----------
    Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. */
 const TOUR = [
   [".tsum", "Your calories and macros add up here."],
@@ -3261,7 +3261,7 @@ function startTour(done = () => {}) {
     text.textContent = stops[i][1]; [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
     const w = Math.min(360, innerWidth - 32), below = innerHeight - b > 150; bub.style.width = w + "px"; bub.style.left = Math.max(16, Math.min(innerWidth - w - 16, (l + r) / 2 - w / 2)) + "px";
     bub.style.top = below ? b + 14 + "px" : "auto"; bub.style.bottom = below ? "auto" : innerHeight - t + 14 + "px";
-    if (auto) tourT = setTimeout(next, i ? 2100 : 2400);
+    if (auto) tourT = setTimeout(next, i ? 4100 : 4400);
   }
   document.body.append(el); addEventListener("keydown", key); next();
 }
@@ -5719,9 +5719,9 @@ function qzPick() {
   return best;
 }
 function qzHome() {
-  QZ = null; const s = qzState(), n = Object.values(s.seen).filter(x => x[1]).length;
-  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, brimlet("hello", Math.max(0.15, n / QUIZ.length), 120), h("h2", {}, s.rounds ? "Up for another round?" : "Got a minute?"),
-    h("p", { class: "mute" }, !s.rounds ? "Five quick questions about food. New to this? Start with Easy. I fill up as you go." : n >= 10 ? `You know ${n} of my ${QUIZ.length} questions so far.` : "Pick up where you left off. The ones you missed will come back around."),
+  QZ = null; const s = qzState();
+  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, brimlet("hello", s.rounds ? 0.5 : 0.15, 120), h("h2", {}, s.rounds ? "Up for another round?" : "Got a minute?"),
+    h("p", { class: "mute" }, !s.rounds ? "Five quick questions about food. New to this? Start with Easy. I fill up as you go." : "Five more questions. The ones you missed will come back around."),
     h("div", { class: "qzopts" }, ...QZ_MODES.map(([k, t, d]) => h("button", { type: "button", class: "qzopt qzmode", onclick: () => qzStart(k) }, h("span", {}, h("b", {}, t), h("small", {}, d)), ic(ICON.chev))))));
 }
 function qzStart(mode) { QZ = { mode, fixed: QZ_MODES.find(m => m[0] === mode)[3], asked: [], right: 0, miss: [] }; qzAsk(); }
