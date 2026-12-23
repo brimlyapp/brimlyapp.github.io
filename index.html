@@ -1501,7 +1501,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-73";
+const APP_VERSION = "2026.12.23-74";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1884,6 +1884,9 @@ const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
 const longDate = s => parseDay(s).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 const MEALS = ["AM Snack", "Breakfast", "Lunch", "PM Snack", "Dinner", "Late Night Snack"];
 const DEFAULT_MEALS = ["Breakfast", "Lunch", "Dinner", "PM Snack"];
+// What people see. The stored names stay as they were, so past entries, reminders and older copies of the app keep working.
+const MEAL_TXT = { "AM Snack": "AM", "PM Snack": "PM", "Late Night Snack": "Evening", Snacks: "PM" }, mealTxt = m => MEAL_TXT[m] || m;
+const mealIn = m => ({ "AM Snack": "the morning", "PM Snack": "the afternoon", "Late Night Snack": "the evening" })[m] || String(m).toLowerCase(); // inside a sentence
 const mealOf = e => !e.meal || e.meal === "Snacks" ? "PM Snack" : e.meal;
 function mealFor(list) {
   const hr = new Date().getHours();
@@ -2370,7 +2373,7 @@ function renderFluids() {
    Each time of day belongs to a meal: once that meal is logged (or its latest time passes), the reminder goes out.
    Checked doses are saved with the day as a snapshot, so later edits never change history. Older rows without a plan are read through planOf().
    Upper limits are the adult Tolerable Upper Intake Levels (NIH ODS); for magnesium, vitamin E and folic acid they apply to supplements only. */
-const SLOTS = [["am", "Morning", ["Breakfast", "AM Snack"], "Breakfast or AM Snack"], ["noon", "Noon", ["Lunch"], "Lunch"], ["din", "Dinner", ["Dinner"], "Dinner"], ["bed", "Before Bed", ["Late Night Snack"], "Late Night Snack"]];
+const SLOTS = [["am", "Morning", ["Breakfast", "AM Snack"], "Breakfast or AM"], ["noon", "Noon", ["Lunch"], "Lunch"], ["din", "Dinner", ["Dinner"], "Dinner"], ["bed", "Before Bed", ["Late Night Snack"], "Evening, or by bedtime"]];
 const SLOT_FROM = { am: 240, noon: 630, din: 930, bed: 1140 }; // minutes after midnight; meals logged ahead of time don't trigger a reminder before this
 const OLD_TIME = { "With lunch": "noon", Afternoon: "noon", "With dinner": "din", Evening: "din", "Before bed": "bed" };
 const NEW_TIME = { am: "Morning", noon: "With lunch", din: "With dinner", bed: "Before bed" };
@@ -2477,7 +2480,7 @@ function renderSupNow() {
     const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
     if (wait > 0) { supNowT = setTimeout(renderSupNow, Math.min(wait + 500, 2e5)); continue; }
     const names = open.map(d => d.name), meal = mine[0].meal;
-    card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, brimletOn() ? `I saw ${meal === "AM Snack" ? "your snack" : meal.toLowerCase()} go in. ${names.length > 1 ? "These go" : "This goes"} with it.` : `${meal} is logged. ${label} supplements go with it.`)),
+    card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, brimletOn() ? `I saw ${MEAL_TXT[meal] ? `your ${mealTxt(meal) === "AM" ? "morning" : "evening"} entry` : meal.toLowerCase()} go in. ${names.length > 1 ? "These go" : "This goes"} with it.` : `${mealTxt(meal)} is logged. ${label} supplements go with it.`)),
       h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => setDoses(open, true) }, names.length > 1 ? "Took them" : "Took it"),
         h("button", { type: "button", class: "linkb", onclick: () => { try { localStorage.setItem("brimly.supNow", JSON.stringify([...off, S.day + k].slice(-12))); } catch {} renderSupNow(); } }, "Later")));
     card.hidden = false; return;
@@ -2663,7 +2666,7 @@ function renderDaySummary(target = $("dsBody")) {
   // meals
   const meals = MEALS.map(m => ({ m, list: e.filter(x => mealOf(x) === m) })).filter(x => x.list.length);
   const mealSec = meals.length ? sec("Meals", ...meals.map(({ m, list }) => { const k = list.reduce((a, x) => a + num(x.calories), 0), p = list.reduce((a, x) => a + num(x.protein), 0);
-    return row(`${m} (${list.length})`, `${fmt(Math.round(k))} kcal · ${r1(p)} g P`, ["", `${mE(k)}%`]); })) : null;
+    return row(`${mealTxt(m)} (${list.length})`, `${fmt(Math.round(k))} kcal · ${r1(p)} g P`, ["", `${mE(k)}%`]); })) : null;
   // top foods
   // quality
   const pq = proteinQuality(e), gl = e.map(glOf).filter(v => v != null), glDay = gl.reduce((a, b) => a + b, 0);
@@ -3121,7 +3124,7 @@ const OB_STEPS = [
   { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long, brisk walks all count.", ok: a => a.car != null,
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
   { id: "meals", q: "When do you usually eat?", why: "Your Today screen will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
-    body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, m); return b; })) },
+    body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, mealTxt(m)); return b; })) },
   { id: "bed", q: "When do you usually go to bed?", why: "This sets the time for your supplement reminder.", ok: () => true,
     body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
   { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, you’ll get a quick daily checklist, and they’ll count toward your nutrients.", ok: a => a.supps != null,
@@ -3359,7 +3362,7 @@ async function loadSavedMeals() {
 }
 async function saveMealFrom(m) {
   const rows = S.entries.filter(x => mealOf(x) === m); if (!rows.length) return;
-  const name = (prompt(`Name this meal so you can log it again in one tap:`, `My ${m.toLowerCase()}`) || "").trim(); if (!name) return;
+  const name = (prompt(`Name this meal so you can log it again in one tap:`, `My ${MEAL_TXT[m] ? mealTxt(m) + " usual" : m.toLowerCase()}`) || "").trim(); if (!name) return;
   const items = rows.map(x => ({ name: x.name, calories: num(x.calories), protein: num(x.protein), carbs: num(x.carbs), fat: num(x.fat), ...(hasMicro(x.micros) ? { micros: x.micros } : {}) }));
   const { error } = await db.from("saved_meals").insert({ name, items });
   if (error) { if (!need6(error)) fail("Not saved", error); return; }
@@ -3371,7 +3374,7 @@ async function logSavedMeal(sm) {
   if (error) return fail("Not saved", error);
   S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]);
   const ids = rows.map(r => r.id);
-  toast(`Logged ${sm.name} to ${m}: ${rows.length} ${rows.length === 1 ? "item" : "items"}, ${fmt(sum(rows, "calories"))} kcal`, async () => {
+  toast(`Logged ${sm.name} to ${mealTxt(m)}: ${rows.length} ${rows.length === 1 ? "item" : "items"}, ${fmt(sum(rows, "calories"))} kcal`, async () => {
     const { error } = await write({ t: "entries", op: "delete", ids }); if (error) return fail("Couldn’t undo", error);
     await Promise.all([loadEntries(), loadRecent()]);
   });
@@ -3511,7 +3514,7 @@ async function parseMeal(text) {
   say(`Finding ${items.length} ${items.length === 1 ? "food" : "foods"}…`);
   P = await Promise.all(items.map(resolveItem));
   const meal = items.find(i => MEALS.includes(i.meal))?.meal || S.meal;
-  $("pMeal").replaceChildren(...MEALS.map(m => h("option", { value: m }, m))); $("pMeal").value = meal;
+  $("pMeal").replaceChildren(...MEALS.map(m => h("option", { value: m }, mealTxt(m)))); $("pMeal").value = meal;
   $("pSaid").textContent = `“${text}”`;
   todaySearch.clear(); say(); renderParse(); openSheet("parseSheet");
 }
@@ -4222,7 +4225,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
 
 /* ---------- entry sheet (add, edit, ingredient) ---------- */
 let E = null;
-$("eMeal").replaceChildren(...MEALS.map(m => h("option", { value: m }, m)));
+$("eMeal").replaceChildren(...MEALS.map(m => h("option", { value: m }, mealTxt(m))));
 const PORTIONS = new Map();
 async function getPortions(f) {
   if (!f.id || f.type === "Branded" || f.type === "OFF" || f.type === "FS") return [];
@@ -4359,7 +4362,7 @@ async function addToLog(row) {
   const { error } = await write({ t: "entries", op: "insert", row: { ...row, id: uuid(), eaten_on: S.day } });
   if (error) { fail("Not saved", error); return false; }
   await Promise.all([loadEntries(), loadRecent()]);
-  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); chipsShow(); setTimeout(() => say(`Added to ${row.meal}.`), 0);
+  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); chipsShow(); setTimeout(() => say(`Added to ${mealTxt(row.meal)}.`), 0);
   return true;
 }
 /* ---------- favorites (snapshots of logged items; one tap to log again) ---------- */
@@ -4402,7 +4405,7 @@ $("segP").parentElement.addEventListener("click", ev => { if (ev.target === ev.c
 $("mChipsToggle").onclick = () => { const o = $("mChipsToggle").getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("brimly.mchips", o ? "1" : "0"); } catch {} renderToday(); };
 // "Adding to Breakfast" shows when you pick a meal, then fades after 8 seconds.
 let addingTimer = null;
-const renderAdding = () => { $("q").placeholder = `Add to ${S.meal}…`; $("q").setAttribute("aria-label", `Search foods to add to ${S.meal}`); };
+const renderAdding = () => { $("q").placeholder = `Add to ${mealTxt(S.meal)}…`; $("q").setAttribute("aria-label", `Search foods to add to ${mealTxt(S.meal)}`); };
 
 function renderToday() {
   const t = S.targets, e = S.entries, cal = sum(e, "calories"), p = sum(e, "protein"), c = sum(e, "carbs"), f = sum(e, "fat");
@@ -4426,23 +4429,23 @@ function renderToday() {
   { let o = true; try { o = localStorage.getItem("brimly.mchips") !== "0"; } catch {}
     $("mealChips").hidden = !o; $("mChipsToggle").setAttribute("aria-expanded", String(o));
     $("mChipsHint").textContent = o ? "Choose which meals to show" : `${shown.length} of ${MEALS.length} shown`; }
-  $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, m)));
+  $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, mealTxt(m))));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
     const goAdd = () => { S.meal = m; renderAdding(); chipsShow(); scrollTo(0, 0); $("q").focus(); };
     const mac = (c, l, v) => h("span", {}, h("i", { style: `background:${c}` }), `${l} ${fmt(v)}`);
     const left = rows.length
-      ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${m}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
+      ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${mealTxt(m)}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
           onclick: () => { open ? S.open.delete(m) : S.open.add(m); renderToday(); } },
-          h("span", { class: "mname" }, m, ic(ICON.down)),
+          h("span", { class: "mname" }, mealTxt(m), ic(ICON.down)),
           h("span", { class: "msum" }, `${fmt(k)} kcal · ${rows.length}${document.documentElement.classList.contains("desk") || open ? ` ${rows.length === 1 ? "item" : "items"}` : ""}`),
           h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", "C", sum(rows, "carbs")), mac("var(--leaf)", "F", sum(rows, "fat")),
             rows.some(x => x.micros?.fiber !== undefined) ? mac("var(--water)", "Fiber", Math.round(rows.reduce((a, x) => a + num(x.micros?.fiber), 0) * 10) / 10) : null))
-      : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, m), h("span", { class: "msum" }, "Nothing yet"));
+      : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, mealTxt(m)), h("span", { class: "msum" }, "Nothing yet"));
     const head = h("div", { class: "mhead" }, left, h("div", { class: "acts" },
-      rows.length ? null : h("button", { type: "button", class: "copy", title: "Copy from yesterday", "aria-label": `Copy ${m} from yesterday`, onclick: () => copyYesterday(m) }, ic(ICON.copy)),
-      h("button", { type: "button", class: "plus", "aria-label": `Add to ${m}`, onclick: goAdd }, ic(ICON.plus))));
-    return h("section", { class: "mcard" + (open ? " open" : ""), "aria-label": m }, head, ...(open ? [...rows.map(entryRow),
+      rows.length ? null : h("button", { type: "button", class: "copy", title: "Copy from yesterday", "aria-label": `Copy ${mealTxt(m)} from yesterday`, onclick: () => copyYesterday(m) }, ic(ICON.copy)),
+      h("button", { type: "button", class: "plus", "aria-label": `Add to ${mealTxt(m)}`, onclick: goAdd }, ic(ICON.plus))));
+    return h("section", { class: "mcard" + (open ? " open" : ""), "aria-label": mealTxt(m) }, head, ...(open ? [...rows.map(entryRow),
       h("div", { class: "msave" }, h("button", { type: "button", onclick: () => saveMealFrom(m) }, rows.length > 1 ? "Save these as a meal" : "Save as a meal"))] : []));
   }));
 }
@@ -4540,11 +4543,11 @@ function dayTips() {
   if (pq.paired) out.push(["protein", `Nice pairing today: ${pq.lim.lysine[0][0]} and ${pq.lim.methionine[0][0]} complete each other’s protein (one is low in lysine, the other in methionine).`]);
   else for (const aa of ["lysine", "methionine"]) if (pq.lim[aa].length && pq.lim[aa][0][1] >= 5) { out.push(["protein", `${pq.lim[aa][0][0]} isn’t a complete protein on its own: it’s low in ${aa}. Adding ${PARTNER[aa]} today fills the gap.`]); break; }
   const byMeal = MEALS.map(m => [m, e.filter(x => mealOf(x) === m).reduce((a, x) => a + num(x.protein), 0)]).sort((a, b) => b[1] - a[1]);
-  if (totP >= 60 && byMeal[0][1] / totP > 0.6) out.push(["protein", `Most of your protein (${Math.round(byMeal[0][1] / totP * 100)}%) came at ${byMeal[0][0]}. Spreading it across meals, about 25–40 g each, works better for muscle.`]);
+  if (totP >= 60 && byMeal[0][1] / totP > 0.6) out.push(["protein", `Most of your protein (${Math.round(byMeal[0][1] / totP * 100)}%) came ${MEAL_TXT[byMeal[0][0]] ? "in " + mealIn(byMeal[0][0]) : "at " + mealIn(byMeal[0][0])}. Spreading it across meals, about 25–40 g each, works better for muscle.`]);
   if (totP >= 30 && pq.plant / totP > 0.5) out.push(["protein", `Over half of your protein today is from plants. Mixing grains with legumes through the day keeps it complete, and a little extra covers plants’ lower leucine.`]);
   // carbs: glycemic load
   const gl = MEALS.map(m => [m, e.filter(x => mealOf(x) === m).map(glOf).filter(v => v != null).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]);
-  if (gl[0][1] >= 20) out.push(["carbs", `${gl[0][0]} had a high glycemic load (${Math.round(gl[0][1])}). Pairing carbs with protein, fat or fiber, or a 10–15 minute walk afterwards, softens the blood sugar spike.`]);
+  if (gl[0][1] >= 20) out.push(["carbs", `${MEAL_TXT[gl[0][0]] ? mealIn(gl[0][0]).replace(/^t/, "T") : gl[0][0]} had a high glycemic load (${Math.round(gl[0][1])}). Pairing carbs with protein, fat or fiber, or a 10–15 minute walk afterwards, softens the blood sugar spike.`]);
   const t = addMicros(e), kcal = e.reduce((a, x) => a + num(x.calories), 0), addLim = Math.round(Math.max(kcal, num(S.targets.calories)) * 0.1 / 4);
   if ((t.added_sugar || 0) > addLim * 0.8) out.push(["carbs", `Added sugars today: ${nfmt(t.added_sugar)} g. Guidelines suggest staying under about ${addLim} g for your calories.`]);
   // fiber and fat
@@ -4642,7 +4645,7 @@ function renderMacro() {
       ...["lysine", "methionine"].filter(aa => pq.lim[aa].length).map(aa => h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Low in ${aa}: ${pq.lim[aa].map(z => z[0]).slice(0, 3).join(", ")}. ${pq.paired ? "Covered today by pairing." : `${PARTNER[aa][0].toUpperCase() + PARTNER[aa].slice(1)} fill that gap.`}`)));
     const by = MEALS.map(m => [m, e.filter(x => mealOf(x) === m).reduce((a, x) => a + num(x.protein), 0)]).filter(([, g]) => g > 0);
     const per = goal ? Math.round(goal / Math.max(3, S.meals.length)) : 30;
-    parts.push(h("div", { class: "nhead" }, "By meal"), ...by.map(([m, g]) => h("div", { class: "mxmeal" }, h("span", {}, m), h("div", { class: "mxbar" }, h("i", { style: `width:${Math.min(100, g / Math.max(per, 1) * 100)}%;background:${color}` })), h("b", {}, `${nfmt(g)} g`))),
+    parts.push(h("div", { class: "nhead" }, "By meal"), ...by.map(([m, g]) => h("div", { class: "mxmeal" }, h("span", {}, mealTxt(m)), h("div", { class: "mxbar" }, h("i", { style: `width:${Math.min(100, g / Math.max(per, 1) * 100)}%;background:${color}` })), h("b", {}, `${nfmt(g)} g`))),
       h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Spreading protein across meals, about ${per} g each, helps you build and keep muscle.`));
   } else {
     let known = 0, unknown = 0; const sumK = {};
@@ -4661,7 +4664,7 @@ function renderMacro() {
         row("Complex (starch and fiber)", starch + S0("fiber"), color), row("Simple (sugars)", S0("sugar"), "var(--peach)", false, estUsed(["sugar"])),
         glItems.length ? h("div", { class: "nhead" }, "Blood sugar impact (glycemic load)") : null,
         glItems.length ? h("div", { class: "mxnet" }, h("span", {}, "Today"), h("b", { class: `gl-${glBand(glDay, true)}` }, `${Math.round(glDay)} · ${glBand(glDay, true)}`)) : null,
-        ...glMeals.map(([m, g]) => h("div", { class: "mxmeal" }, h("span", {}, m), h("div", { class: "mxbar" }, h("i", { style: `width:${Math.min(100, g / 30 * 100)}%;background:var(--${glBand(g) === "high" ? "peach" : glBand(g) === "medium" ? "lemon" : "leaf"})` })), h("b", { class: `gl-${glBand(g)}` }, Math.round(g)))),
+        ...glMeals.map(([m, g]) => h("div", { class: "mxmeal" }, h("span", {}, mealTxt(m)), h("div", { class: "mxbar" }, h("i", { style: `width:${Math.min(100, g / 30 * 100)}%;background:var(--${glBand(g) === "high" ? "peach" : glBand(g) === "medium" ? "lemon" : "leaf"})` })), h("b", { class: `gl-${glBand(g)}` }, Math.round(g)))),
         glItems.length ? h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Per meal: under 10 is low, 20+ is high. Glycemic index values are typical published figures, estimated per food.") : null);
       parts.push(h("div", { class: "nhead" }, "What your carbs are"),
         row("Fiber", S0("fiber"), "var(--water)", false, estUsed(["fiber"])), row("Sugars", S0("sugar"), "var(--peach)", false, estUsed(["sugar"])),
@@ -4914,7 +4917,7 @@ function renderNutrients() {
 }
 function toggleMeal(m) {
   if (S.meals.includes(m)) {
-    if (S.entries.some(x => mealOf(x) === m)) return say(`${m} has food logged today. Remove it first to hide it.`);
+    if (S.entries.some(x => mealOf(x) === m)) return say(`${mealTxt(m)} has something logged today. Remove it first to hide it.`);
     S.meals = S.meals.filter(x => x !== m);
   } else S.meals = MEALS.filter(x => x === m || S.meals.includes(x));
   if (!S.meals.length) S.meals = ["Breakfast"];
@@ -4966,11 +4969,11 @@ async function copyYesterday(m) {
   if (error && isNet(error) && C.entries[y]) { data = C.entries[y].filter(x => ms.includes(x.meal)); error = null; }
   if (error) return fail("Couldn’t copy", error);
   data = overlay(data, "entries", r => r.eaten_on === y && ms.includes(r.meal));
-  if (!data.length) return say(`Nothing was logged for ${m.toLowerCase()} the day before.`);
+  if (!data.length) return say(`Nothing was logged for ${mealIn(m)} the day before.`);
   const rows = data.map(x => ({ id: uuid(), name: x.name, meal: m, calories: x.calories, protein: x.protein, carbs: x.carbs, fat: x.fat, eaten_on: S.day, ...(x.micros ? { micros: x.micros } : {}) }));
   const r = await write({ t: "entries", op: "insert", row: rows });
   if (r.error) return fail("Not saved", r.error);
-  S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]); say(`Copied ${rows.length} ${rows.length === 1 ? "item" : "items"} to ${m}.`);
+  S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]); say(`Copied ${rows.length} ${rows.length === 1 ? "item" : "items"} to ${mealTxt(m)}.`);
 }
 // Recent foods under the search bar: there when you're adding (search focused, a meal's +, just added),
 // then they fade away after a minute of not being used, to keep Today clean. Tapping the search bar brings them back.
@@ -6182,7 +6185,7 @@ $("bCsv").onclick = async () => {
   say("Preparing your log…");
   try {
     const rows = await fetchAll("entries"), q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = ["date,meal,name,calories,protein,carbs,fat", ...rows.sort((a, b) => a.eaten_on.localeCompare(b.eaten_on)).map(r => [r.eaten_on, r.meal, r.name, r.calories, r.protein, r.carbs, r.fat].map(q).join(","))].join("\n");
+    const csv = ["date,meal,name,calories,protein,carbs,fat", ...rows.sort((a, b) => a.eaten_on.localeCompare(b.eaten_on)).map(r => [r.eaten_on, mealTxt(r.meal), r.name, r.calories, r.protein, r.carbs, r.fat].map(q).join(","))].join("\n");
     download(`macro-tracker-log-${todayStr()}.csv`, csv, "text/csv"); say(`Downloaded ${rows.length} entries.`);
   } catch (e) { fail("Couldn’t export the log", e); }
 };
