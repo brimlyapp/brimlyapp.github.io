@@ -825,7 +825,7 @@ html:not(.desk) .tsum.shine::before{inset:-6px -4px;border-radius:18px}
 .ntl{display:flex;flex-direction:column;gap:2px;min-width:0}.ntl small{font-size:12px}.ntnote{margin:2px 0 0;font-size:12px;color:var(--err)}.ntnote:empty{display:none}
 .nttag{margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--tint);color:var(--green);vertical-align:middle}
 .ntin{display:flex;align-items:center;gap:6px;flex:none}.ntin input{width:92px;height:40px;text-align:right}.ntin .linkb{font-size:12px;width:38px;text-align:left}.ntin>span{width:30px}
-.rvfx{position:absolute;left:0;z-index:0;pointer-events:none}
+.rvfx{position:absolute;left:0;z-index:0;pointer-events:none}.fxover{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.revico .brimlet{display:block}.revico:has(.brimlet){width:56px;height:auto;background:none;border-radius:0}
 #revSheet .panel{position:relative}#revSheet .panel>:not(.rvfx){position:relative;z-index:1}
 .rvring[role=button]{cursor:pointer}
 .rvlock{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--mute)}
@@ -1053,7 +1053,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div id="weekBanner" class="wkban" hidden></div>
   <section id="coachCard" class="ncard revcard" aria-label="Your first day" hidden></section>
   <section id="revCard" class="ncard revcard" aria-label="Daily review" hidden>
-    <div class="revrow"><span class="revico" aria-hidden="true">🌙</span><div style="flex:1;min-width:0"><b id="revTitle">Your day is ready for a review</b><div class="mute" id="revSub" style="font-size:13px">About a minute: intake, macros, hydration and your goal.</div></div></div>
+    <div class="revrow"><span class="revico" id="revIco" aria-hidden="true">🌙</span><div style="flex:1;min-width:0"><b id="revTitle">Your day is ready for a review</b><div class="mute" id="revSub" style="font-size:13px">About a minute: intake, macros, hydration and your goal.</div></div></div>
     <div class="supbtns"><button type="button" class="btn" id="revGo">Review</button><button type="button" class="btn alt" id="revLater">Not now</button></div>
   </section>
   <section id="tipCard" class="ncard tipcard" aria-label="Tip" hidden></section>
@@ -1501,7 +1501,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-72";
+const APP_VERSION = "2026.12.23-73";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2298,7 +2298,7 @@ const volTxt = ml => UNITS === "metric" ? (ml >= 1000 ? `${Math.round(ml / 100) 
    Hydration grade from the Beverage Hydration Index (Maughan et al., AJCN 2016): milk and oral rehydration drinks
    are kept ~1.5x better than water; tea, coffee, cola, diet cola, juice, lager and sports drinks ~ the same as water.
    Kefir is rated like milk (not tested); wine and spirits are rated lower (not tested; alcohol increases urine). */
-const DRINK_RE = /\b(water|milk|kefir|lassi|coffee|espresso|americano|latte|cappuccino|macchiato|mocha|cold brew|tea|chai|matcha|soda|cola|coke|pepsi|sprite|dr\.? pepper|mountain dew|seltzer|sparkling|la ?croix|bubly|kombucha|juice|lemonade|smoothie|shake|beer|lager|ale|ipa|stout|wine|champagne|prosecco|cider|vodka|whisk(e)?y|bourbon|scotch|rum|gin|tequila|cocktail|margarita|martini|sake|gatorade|powerade|electrolyte|pedialyte|liquid i\.?v|sports drink|energy drink|red bull|monster|celsius|drink|beverage|broth)\b/i;
+const DRINK_RE = /\b(water|milk|kefir|lassi|coffee|espresso|americano|latte|cappuccino|macchiato|mocha|cold brew|tea|chai|matcha|soda|cola|coke|pepsi|sprite|dr\.? pepper|mountain dew|seltzer|sparkling|la ?croix|bubly|kombucha|juice|lemonade|smoothies?|milkshakes?|shakes?|frapp[eé]s?|frappuccino|core power|premier protein|beer|lager|ale|ipa|stout|wine|champagne|prosecco|cider|vodka|whisk(e)?y|bourbon|scotch|rum|gin|tequila|cocktail|margarita|martini|sake|gatorade|powerade|electrolyte|pedialyte|liquid i\.?v|sports drink|energy drink|red bull|monster|celsius|drink|beverage|broth)\b/i;
 const NOT_DRINK_RE = /\b(chocolate bar|candy|powder|cookie|cake|bread|ice cream|cereal|bar\b|chip|cracker|muffin|pudding|cheese|butter|yogurt|sauce|dressing|marinade|chicken|beef|pork|fish|salmon|rice|pasta|noodle|in tomato juice|in juice|in water|packed in|canned in)/i;
 const isDrink = x => x.micros?.q?.k === "drink" || (DRINK_RE.test(x.name || "") && !NOT_DRINK_RE.test(x.name || ""));
 const mlIn = name => { const s = String(name); let m = s.match(/([\d.]+)\s?ml\b/i); if (m) return num(m[1]); m = s.match(/([\d.]+)\s?fl\.?\s?oz\b/i); if (m) return num(m[1]) * ML_OZ; m = s.match(/([\d.]+)\s?l\b/i); return m ? num(m[1]) * 1000 : 0; };
@@ -2477,7 +2477,7 @@ function renderSupNow() {
     const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
     if (wait > 0) { supNowT = setTimeout(renderSupNow, Math.min(wait + 500, 2e5)); continue; }
     const names = open.map(d => d.name), meal = mine[0].meal;
-    card.replaceChildren(h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, `${meal} is logged. ${label} supplements go with it.`)),
+    card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, brimletOn() ? `I saw ${meal === "AM Snack" ? "your snack" : meal.toLowerCase()} go in. ${names.length > 1 ? "These go" : "This goes"} with it.` : `${meal} is logged. ${label} supplements go with it.`)),
       h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => setDoses(open, true) }, names.length > 1 ? "Took them" : "Took it"),
         h("button", { type: "button", class: "linkb", onclick: () => { try { localStorage.setItem("brimly.supNow", JSON.stringify([...off, S.day + k].slice(-12))); } catch {} renderSupNow(); } }, "Later")));
     card.hidden = false; return;
@@ -3039,7 +3039,7 @@ function revFx(band, sheet = "revSheet") {
   const list = band === "Excellent" ? FX_EX : band === "Good" ? FX_GOOD : null; if (!list) return;
   const ring = document.querySelector("#revSheet .rvring svg");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { ring?.classList.remove("allhit"); void ring?.getBoundingClientRect(); ring?.classList.add("allhit"); return; }
-  const panel = document.querySelector(`#${sheet} .panel`), pr = panel.getBoundingClientRect(), rr = document.querySelector(`#${sheet} :is(.rvring,.wkhead .brimlet)`)?.getBoundingClientRect();
+  const panel = sheet.nodeType ? sheet : document.querySelector(`#${sheet} .panel`), pr = panel.getBoundingClientRect(), rr = (sheet.nodeType ? document.querySelector("#quizBody .brimlet") : document.querySelector(`#${sheet} :is(.rvring,.wkhead .brimlet)`))?.getBoundingClientRect();
   const W = panel.clientWidth, H = panel.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   const cv = h("canvas", { class: "rvfx", "aria-hidden": "true", width: Math.round(W * dpr), height: Math.round(H * dpr), style: `top:${panel.scrollTop}px;width:${W}px;height:${H}px` });
   panel.prepend(cv); const c = cv.getContext("2d"); c.scale(dpr, dpr);
@@ -3068,6 +3068,7 @@ function renderRevPrompt() {
   const morning = S.day === addDays(today, -1) && reviewReady().ok;
   const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning) && $("weekBanner").dataset.k !== "due"; // one invitation at a time
   card.hidden = !show;
+  if (show && brimletOn() && !$("revIco").querySelector(".brimlet")) $("revIco").replaceChildren(brimlet("idle", 0.85, 56)); else if (!brimletOn()) $("revIco").textContent = "🌙";
   if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
 }
 $("revGo").onclick = () => openReview();
@@ -3298,7 +3299,7 @@ function renderWeigh() {
   const due = every > 0 && S.goalArmed && S.day === today && off !== today && (last ? last <= addDays(today, -every) : (S.recent || []).length > 0 && firstGet()?.day !== today);
   card.hidden = !due || !$("coachCard").hidden; if (card.hidden) return;
   const am = new Date().getHours() < 12, hide = () => { try { localStorage.setItem("brimly.weighOff", today); } catch {} card.hidden = true; };
-  card.replaceChildren(h("div", {}, h("b", {}, am ? "Time to weigh in" : "Weigh-in due"), h("span", { class: "mute" }, am ? "Best before you eat or drink anything." : "Tomorrow morning, on an empty stomach, is the best time.")),
+  card.replaceChildren(brimletOn() ? brimlet(am ? "sleepy" : "idle", 0.5, 60) : "", h("div", {}, h("b", {}, am ? "Time to weigh in" : "Weigh-in due"), h("span", { class: "mute" }, am ? "Best before you eat or drink anything." : "Tomorrow morning, on an empty stomach, is the best time.")),
     h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => { show("weight"); $("wIn").focus(); } }, "Weigh in"), h("button", { type: "button", class: "linkb", onclick: hide }, am ? "Not today" : "Okay")));
 }
 $("wEvery").replaceChildren(...WEIGH_OPTS.map(([v, l]) => h("option", { value: v }, v === 7 ? `${l} (recommended)` : l)));
@@ -4084,7 +4085,7 @@ function show(id) {
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
   const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz"].includes(id) ? "menu" : id;
   if (id === "supps") renderSuppScreen();
-  if (id === "quiz") qzHome();
+  id === "quiz" ? qzHome() : fxStop();
   if (id === "nutr") renderNutrScreen();
   if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
   if (id === "invite") renderInvite();
@@ -5839,7 +5840,9 @@ function qzPick() {
   const best = shuf(free).sort((a, b) => rank(a) - rank(b))[0]; if (due(best)) QZ.again = true;
   return best;
 }
+const fxStop = () => document.querySelectorAll(".fxover").forEach(x => x.remove());
 function qzHome() {
+  fxStop();
   QZ = null; const s = qzState();
   $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, brimlet("hello", s.rounds ? 0.5 : 0.15, 120), h("h2", {}, s.rounds ? "Up for another round?" : "Got a minute?"),
     h("p", { class: "mute" }, !s.rounds ? "Five quick questions about food. New to this? Start with Easy. I fill up as you go." : "Five more questions. The ones you missed will come back around."),
@@ -5847,6 +5850,7 @@ function qzHome() {
 }
 function qzStart(mode) { QZ = { mode, fixed: QZ_MODES.find(m => m[0] === mode)[3], asked: [], right: 0, miss: [] }; qzAsk(); }
 function qzAsk() {
+  fxStop();
   const i = qzPick(), [, topic, q, ans, rest, why, src] = QUIZ[i], n = QZ.asked.push(i), from = (n - 1 ? QZ.right : 0) / QZ_N;
   const host = h("div", { class: "qzhost" }, brimlet("idle", Math.max(0.06, from), 84, Math.max(0.06, from))), note = h("div", { class: "qznote", role: "status" }), next = h("button", { type: "button", class: "btn", hidden: true }, n === QZ_N ? "See how I did" : "Next question");
   const opts = shuf([ans, ...rest]).map(t => h("button", { type: "button", class: "qzopt", onclick: e => pick(e.currentTarget, t) }, h("span", {}, t)));
@@ -5864,11 +5868,13 @@ function qzAsk() {
   $("quizBody").querySelector("h2").focus({ preventScroll: true }); scrollTo(0, 0);
 }
 function qzDone() {
-  const r = QZ.right, s = qzState(), all = r === QZ_N; s.rounds++; s.best = Math.max(s.best, r); qzSave(s); if (all) chime();
+  const r = QZ.right, s = qzState(), all = r === QZ_N; s.rounds++; s.best = Math.max(s.best, r); qzSave(s);
   $("quizBody").replaceChildren(h("section", { class: `card stack qzcard${all ? " qzall" : ""}` }, brimlet(r >= 3 ? "cheer" : "hello", Math.max(0.12, r / QZ_N), 130, all ? 0.5 : 0), h("h2", {}, all ? "Full to the brim!" : r >= 3 ? "Nicely done." : "Every round teaches something."), h("p", { class: "mute" }, r ? `${r} of ${QZ_N} right.` : "Five new things to know."),
     h("button", { type: "button", class: "btn", onclick: () => qzStart(QZ.mode) }, "Another round"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: qzHome }, "Switch level"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => show("menu") }, "That’s enough for now")),
     QZ.miss.length ? h("section", { class: "card stack", style: "gap:12px" }, h("h2", { style: "font-size:19px" }, "Worth remembering"), ...QZ.miss.map(i => h("div", { class: "qzrem" }, h("span", { class: "mute" }, QUIZ[i][2]), h("b", {}, QUIZ[i][3])))) : "");
   scrollTo(0, 0);
+  if (all) setTimeout(() => { if (!$("quizBody").querySelector(".qzall") || !$("quizBody").offsetParent) return; // a perfect round gets the same celebration as an Excellent day
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return chime(); const o = h("div", { class: "fxover" }); document.body.append(o); revFx("Excellent", o); }, 300);
 }
 
 /* ---------- Menu ---------- */
@@ -5886,7 +5892,7 @@ $("menuBox").replaceChildren(
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
-    mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); say(e.target.checked ? "Brimlet is back. He shows up on empty days, goal hits and at bedtime." : "Brimlet is off."); }),
+    mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); renderSupNow(); renderWeigh(); renderRevPrompt(); renderWeekBanner(); say(e.target.checked ? "Brimlet is back. He’ll bring your reminders and cheer you on." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {

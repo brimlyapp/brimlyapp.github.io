@@ -42,10 +42,17 @@ self.addEventListener("fetch", (e) => {
   if (own || /cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) return e.respondWith(cacheFirst(req));
 });
 
-// Supplement reminders (web push). Tapping the notification opens Brimly on the supplements checklist.
+// Supplement reminders (web push), in Brimlet's voice unless he's turned off in Menu. The server sends the time of day as the title and the
+// supplements as the body. iPhones always show the app icon, so the words have to carry him; Android and computers show his picture too.
+const brimSays = (t, b) => { const what = /^\d+ supplements/.test(b) ? b.replace(" to take", "") : b;
+  return t === "This morning" ? ["Good morning, it’s Brimlet", `Time for ${what}.`] : t === "With lunch" ? ["Brimlet here", `Time for ${what}, with lunch.`] : t === "With dinner" ? ["Brimlet here", `Time for ${what}, with dinner.`]
+    : t === "Before bed" ? ["Brimlet, before bed", `Still open: ${what}. Then sleep well.`] : ["Brimlet here", b.replace("your reminders", "my reminders")]; };
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(caches.open("brimly-prefs").then((c) => c.match("/brimlet-off")).catch(() => null).then((off) => self.registration.showNotification(d.title || "Brimly", { body: d.body || "", tag: d.tag || "brimly", icon: d.tag === "supps" && !off ? "./brimlet-bed.png?v=3" : "./icon-192.png?v=3", badge: "./icon-192.png?v=3", data: { url: d.url || "./" } })));
+  e.waitUntil(caches.open("brimly-prefs").then((c) => c.match("/brimlet-off")).catch(() => null).then((off) => {
+    const his = d.tag === "supps" && !off, [title, body] = his ? brimSays(d.title || "", d.body || "") : [d.title || "Brimly", d.body || ""];
+    return self.registration.showNotification(title, { body, tag: d.tag || "brimly", icon: his ? (d.title === "Before bed" ? "./brimlet-bed.png?v=3" : "./brimlet-hi.png?v=1") : "./icon-192.png?v=3", badge: "./icon-192.png?v=3", data: { url: d.url || "./" } });
+  }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
