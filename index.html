@@ -770,6 +770,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .barcard>form{padding:18px 20px}
 .barbtn{border-radius:22px;background:var(--card);border:1px solid var(--hair);box-shadow:var(--elev);color:var(--link)}.barbtn .msum{color:var(--mute)}
 .barcard .nchev,.barbtn .nchev{flex:none;width:10px;height:10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.barcard[open] .nchev{transform:rotate(225deg);margin-top:4px}.barbtn .nchev{transform:rotate(-45deg);margin-top:0}
+.seopts{display:flex;flex-wrap:wrap;gap:8px}.seopts button{height:auto;min-height:44px;padding:8px 15px;border-radius:22px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:15px;font-weight:500}.seopts button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
+.sewhen{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:6px}.sewhen button{padding:8px 2px;font-size:14.5px;white-space:nowrap}.sehead b{white-space:nowrap}
+.seq{font:600 16px Outfit,sans-serif;margin-top:4px}.semsg{margin:0;font-size:14px;color:var(--link)}.semsg:empty{display:none}
+.seamt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(76px,.7fr);gap:8px;align-items:center}.seamt label{font:600 16px Outfit,sans-serif}
+.sestep{display:flex;align-items:center;gap:8px;min-height:44px}.sestep>span{flex:1}.sestep button{width:44px;height:44px;border-radius:50%;padding:0;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:20px;flex:none}.sestep b{min-width:78px;text-align:center}
+.serem{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;font-weight:600}.serem small{display:block;font-weight:400;font-size:13px}
+.sesum{margin:0;background:var(--tint);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}.sewarn{background:color-mix(in srgb,var(--lemon) 18%,transparent)}
+.sein summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--link)}
+.seslot{gap:8px}.sehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sehead b{font:600 17px Outfit,sans-serif}.sehead .mute{font-size:13px}.serow{color:var(--mute);font-size:20px}
+.remgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#seReader{border-radius:16px;overflow:hidden;min-height:180px;background:#060C13}#seReader video{width:100%!important}
+#supNow{justify-content:space-between;flex-wrap:wrap;row-gap:10px;padding:12px 16px}#supNow>div:first-child{flex:1 1 240px}
 .celehost{position:relative}
 .celeflip{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--green);color:var(--on);border-radius:14px;pointer-events:none;animation:flipin .45s cubic-bezier(.2,.8,.2,1) both;backface-visibility:hidden}
 .wcard.celehost>.celeflip{border-radius:inherit}
@@ -1003,6 +1014,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   </div>
   <div class="tcol tmid">
   <section id="brimCard" class="brimcard" aria-label="Brimlet" hidden></section>
+  <section id="supNow" class="brimcard" aria-label="Supplement reminder" hidden></section>
   <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
   <button type="button" class="mtodayh" id="mChipsToggle" aria-expanded="true" aria-controls="mealChips"><b>Meals today</b><span class="mute" id="mChipsHint">Choose which meals to show</span>
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -1190,34 +1202,14 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </section>
 <section id="s-supps" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Supplements</h1></div>
-  <p class="mute" style="margin:0">Set up what you take once. Each day you check them off on Today, and their vitamins and minerals count toward your Micronutrients.</p>
-  <div id="sRegList" class="stack" style="gap:10px"></div>
-  <section class="card stack" id="sForm" aria-label="Add a supplement">
-    <h2 style="font-size:19px" id="sFormTitle">Add a supplement</h2>
-    <div id="sStepA" class="stack">
-      <label>What supplement do you take?<input id="sAsk" placeholder="e.g. Kirkland fish oil, Centrum Men, magnesium glycinate 200 mg" autocomplete="off" enterkeyhint="search"></label>
-      <button type="button" class="btn" id="sAi">Look it up</button>
-      <button type="button" class="btn soft lblbtn" id="sPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Or read the label from a photo</span></button>
-      <input type="file" id="sPhotoIn" accept="image/*" capture="environment" hidden>
-      <button type="button" class="linkb" id="sManual" style="align-self:center">Enter it manually instead</button>
-    </div>
-    <div id="sStepB" class="stack" hidden>
-      <label>Name<input id="sName" autocomplete="off"></label>
-      <div class="row"><label style="flex:1">Dose<input id="sDose" placeholder="e.g. 2 softgels" autocomplete="off"></label>
-        <label style="flex:1">When<select id="sTime"><option>Morning</option><option>With breakfast</option><option>With lunch</option><option>Afternoon</option><option>With dinner</option><option>Evening</option><option>Before bed</option><option>Any time</option></select></label></div>
-      <div class="schips" id="sChips"></div>
-      <p class="mute" id="sNote" style="margin:0;font-size:13px" hidden></p>
-      <details id="sAmtBox"><summary class="mute" style="cursor:pointer;font-weight:600">Change amounts per dose <span id="sAmtSum"></span></summary>
-        <div class="sgrid" id="sGrid" style="margin-top:10px"></div>
-        <p class="mute" style="margin:8px 0 0;font-size:12px">Vitamin D: IU ÷ 40 = mcg. Leave blank what the label doesn’t list.</p>
-      </details>
-      <div class="row" style="gap:8px"><button type="button" class="btn" id="sSave" style="flex:1">Add to my regimen</button><button type="button" class="btn alt" id="sCancel">Start over</button></div>
-    </div>
-  </section>
-  <section class="card stack" id="remCard" aria-label="Bedtime reminder">
-    <h2 style="font-size:19px">Bedtime reminder</h2>
-    <p class="mute" style="margin:0;font-size:14px">At your usual bedtime, Brimly sends a notification if any supplements are still unchecked that day. Nothing is sent once they’re all taken.</p>
-    <div class="row" style="align-items:end;gap:10px"><label style="flex:1">Usual bedtime<input id="remAt" type="time" value="22:00"></label><button type="button" class="btn" id="remGo" style="flex:1"></button></div>
+  <p class="mute" style="margin:0">Set up what you take once, then check it off each day. What’s in it counts toward your nutrients.</p>
+  <div id="sRegList" class="stack" style="gap:12px"></div>
+  <button type="button" class="btn" id="sAddBtn">Add a supplement</button>
+  <section class="card stack" id="remCard" aria-label="Supplement reminders">
+    <h2 style="font-size:19px">Reminders</h2>
+    <p class="mute" style="margin:0;font-size:14px">About 15 minutes after you finish logging a meal, Brimly reminds you of the supplements that go with it. If you haven’t logged that meal, the reminder comes at the time below. Nothing is sent for what’s already checked.</p>
+    <div class="remgrid"><label>Morning<input id="remAm" type="time" value="10:00"></label><label>Noon<input id="remNoon" type="time" value="14:00"></label><label>Dinner<input id="remDin" type="time" value="20:00"></label><label>Bedtime<input id="remAt" type="time" value="22:00"></label></div>
+    <button type="button" class="btn" id="remGo"></button>
     <p class="mute" id="remMsg" style="margin:0;font-size:13px"></p>
     <button type="button" class="linkb" id="remTest" style="align-self:flex-start" hidden>Send a test notification</button>
   </section>
@@ -1408,8 +1400,13 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="smsg" role="status"></p><p class="mute" id="supSum" style="margin:0"></p>
   <div id="supBrim" class="brimcard" role="status" hidden></div>
   <div id="supList" class="suplist"></div>
-  <div class="supbtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" id="supEdit">Edit regimen</button></div>
+  <div class="supbtns"><button type="button" class="btn soft" id="supAll">Mark all taken</button><button type="button" class="btn alt" id="supEdit">Edit list</button></div>
   <p class="mute" id="supRemLine" style="margin:0;font-size:13px"></p>
+</div></div>
+<div class="sheet" id="supEd" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="seTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><button type="button" class="backbtn" id="seBack" hidden>‹ Back</button><h2 id="seTitle" style="margin:0;font-size:21px"></h2><button type="button" class="round" data-close="supEd" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
+  <div id="seBody" class="stack" style="gap:12px"></div>
 </div></div>
 <div class="sheet" id="revSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="rvTitle" style="margin:0">Daily review</h2><button type="button" class="round" data-close="revSheet" aria-label="Close">✕</button></div>
@@ -1481,7 +1478,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-65";
+const APP_VERSION = "2026.12.22-66";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1950,7 +1947,7 @@ let brimBedKey = "";
 function renderBrimBed(reg) {
   const box = $("supBrim"); if (!box) return;
   const [bh, bm] = (remState().at || "22:00").split(":").map(Number), now = new Date(), m = now.getHours() * 60 + now.getMinutes(), bed = bh * 60 + (bm || 0), late = m < 240 || ((bed < 720 ? bed + 1440 : bed) - m <= 180);
-  const open = reg.filter(x => !isTaken(x)).map(x => x.name), show = brimletOn() && S.day === todayStr() && reg.length > 0 && (late || openedSupps);
+  const open = [...new Set(reg.filter(x => !isTaken(x)).map(x => x.name))], show = brimletOn() && S.day === todayStr() && reg.length > 0 && (late || openedSupps);
   box.hidden = !show; if (!show) { brimBedKey = ""; return; }
   const line = !open.length ? "All done. Sleep well." : open.length === 1 ? `${open[0]} is still open.` : open.length === 2 ? `${open[0]} and ${open[1]} are still open.` : `${open.length} supplements are still open.`;
   if (line === brimBedKey) return; brimBedKey = line;
@@ -2345,16 +2342,48 @@ function renderFluids() {
   $("fluFood").textContent = `Total fluid intake, including solid food today: ${UNITS === "metric" ? `${Math.round((total + foodMl) / 100) / 10} L` : `${fmt(Math.round((total + foodMl) / ML_OZ))} oz (${Math.round((total + foodMl) / 100) / 10} L)`}`;
   checkGoals();
 }
-/* ---------- Supplements (setup12.sql): a regimen you set once, checked off each day ----------
-   Taken supplements are saved with the day (a snapshot), and their amounts are added to Micronutrients,
-   Fiber and Electrolytes, tagged "Supplement". Upper limits are the adult Tolerable Upper Intake Levels (NIH ODS);
-   for magnesium, vitamin E and folic acid the limit applies to supplements only, not food. */
-const SUP_TIMES = ["Morning", "With breakfast", "With lunch", "Afternoon", "With dinner", "Evening", "Before bed", "Any time"];
+/* ---------- Supplements: what you take, split over up to four times of day, checked off dose by dose ----------
+   plan = { form, amt, unit, per, when: { am|noon|din|bed: how many }, mix, oz, remind }. "per" is what ONE pill or scoop contains.
+   Each time of day belongs to a meal: once that meal is logged (or its latest time passes), the reminder goes out.
+   Checked doses are saved with the day as a snapshot, so later edits never change history. Older rows without a plan are read through planOf().
+   Upper limits are the adult Tolerable Upper Intake Levels (NIH ODS); for magnesium, vitamin E and folic acid they apply to supplements only. */
+const SLOTS = [["am", "Morning", ["Breakfast", "AM Snack"], "Breakfast or AM Snack"], ["noon", "Noon", ["Lunch"], "Lunch"], ["din", "Dinner", ["Dinner"], "Dinner"], ["bed", "Before Bed", ["Late Night Snack"], "Late Night Snack"]];
+const SLOT_FROM = { am: 240, noon: 630, din: 930, bed: 1140 }; // minutes after midnight; meals logged ahead of time don't trigger a reminder before this
+const OLD_TIME = { "With lunch": "noon", Afternoon: "noon", "With dinner": "din", Evening: "din", "Before bed": "bed" };
+const NEW_TIME = { am: "Morning", noon: "With lunch", din: "With dinner", bed: "Before bed" };
+const FORMS = { pill: ["Pill", "pill", "pills"], gummy: ["Gummy", "gummy", "gummies"], powder: ["Powder", "scoop", "scoops"], liquid: ["Liquid", "dose", "doses"] };
+// Powders can be mixed into a drink. Water is added to the day's fluids; milk and juice are logged as a drink so their calories count too.
+const MIXES = {
+  water: ["Water"], dry: ["Nothing"], shake: ["A shake I log anyway"],
+  milk: ["Milk", "Milk, 2%", { calories: 15.3, protein: 1.01, carbs: 1.46, fat: 0.6 }, { calcium: 36.6, potassium: 42.8, sodium: 14.4, sat_fat: 0.39, vit_d: 0.36, b12: 0.16, added_sugar: 0, fiber: 0, water: 27.2 }],
+  juice: ["Juice", "Orange juice", { calories: 14, protein: 0.21, carbs: 3.23, fat: 0.06 }, { potassium: 62, vit_c: 15.5, folate: 9.3, sodium: 0.3, sat_fat: 0, added_sugar: 0, fiber: 0.06, water: 27.4 }],
+};
 const SUP_KEYS = [["vit_d", "Vitamin D", "mcg"], ["vit_c", "Vitamin C", "mg"], ["vit_a", "Vitamin A", "mcg"], ["vit_e", "Vitamin E", "mg"], ["vit_k", "Vitamin K", "mcg"],
   ["b6", "Vitamin B6", "mg"], ["b12", "Vitamin B12", "mcg"], ["folate", "Folate (DFE)", "mcg"], ["calcium", "Calcium", "mg"], ["magnesium", "Magnesium", "mg"],
-  ["zinc", "Zinc", "mg"], ["iron", "Iron", "mg"], ["potassium", "Potassium", "mg"], ["omega3", "Omega-3 (EPA+DHA)", "mg"], ["fiber", "Fiber", "g"], ["sol_fiber", "Soluble fiber", "g"]];
+  ["zinc", "Zinc", "mg"], ["iron", "Iron", "mg"], ["potassium", "Potassium", "mg"], ["omega3", "Omega-3 (EPA+DHA)", "mg"], ["fiber", "Fiber", "g"], ["sol_fiber", "Soluble fiber", "g"], ["caffeine", "Caffeine", "mg"], ["sodium", "Sodium", "mg"]];
 const SUP_UL = { vit_a: [3000, "mcg", 0, " (applies to retinol, not beta-carotene)"], vit_d: [100, "mcg", 0], vit_c: [2000, "mg", 0], vit_e: [1000, "mg", 1], b6: [100, "mg", 0],
   folate: [1700, "mcg DFE", 1, " (1,000 mcg of folic acid)"], calcium: [2500, "mg", 0], iron: [45, "mg", 0], zinc: [40, "mg", 0], magnesium: [350, "mg", 1] };
+const SUP_NAMES = { vit_d: /vitamin d|\bd-?3\b/i, vit_c: /vitamin c\b|ascorbic/i, vit_a: /vitamin a\b|retinol/i, vit_e: /vitamin e\b/i, vit_k: /vitamin k|\bk-?2\b/i, b6: /\bb-?6\b/i, b12: /\bb-?12\b/i, folate: /fol(ate|ic)/i,
+  calcium: /calcium/i, magnesium: /magnesium/i, zinc: /\bzinc\b/i, iron: /\biron\b/i, potassium: /potassium/i };
+const mainKey = name => { const k = Object.keys(SUP_NAMES).filter(x => SUP_NAMES[x].test(name || "")); return k.length === 1 ? k[0] : null; };
+const r3 = v => Math.round(v * 1000) / 1000;
+const timesMap = (m, f) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => num(v) > 0).map(([k, v]) => [k, r3(num(v) * f)]));
+// An amount in any unit -> the unit Brimly tracks for that nutrient.
+function toKeyUnit(k, amt, unit) {
+  const want = SUP_KEYS.find(x => x[0] === k)?.[2]; if (unit === want) return r3(amt);
+  if (unit === "IU") return r3(amt * ({ vit_d: 0.025, vit_a: 0.3, vit_e: 0.67 }[k] || 0));
+  const mg = { mcg: 0.001, mg: 1, g: 1000 }; return mg[unit] && mg[want] ? r3(amt * mg[unit] / mg[want]) : r3(amt);
+}
+const doseCount = s => { const m = String(s || "").match(/^\s*(\d+(?:\.\d+)?)\s*(?!\s*(?:mg|mcg|g|iu|ml)\b)[a-z]/i); return m ? Math.max(1, num(m[1])) : 1; };
+const guessForm = s => /gumm/i.test(s) ? "gummy" : /scoop|powder|\btsp|\btbsp|creatine|collagen|psyllium|pre-?workout|\bwhey/i.test(s) ? "powder" : /\bdrops?\b|liquid|syrup|spray|\bml\b/i.test(s) ? "liquid" : "pill";
+function planOf(sp) {
+  if (sp.plan?.when) return sp.plan;
+  const n = doseCount(sp.dose), per = timesMap(sp.micro, 1 / n), k = mainKey(sp.name), txt = String(sp.dose || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|iu)\b/i);
+  const [amt, unit] = k && per[k] ? [per[k], SUP_KEYS.find(x => x[0] === k)[2]] : txt ? [num(txt[1]), txt[2].toLowerCase() === "iu" ? "IU" : txt[2].toLowerCase()] : [null, "mg"];
+  return { form: guessForm(`${sp.name} ${sp.dose || ""}`), amt, unit, per, when: { [OLD_TIME[sp.timing] || "am"]: n }, mix: "dry", oz: 8, remind: true };
+}
+const mixText = p => p.form === "powder" && MIXES[p.mix] && !["dry", "shake"].includes(p.mix) ? ` in ${volTxt(p.oz * ML_OZ)} ${MIXES[p.mix][0].toLowerCase()}` : "";
+const doseText = (p, n) => `${n} ${FORMS[p.form][n === 1 ? 1 : 2]}${p.amt > 0 ? ` · ${fmt(r3(p.amt * n))} ${p.unit}` : ""}${mixText(p)}`;
 S.supps = []; S.suppReady = null;
 async function loadSupps() {
   const { data, error } = await readOr(db.from("supplements").select("*").order("sort").order("created_at"), d => C.supps = d, () => C.supps);
@@ -2363,50 +2392,74 @@ async function loadSupps() {
   renderSupps(); if (S.tab === "supps") renderSuppScreen();
   if (OPEN_SUPPS && !openedSupps && S.supps.length) { openedSupps = true; openSheet("supSheet"); history.replaceState(null, "", location.pathname); }
 }
-const suppRows = () => (S.dayRow?.supps || []).map(x => ({ id: "supp-" + x.id, name: x.name, calories: 0, protein: 0, carbs: 0, fat: 0, micros: { ...(x.micro || {}) }, supp: true }));
-const isTaken = sp => (S.dayRow?.supps || []).some(x => x.id === sp.id);
-function takeSupp(sp, on = !isTaken(sp)) {
-  if (!S.dayRow) return;
-  const t = (S.dayRow.supps || []).filter(x => x.id !== sp.id);
-  if (on) t.push({ id: sp.id, name: sp.name, dose: sp.dose || "", micro: sp.micro || {}, at: new Date().toISOString() });
-  S.dayRow.supps = t; renderSupps(); renderNutrients(); renderFluids(); saveDay();
+// Every dose of the day, in order: [{ sp, id, name, slot, n, plan }]
+function supDoses(list = S.supps.filter(x => x.active !== false)) {
+  return SLOTS.flatMap(([k]) => list.map(sp => ({ sp, id: sp.id, name: sp.name, slot: k, plan: planOf(sp) })).filter(d => d.plan.when[k] > 0).map(d => ({ ...d, n: d.plan.when[k] })));
 }
-const supOrder = list => [...list].sort((a, b) => (SUP_TIMES.indexOf(a.timing) + 99) % 99 - (SUP_TIMES.indexOf(b.timing) + 99) % 99 || num(a.sort) - num(b.sort));
+const suppRows = () => (S.dayRow?.supps || []).map(x => ({ id: "supp-" + x.id + (x.slot || ""), name: x.name, calories: 0, protein: 0, carbs: 0, fat: 0, micros: { ...(x.micro || {}) }, supp: true }));
+const sameDose = (x, d) => x.id === d.id && (!x.slot || x.slot === d.slot);
+const isTaken = d => (S.dayRow?.supps || []).some(x => sameDose(x, d));
+async function setDoses(doses, on) {
+  if (!S.dayRow) return;
+  let t = [...(S.dayRow.supps || [])], food = false;
+  for (const d of doses) {
+    const was = t.filter(x => sameDose(x, d)); if (on === was.length > 0) continue;
+    if (!on) { // undo exactly what checking it added
+      for (const x of was) { if (x.oz) S.dayRow.water_oz = Math.max(0, num(S.dayRow.water_oz) - num(x.oz)); if (x.eid) { food = true; await write({ t: "entries", op: "delete", ids: [x.eid] }); } }
+      t = t.filter(x => !sameDose(x, d)); continue;
+    }
+    const p = d.plan, x = { id: d.id, slot: d.slot, name: d.name, dose: doseText(p, d.n), micro: timesMap(p.per, d.n), at: new Date().toISOString() }, mix = p.form === "powder" ? MIXES[p.mix] : null;
+    if (p.form === "powder" && p.mix === "water") { x.oz = num(p.oz); S.dayRow.water_oz = num(S.dayRow.water_oz) + x.oz; }
+    else if (mix?.[2]) {
+      const oz = num(p.oz), meals = SLOTS.find(s => s[0] === d.slot)[2]; x.eid = uuid(); food = true;
+      const r = await write({ t: "entries", op: "insert", row: { id: x.eid, name: `${mix[1]}, ${oz} fl oz`, meal: meals.find(m => S.meals.includes(m)) || meals[0], ...Object.fromEntries(Object.entries(mix[2]).map(([k, v]) => [k, Math.round(v * oz * 10) / 10])), micros: Object.fromEntries(Object.entries(mix[3]).map(([k, v]) => [k, r3(v * oz)])), eaten_on: S.day } });
+      if (r.error) { delete x.eid; fail("The drink wasn’t logged", r.error); }
+    }
+    t.push(x);
+  }
+  S.dayRow.supps = t; renderSupps(); renderNutrients(); renderFluids(); renderSupNow(); saveDay();
+  if (food) loadEntries();
+}
 function renderSupps() {
   const chip = $("supChip"); if (!chip) return;
-  const reg = supOrder(S.supps.filter(x => x.active !== false));
+  const reg = supDoses();
   if (!S.suppReady || !reg.length) { chip.hidden = true; if (!$("supSheet").hidden && !reg.length) closeSheet("supSheet"); return; }
   const done = reg.filter(isTaken).length, all = done === reg.length;
   chip.hidden = false; chip.classList.toggle("done", all);
-  const n = reg.length, w = 28, segs = Array.from({ length: n - 1 }, (_, i) => `<line x1="${(1 + w * (i + 1) / n).toFixed(2)}" y1="2" x2="${(1 + w * (i + 1) / n).toFixed(2)}" y2="12" class="pseg"/>`).join("");
+  const n = reg.length, w = 28, segs = n > 8 ? "" : Array.from({ length: n - 1 }, (_, i) => `<line x1="${(1 + w * (i + 1) / n).toFixed(2)}" y1="2" x2="${(1 + w * (i + 1) / n).toFixed(2)}" y2="12" class="pseg"/>`).join("");
   chip.replaceChildren(svg(`<svg class="ppill" viewBox="0 0 30 14" width="30" height="14" aria-hidden="true"><defs><clipPath id="pillClip"><rect x="1" y="1" width="28" height="12" rx="6"/></clipPath></defs>
     <rect x="1" y="1" width="${(w * done / n).toFixed(2)}" height="12" class="pfill" clip-path="url(#pillClip)"/>${all ? '<path d="M10 7.2l3 3 6-6" class="pck"/>' : segs}<rect x="1" y="1" width="28" height="12" rx="6" class="pout"/></svg>`), ...(all ? [] : [`${done}/${n}`]));
   if (all && S.suppAll === false && S.goalArmed) { chip.classList.remove("glow"); void chip.offsetWidth; chip.classList.add("glow"); setTimeout(() => chip.classList.remove("glow"), 1300); }
   S.suppAll = all;
-  chip.setAttribute("aria-label", `Supplements: ${done} of ${reg.length} taken. Open checklist`);
-  $("supSum").textContent = all ? "All taken today ✓" : `${done} of ${reg.length} taken${S.day === todayStr() ? " today" : ""}`;
+  chip.setAttribute("aria-label", `Supplements: ${done} of ${n} taken. Open checklist`);
+  $("supSum").textContent = all ? "All taken today ✓" : `${done} of ${n} taken${S.day === todayStr() ? " today" : ""}`;
   $("supAll").textContent = all ? "Undo all" : "Mark all taken";
-  const out = []; let last = null;
-  for (const sp of reg) {
-    const g = sp.timing || "Any time";
-    if (g !== last) { out.push(h("div", { class: "supgrp" }, g)); last = g; }
-    const on = isTaken(sp);
-    out.push(h("button", { type: "button", class: "suprow", "aria-pressed": String(on), onclick: () => takeSupp(sp) },
-      h("span", { class: "ck", "aria-hidden": "true" }, ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')),
-      h("span", {}, h("div", { class: "snm" }, sp.name), sp.dose ? h("div", { class: "sds" }, sp.dose) : null)));
-  }
-  $("supList").replaceChildren(...out); renderBrimBed(reg);
-  const rem = remState();
-  $("supRemLine").textContent = rem.on ? `Bedtime reminder at ${fmtTime(rem.at)} on this device.` : "Tip: turn on a bedtime reminder under Edit regimen.";
+  $("supList").replaceChildren(...SLOTS.flatMap(([k, label]) => { const xs = reg.filter(d => d.slot === k); return !xs.length ? [] : [h("div", { class: "supgrp" }, label), ...xs.map(d => h("button", { type: "button", class: "suprow", "aria-pressed": String(isTaken(d)), onclick: () => setDoses([d], !isTaken(d)) },
+      h("span", { class: "ck", "aria-hidden": "true" }, ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')), h("span", {}, h("div", { class: "snm" }, d.name), h("div", { class: "sds" }, doseText(d.plan, d.n)))))]; }));
+  renderBrimBed(reg);
+  $("supRemLine").textContent = remState().on ? "Reminders are on for this device." : "Tip: turn on reminders under Edit list.";
 }
 $("supChip").onclick = () => { renderSupps(); openSheet("supSheet"); };
 $("supEdit").onclick = () => { closeSheet("supSheet"); show("supps"); };
-$("supAll").onclick = () => {
-  const reg = S.supps.filter(x => x.active !== false), all = reg.every(isTaken);
-  if (!S.dayRow) return;
-  S.dayRow.supps = all ? [] : [...(S.dayRow.supps || []).filter(x => !reg.some(r => r.id === x.id)), ...reg.map(sp => ({ id: sp.id, name: sp.name, dose: sp.dose || "", micro: sp.micro || {}, at: new Date().toISOString() }))];
-  renderSupps(); renderNutrients(); renderFluids(); saveDay();
-};
+$("supAll").onclick = () => { const reg = supDoses(); setDoses(reg, !reg.every(isTaken)); };
+// In the app: a few minutes after the last item of a meal is logged, offer that meal's supplements.
+let supNowT = 0;
+function renderSupNow() {
+  const card = $("supNow"); if (!card) return; clearTimeout(supNowT); card.hidden = true;
+  if (!S.goalArmed || !S.suppReady || !S.dayRow || S.day !== todayStr()) return;
+  const now = new Date(), min = now.getHours() * 60 + now.getMinutes(); let off = []; try { off = JSON.parse(localStorage.getItem("brimly.supNow") || "[]"); } catch {}
+  for (const [k, label, meals] of [...SLOTS].reverse()) {
+    const open = supDoses().filter(d => d.slot === k && d.plan.remind !== false && !isTaken(d)); if (!open.length || off.includes(S.day + k)) continue;
+    const mine = (S.entries || []).filter(x => meals.includes(x.meal)); if (!mine.length || min < SLOT_FROM[k]) continue;
+    const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
+    if (wait > 0) { supNowT = setTimeout(renderSupNow, Math.min(wait + 500, 2e5)); continue; }
+    const names = open.map(d => d.name), meal = mine[0].meal;
+    card.replaceChildren(h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, `${meal} is logged. ${label} supplements go with it.`)),
+      h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => setDoses(open, true) }, names.length > 1 ? "Took them" : "Took it"),
+        h("button", { type: "button", class: "linkb", onclick: () => { try { localStorage.setItem("brimly.supNow", JSON.stringify([...off, S.day + k].slice(-12))); } catch {} renderSupNow(); } }, "Later")));
+    card.hidden = false; return;
+  }
+}
 // Notes shown under Micronutrients when supplements push a nutrient past its safe upper limit.
 function supWarnings(t, sup) {
   const st = addMicros(sup), out = [];
@@ -2419,98 +2472,111 @@ function supWarnings(t, sup) {
   return out;
 }
 
-/* Regimen screen */
-let SEDIT = null, SSRC = "manual";
-function sGridBuild(m = {}) {
-  $("sGrid").replaceChildren(...SUP_KEYS.map(([k, label, unit]) => h("label", {}, `${label} (${unit})`, h("input", { type: "number", step: "any", min: "0", inputmode: "decimal", "data-k": k, value: m[k] ?? "" }))));
-  sAmtSum();
-}
-function sAmtSum() { const n = [...$("sGrid").querySelectorAll("input")].filter(i => num(i.value) > 0).length; $("sAmtSum").textContent = n ? `· ${n} filled in` : ""; $("sChips").replaceChildren(...microChips(sMicro())); }
-const sStep = b => { $("sStepA").hidden = b; $("sStepB").hidden = !b; };
-$("sGrid").addEventListener("input", sAmtSum);
-function sFormReset() {
-  SEDIT = null; SSRC = "manual";
-  $("sAsk").value = ""; $("sName").value = ""; $("sDose").value = ""; $("sTime").value = "Morning"; $("sNote").hidden = true; $("sAmtBox").open = false;
-  $("sFormTitle").textContent = "Add a supplement"; $("sSave").textContent = "Add to my regimen"; $("sCancel").textContent = "Start over"; sGridBuild(); sStep(false);
-}
-function sMicro() { const m = {}; $("sGrid").querySelectorAll("input").forEach(i => { const v = num(i.value); if (v > 0) m[i.dataset.k] = Math.round(v * 1000) / 1000; }); return m; }
-const microChips = m => SUP_KEYS.filter(([k]) => num(m?.[k]) > 0).map(([k, label, unit]) => h("span", {}, `${label.replace(/ \(.*\)/, "")} ${fmt(Math.round(num(m[k]) * 10) / 10)} ${unit}`));
+/* The list (Menu > Supplements): grouped by time of day; tap one to change it */
 function renderSuppScreen() {
-  if (!SEDIT && $("sStepB").hidden && !$("sAsk").value) sFormReset();
   remRender();
-  if (S.suppReady === false) return $("sRegList").replaceChildren(h("p", { class: "card", style: "margin:0" }, "Supplements need setup12.sql. Run it once in the Supabase SQL Editor, then reopen Brimly."));
-  const reg = supOrder(S.supps);
-  $("sRegList").replaceChildren(...(reg.length ? reg.map(sp => h("div", { class: "sreg" + (sp.active === false ? " off" : "") },
-    h("div", {}, h("b", {}, sp.name), h("div", { class: "mute", style: "font-size:13px" }, [sp.dose, sp.timing, sp.active === false ? "Paused" : ""].filter(Boolean).join(" · "))),
-    h("div", { class: "schips" }, ...microChips(sp.micro), sp.source === "ai" ? h("span", {}, "AI estimate") : sp.source === "label" ? h("span", {}, "From label") : null),
-    h("div", { class: "sact" },
-      h("button", { type: "button", class: "btn soft", onclick: () => sEdit(sp) }, "Edit"),
-      h("button", { type: "button", class: "btn alt", onclick: () => sPause(sp) }, sp.active === false ? "Resume" : "Pause"),
-      h("button", { type: "button", class: "btn alt", onclick: () => sDelete(sp) }, "Remove")))) : [h("p", { class: "mute", style: "margin:0" }, "Nothing yet. Add your first supplement below.")]));
+  if (S.suppReady === false) return $("sRegList").replaceChildren(h("p", { class: "card", style: "margin:0" }, "Supplements need the Brimly setup file. Run it once in the Supabase SQL Editor, then reopen Brimly."));
+  const on = supDoses(), off = S.supps.filter(x => x.active === false), row = (sp, sub) => h("button", { type: "button", class: "suprow", onclick: () => seOpen(sp) }, h("span", { style: "flex:1;min-width:0" }, h("div", { class: "snm" }, sp.name), h("div", { class: "sds" }, sub)), h("span", { class: "serow", "aria-hidden": "true" }, "›"));
+  $("sRegList").replaceChildren(...(S.supps.length ? [
+    ...SLOTS.map(([k, label, , meals]) => { const xs = on.filter(d => d.slot === k); return xs.length ? h("section", { class: "card seslot" }, h("div", { class: "sehead" }, h("b", {}, label), h("span", { class: "mute" }, `After ${meals}`)), ...xs.map(d => row(d.sp, doseText(d.plan, d.n)))) : null; }),
+    off.length ? h("section", { class: "card seslot" }, h("div", { class: "sehead" }, h("b", {}, "Paused")), ...off.map(sp => row(sp, "Tap to resume"))) : null].filter(Boolean)
+    : [h("p", { class: "mute", style: "margin:0" }, "Nothing here yet. Add what you take, and Brimly reminds you after the right meal.")]));
 }
-function sEdit(sp) {
-  SEDIT = sp; SSRC = sp.source || "manual";
-  $("sName").value = sp.name; $("sDose").value = sp.dose || ""; $("sTime").value = SUP_TIMES.includes(sp.timing) ? sp.timing : "Any time";
-  sGridBuild(sp.micro || {}); $("sAmtBox").open = true; $("sNote").hidden = true;
-  $("sFormTitle").textContent = `Edit ${sp.name}`; $("sSave").textContent = "Save changes"; $("sCancel").textContent = "Cancel"; sStep(true);
-  $("sForm").scrollIntoView({ behavior: "smooth", block: "start" });
+/* Add or change one supplement. Only asks about that supplement: form, amount, what it's mixed in, and when. */
+let SE = null, seScan = null;
+const SE_COMMON = { Multivitamin: null, Magnesium: ["pill", 200, "mg", "bed"], "Vitamin D3": ["pill", 50, "mcg", "noon"], "Fish oil": ["pill", 1000, "mg", "noon", { omega3: 300 }], Creatine: ["powder", 5, "g", "am"], Calcium: ["pill", 500, "mg", "am", null, "din"], Zinc: ["pill", 15, "mg", "din"], Iron: ["pill", 18, "mg", "am"], "Vitamin C": ["pill", 500, "mg", "am"], "Vitamin B12": ["pill", 500, "mcg", "am"], Probiotic: ["pill", null, "mg", "am"], Collagen: ["powder", 10, "g", "am"], "Pre-workout": ["powder", null, "g", "noon", { caffeine: 200 }] };
+const seStop = async () => { const sc = seScan; seScan = null; if (!sc) return; const tr = [...document.querySelectorAll("#seReader video")].flatMap(v => v.srcObject?.getTracks?.() || []); try { await sc.stop(); } catch {} try { sc.clear(); } catch {} tr.forEach(t => t.stop()); };
+function seOpen(sp) { SE = sp ? { sp, name: sp.name, source: sp.source, plan: structuredClone(planOf(sp)) } : null; openSheet("supEd"); sp ? seEdit() : seAdd(); }
+$("sAddBtn").onclick = () => seOpen(null);
+const seMsg = t => { const m = $("seMsg"); if (m) m.textContent = t || ""; };
+const seHead = (title, back) => { $("seTitle").textContent = title; $("seBack").hidden = !back; $("seBack").onclick = () => { seStop(); back?.(); }; $("supEd").querySelector(".panel").scrollTop = 0; };
+function seAdd() {
+  seStop(); SE = null; seHead("Add a supplement");
+  const inp = h("input", { type: "text", placeholder: "Or type its name", "aria-label": "Supplement name", autocomplete: "off", enterkeyhint: "search", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); go(); } } }), go = () => { const v = inp.value.trim(); if (!v) return seMsg("Type a name first."); const c = Object.keys(SE_COMMON).find(k => k.toLowerCase() === v.toLowerCase()); c ? sePick(c) : seLook({ name: v }, v); };
+  const file = h("input", { type: "file", accept: "image/*", capture: "environment", hidden: true, onchange: async () => { const f = file.files?.[0]; if (f) seLook({ image: await shrinkPhoto(f), media: "image/jpeg" }, "Reading the label"); } });
+  $("seBody").replaceChildren(h("button", { type: "button", class: "btn", onclick: seScanOpen }, "Scan the barcode"), h("div", { class: "row", style: "gap:8px" }, inp, h("button", { type: "button", class: "btn alt", style: "flex:none", onclick: go }, "Next")),
+    h("p", { class: "semsg", id: "seMsg", role: "status" }), h("div", { class: "seq" }, "Common ones"), h("div", { class: "seopts" }, ...Object.keys(SE_COMMON).map(n => h("button", { type: "button", onclick: () => sePick(n) }, n))),
+    h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => file.click() }, "Take a photo of the label instead"), file);
 }
-$("sCancel").onclick = sFormReset;
-$("sSave").onclick = async () => {
-  const name = $("sName").value.trim(); if (!name) return say("Give the supplement a name.");
-  const row = { name, dose: $("sDose").value.trim() || null, timing: $("sTime").value, micro: sMicro(), source: SSRC };
-  let r;
-  if (SEDIT) r = await write({ t: "supplements", op: "update", id: SEDIT.id, row });
-  else r = await write({ t: "supplements", op: "insert", row: { id: uuid(), user_id: S.uid, active: true, sort: S.supps.length, ...row } });
-  if (r.error) return fail("Couldn’t save", r.error);
-  try { localStorage.removeItem("brimly.supOff"); } catch {}
-  say(SEDIT ? "Saved. Days you already checked keep what you took then." : `${name} added. Check it off on Today.`);
-  sFormReset(); await loadSupps();
-};
-async function sPause(sp) { const r = await write({ t: "supplements", op: "update", id: sp.id, row: { active: sp.active === false } }); if (r.error) return fail("Couldn’t save", r.error); loadSupps(); }
-async function sDelete(sp) {
-  if (!confirm(`Remove ${sp.name} from your regimen? Days you already took it stay in your history.`)) return;
-  const r = await write({ t: "supplements", op: "delete", ids: [sp.id] }); if (r.error) return fail("Couldn’t remove", r.error);
-  if (SEDIT?.id === sp.id) sFormReset(); loadSupps();
+function sePick(n) {
+  const c = SE_COMMON[n]; if (!c) return seLook({ name: "Multivitamin, standard adult" }, n, n);
+  const [form, amt, unit, slot, per, slot2] = c, k = mainKey(n);
+  SE = { name: n, source: "manual", plan: { form, amt, unit, per: per || (k && amt ? { [k]: toKeyUnit(k, amt, unit) } : {}), when: { [slot]: 1, ...(slot2 ? { [slot2]: 1 } : {}) }, mix: form === "powder" ? "water" : "dry", oz: 8, remind: true } }; seEdit();
 }
-async function sAsk(body, btn, busy) {
-  const keep = btn.textContent; btn.disabled = true; btn.textContent = busy; say(busy);
+// Name, label photo or barcode -> filled in. If nothing is found, the form opens with just the name.
+async function seLook(body, busy, keep) {
+  seHead("Add a supplement", seAdd); $("seBody").replaceChildren(h("p", { class: "mute", role: "status", style: "margin:0" }, body.name ? `Looking up ${keep || busy}…` : `${busy}…`));
   let data, error; try { ({ data, error } = await db.functions.invoke("food-search", { body: { supplement: body } })); } catch (e) { error = e; }
-  btn.disabled = false; btn.textContent = keep;
-  if (error) return fail("Couldn’t do that", error);
-  if (data?.error === "not_configured") return say("This needs the Anthropic key in Supabase (Edge Functions → Secrets → ANTHROPIC_API_KEY).");
-  if (data?.error) return say(data.error);
-  if (!data?.supplement) return say("Your deployed food-search is older than this app. Deploy the latest food-search.ts.");
-  const sp = data.supplement;
-  $("sName").value = sp.name || body.name || ""; $("sDose").value = sp.dose || "";
-  const tm = /magnesium|melatonin|ashwagandha|glycine|zma|sleep/i.test(sp.name || "") ? "Before bed" : /fish oil|omega|vitamin d|d3|multivitamin|vitamin k|coq10|curcumin|turmeric/i.test(sp.name || "") ? "With breakfast" : "Morning";
-  if (!SEDIT) $("sTime").value = tm;
-  sGridBuild(sp.micro || {}); $("sAmtBox").open = false; SSRC = sp.source; sStep(true);
-  $("sNote").hidden = false;
-  $("sNote").textContent = (sp.source === "label" ? "Read from the label. Pick when you take it, then add it." : "Typical amounts for this product, estimated by AI. Check the dose and when you take it, then add it. A label photo is exact.") + (sp.unsure ? ` Unsure: ${sp.unsure}` : "");
-  say();
+  if ($("supEd").hidden) return; const f = data?.supplement;
+  if (!f) {
+    if (body.name) { const k = mainKey(body.name); SE = { name: keep || body.name, source: "manual", note: "Couldn’t look this one up, so fill in what’s on the label.", plan: { form: guessForm(body.name), amt: null, unit: "mg", per: {}, when: { am: 1 }, mix: "water", oz: 8, remind: true } }; return seEdit(k); }
+    seAdd(); return seMsg(body.upc ? "That barcode isn’t in the label database yet. Type its name or take a photo of the label." : data?.error && data.error !== "not_configured" ? data.error : "Couldn’t read that. Try again, or type the name.");
+  }
+  const name = keep || f.name || body.name || "Supplement", sp = { name, dose: f.dose, micro: f.micro, timing: /magnesium|melatonin|ashwagandha|glycine|zma|sleep/i.test(name) ? "Before bed" : "Morning" }, p = planOf(sp);
+  if (f.form && FORMS[f.form]) p.form = f.form; if (p.form === "powder") p.mix = "water";
+  SE = { name, source: f.source, plan: p, note: f.source === "nih" ? "From the NIH supplement label database. Check it against your bottle." : f.source === "label" ? "Read from your label photo." : "Typical amounts, estimated by AI. Check them against your label." }; seEdit();
 }
-$("sAi").onclick = () => { const name = $("sAsk").value.trim(); if (!name) return say("Type what you take, like “Kirkland fish oil 1000 mg”."); sAsk({ name }, $("sAi"), "Looking it up…"); };
-$("sAsk").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); $("sAi").click(); } });
-$("sManual").onclick = () => { $("sName").value = $("sAsk").value.trim(); SSRC = "manual"; sGridBuild(); $("sAmtBox").open = true; $("sNote").hidden = true; sStep(true); $("sName").focus(); };
-$("sPhoto").onclick = () => $("sPhotoIn").click();
-$("sPhotoIn").onchange = async () => {
-  const file = $("sPhotoIn").files?.[0]; if (!file) return; $("sPhotoIn").value = "";
-  sAsk({ image: await shrinkPhoto(file), media: "image/jpeg" }, $("sPhoto").querySelector("span"), "Reading the label…");
-};
+async function seScanOpen() {
+  seHead("Scan the barcode", seAdd); $("seBody").replaceChildren(h("div", { id: "seReader" }), h("p", { class: "semsg", id: "seMsg", role: "status" }, "Hold the barcode steady in the frame."),
+    h("form", { class: "row", style: "gap:8px", onsubmit: e => { e.preventDefault(); hit(e.target.elements[0].value); } }, h("input", { inputmode: "numeric", placeholder: "Or type the number", "aria-label": "Barcode number" }), h("button", { class: "btn alt", style: "flex:none" }, "Look up")));
+  const hit = async t => { const c = String(t).replace(/\D/g, ""); if (!validBarcode(c)) return seMsg("That doesn’t look like a full barcode. Check the number."); await seStop(); seLook({ upc: c }, "Looking up the barcode"); };
+  if (typeof Html5Qrcode === "undefined") return seMsg("The camera scanner didn’t load. Type the number instead.");
+  const sc = seScan = new Html5Qrcode("seReader", { formatsToSupport: FORMATS(), verbose: false, useBarCodeDetectorIfSupported: true, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+  try { await sc.start({ facingMode: "environment" }, { fps: 20, disableFlip: true, qrbox: (w, hh) => ({ width: Math.floor(w * 0.9), height: Math.floor(Math.min(hh * 0.6, 200)) }) }, t => { if (seScan === sc && validBarcode(String(t).replace(/\D/g, ""))) hit(t); }, () => {}); if (seScan !== sc) { seScan = sc; seStop(); } }
+  catch { if (seScan === sc) seScan = null; seMsg("Couldn’t open the camera. Type the number instead."); }
+}
+function seEdit() {
+  const { plan: p, sp } = SE, k = mainKey(SE.name), keys = Object.keys(p.per || {}), solo = keys.every(x => x === k), many = keys.length > 2, u = FORMS[p.form], slots = SLOTS.filter(([s]) => p.when[s] > 0), n = slots.reduce((a, [s]) => a + p.when[s], 0);
+  seHead(sp ? "Edit supplement" : "Add a supplement", sp ? null : seAdd);
+  const again = f => (...a) => { f(...a); seEdit(); }, pick = (opts, on, set) => h("div", { class: "seopts" }, ...opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(on(v)), onclick: again(() => set(v)) }, l)));
+  const step = (label, val, down, up) => h("div", { class: "sestep" }, h("span", {}, label), h("button", { type: "button", "aria-label": `${label}: less`, onclick: again(down) }, "−"), h("b", {}, val), h("button", { type: "button", "aria-label": `${label}: more`, onclick: again(up) }, "+"));
+  const setAmt = (amt, unit) => { const old = p.amt, same = unit === p.unit; p.amt = amt > 0 ? amt : null; p.unit = unit; if (k && solo) p.per = amt > 0 ? { [k]: toKeyUnit(k, amt, unit) } : {}; else if (same && old > 0 && amt > 0) p.per = timesMap(p.per, amt / old); };
+  const units = ["mg", "mcg", "g", ...(["vit_d", "vit_a", "vit_e"].includes(k) ? ["IU"] : [])];
+  const warn = []; // this one plus everything else you take
+  const mine = timesMap(p.per, n), rest = addMicros(supDoses(S.supps.filter(x => x.active !== false && x.id !== sp?.id)).map(d => ({ micros: timesMap(d.plan.per, d.n) })));
+  for (const x in mine) { const L = SUP_UL[x], tot = mine[x] + num(rest[x]); if (L && tot > L[0]) warn.push(`${num(rest[x]) > 0 ? "With your other supplements, that’s" : "That’s"} ${fmt(Math.round(tot))} ${SUP_KEYS.find(y => y[0] === x)[2]} of ${SUP_KEYS.find(y => y[0] === x)[1].toLowerCase()} a day, above the ${fmt(L[0])} ${L[1]} upper limit for adults${L[3] || ""}. You can still save it.`); }
+  if (k === "calcium" && slots.some(([s]) => p.when[s] * num(p.per.calcium) > 500)) warn.push("Calcium absorbs best at 500 mg or less at a time.");
+  $("seBody").replaceChildren(...[
+    h("label", {}, "Supplement", h("input", { value: SE.name, onchange: again(e => { SE.name = e.target.value.trim() || SE.name; const nk = mainKey(SE.name); if (nk && !Object.keys(p.per).length && p.amt > 0) p.per = { [nk]: toKeyUnit(nk, p.amt, p.unit) }; }) })),
+    SE.note ? h("p", { class: "mute", style: "margin:0;font-size:14px" }, SE.note) : null,
+    h("div", { class: "seq" }, "Form"), pick(Object.keys(FORMS).map(x => [x, FORMS[x][0]]), v => v === p.form, v => { p.form = v; if (v === "powder" && p.mix === "dry") p.mix = "water"; }),
+    many ? null : h("div", { class: "seamt" }, h("label", { for: "seAmt" }, `Amount per ${u[1]}`), h("input", { id: "seAmt", type: "number", inputmode: "decimal", min: "0", step: "any", placeholder: "Optional", value: p.amt ?? "", onchange: again(e => setAmt(num(e.target.value), p.unit)) }), h("select", { "aria-label": "Unit", onchange: again(e => setAmt(num(p.amt), e.target.value)) }, ...[...new Set([...units, p.unit])].map(x => h("option", { value: x, ...(x === p.unit ? { selected: true } : {}) }, x)))),
+    keys.length && !solo ? h("details", { class: "sein" }, h("summary", {}, `What’s in one ${u[1]}: ${keys.slice(0, 2).map(x => (SUP_KEYS.find(y => y[0] === x) || [x, x])[1]).join(", ")}${keys.length > 2 ? ` and ${keys.length - 2} more` : ""}`),
+      h("div", { class: "sgrid", style: "margin-top:10px" }, ...keys.map(x => { const y = SUP_KEYS.find(z => z[0] === x) || [x, x, ""]; return h("label", {}, `${y[1]} (${y[2]})`, h("input", { type: "number", step: "any", min: "0", inputmode: "decimal", value: p.per[x], onchange: e => { p.per[x] = num(e.target.value); } })); }))) : null,
+    p.form === "powder" ? h("div", { class: "seq" }, "Mixed in") : null, p.form === "powder" ? pick(Object.keys(MIXES).map(x => [x, MIXES[x][0]]), v => v === p.mix, v => { p.mix = v; }) : null,
+    p.form === "powder" && !["dry", "shake"].includes(p.mix) ? step("How much?", volTxt(p.oz * ML_OZ), () => { p.oz = Math.max(4, p.oz - 4); }, () => { p.oz = Math.min(40, p.oz + 4); }) : null,
+    p.form === "powder" && p.mix !== "dry" ? h("p", { class: "mute", style: "margin:0;font-size:14px" }, p.mix === "water" ? "Counts toward your fluids when you check it off." : p.mix === "shake" ? "Nothing extra is added, so it isn’t counted twice." : `Checking it off also logs the ${MIXES[p.mix][0].toLowerCase()}, so its calories and fluids count.`) : null,
+    h("div", { class: "seq" }, "When do you take it?"), Object.assign(pick(SLOTS.map(([s, l]) => [s, l]), v => p.when[v] > 0, v => { p.when[v] > 0 ? delete p.when[v] : p.when[v] = 1; }), { className: "seopts sewhen" }),
+    ...slots.map(([s, l]) => step(l, `${p.when[s]} ${u[p.when[s] === 1 ? 1 : 2]}`, () => { p.when[s] = Math.max(0.5, p.when[s] <= 1 ? 0.5 : p.when[s] - 1); }, () => { p.when[s] = p.when[s] < 1 ? 1 : Math.min(12, p.when[s] + 1); })),
+    h("label", { class: "switch serem" }, h("span", {}, "Remind me", h("small", { class: "mute" }, `After that meal is logged, if it’s still unchecked.${remState().on ? "" : " Shows in Brimly; turn on phone reminders on the Supplements screen."}`)), h("input", { type: "checkbox", checked: p.remind !== false, onchange: e => { p.remind = e.target.checked; } }), h("span", { class: "tog", "aria-hidden": "true" })),
+    n && p.amt > 0 && !many ? h("p", { class: "sesum" }, `${fmt(r3(p.amt * n))} ${p.unit} a day${slots.length > 1 ? `, split over ${slots.length} times` : ""}.`) : null, ...warn.map(t => h("p", { class: "sesum sewarn" }, t)),
+    h("p", { class: "semsg", id: "seMsg", role: "status" }), h("button", { type: "button", class: "btn", id: "seSave", onclick: seSave }, sp ? "Save" : "Add it"),
+    sp ? h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn alt", onclick: async () => { const r = await write({ t: "supplements", op: "update", id: sp.id, row: { active: sp.active === false } }); if (r.error) return seMsg("Couldn’t save."); closeSheet("supEd"); loadSupps(); } }, sp.active === false ? "Resume" : "Pause"),
+      h("button", { type: "button", class: "btn alt", onclick: async () => { if (!confirm(`Remove ${sp.name}? Days you already took it stay in your history.`)) return; const r = await write({ t: "supplements", op: "delete", ids: [sp.id] }); if (r.error) return seMsg("Couldn’t remove it."); closeSheet("supEd"); loadSupps(); } }, "Remove")) : null].filter(Boolean));
+}
+async function seSave() {
+  const { plan: p, sp } = SE, first = SLOTS.find(([s]) => p.when[s] > 0); if (!first) return seMsg("Pick at least one time.");
+  p.per = timesMap(p.per, 1); const n = p.when[first[0]], btn = $("seSave"); btn.disabled = true;
+  // dose, timing and micro repeat the first dose for older copies of the app
+  const row = { name: SE.name, dose: doseText(p, n).replace(" · ", ", "), timing: NEW_TIME[first[0]], micro: timesMap(p.per, n), source: SE.source || "manual", plan: p };
+  const r = sp ? await write({ t: "supplements", op: "update", id: sp.id, row }) : await write({ t: "supplements", op: "insert", row: { id: uuid(), user_id: S.uid, active: true, sort: S.supps.length, ...row } });
+  btn.disabled = false; if (r.error) return seMsg(/plan/.test(r.error.message || "") ? "Run the Brimly setup (version 17) in Supabase first." : `Couldn’t save: ${r.error.message || "try again"}`);
+  closeSheet("supEd"); await loadSupps(); say(sp ? `${SE.name} updated. Days you already checked stay as they were.` : `${SE.name} added.`);
+}
 
-/* ---------- Bedtime reminder (setup14.sql): web push from your Supabase at your usual bedtime ---------- */
+/* ---------- Supplement reminders: web push from your Supabase, after each meal is logged or at its latest time ---------- */
 const remState = () => { try { return { on: false, at: "22:00", ...JSON.parse(localStorage.getItem("brimly.rem") || "{}") }; } catch { return { on: false, at: "22:00" }; } };
 const remSave = v => { try { localStorage.setItem("brimly.rem", JSON.stringify(v)); } catch {} };
 const fmtTime = hm => { const [a, b] = String(hm).split(":").map(Number); return new Date(2000, 0, 1, a, b || 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const remTimes = () => ({ am: "10:00", noon: "14:00", din: "20:00", ...(remState().times || {}) });
 function remRender() {
-  const r = remState(); $("remAt").value = r.at;
-  $("remGo").textContent = r.on ? "Turn off" : "Turn on";
+  const r = remState(), t = remTimes(); $("remAt").value = r.at; $("remAm").value = t.am; $("remNoon").value = t.noon; $("remDin").value = t.din;
+  $("remGo").textContent = r.on ? "Turn reminders off" : "Turn reminders on";
   $("remTest").hidden = !r.on;
-  $("remMsg").textContent = r.on ? `On for this device: ${fmtTime(r.at)} every day, only if something’s unchecked.`
+  $("remMsg").textContent = r.on ? "On for this device."
     : !pushOK() ? (isIOS && !standalone() ? "On iPhone, reminders work from the Home Screen app: in Safari tap Share → Add to Home Screen, open Brimly from there, and turn this on." : "This browser can’t show reminders.")
     : "Off.";
 }
@@ -2518,7 +2584,7 @@ const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + 
 async function remPush(action, extra = {}) {
   let data, error; try { ({ data, error } = await db.functions.invoke("food-search", { body: { push: { action, ...extra } } })); } catch (e) { error = e; }
   if (error) return { error: error.message || "Couldn’t reach food-search." };
-  if (data?.error === "setup14" || data?.error === "setup") return { error: "Reminders need setup14.sql. Run it in the Supabase SQL Editor." };
+  if (data?.error === "setup14" || data?.error === "setup") return { error: "Reminders need the Brimly setup file. Run it in the Supabase SQL Editor." };
   return data || { error: "Your deployed food-search is older than this app." };
 }
 async function remTurnOn() {
@@ -2530,17 +2596,17 @@ async function remTurnOn() {
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) });
   const at = $("remAt").value || "22:00";
-  const r = await remPush("save", { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, at, enabled: true });
+  const r = await remPush("save", { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, at, times: remTimes(), enabled: true });
   if (r.error) return say(r.error);
-  remSave({ on: true, at, endpoint: sub.endpoint }); remRender(); renderSupps(); say(`Reminder set for ${fmtTime(at)}.`);
+  remSave({ ...remState(), on: true, at, endpoint: sub.endpoint }); remRender(); renderSupps(); say("Reminders are on.");
 }
 async function remTurnOff() {
   const r = remState(); remSave({ ...r, on: false }); remRender(); renderSupps();
   if (r.endpoint) await remPush("off", { endpoint: r.endpoint });
-  say("Reminder off on this device.");
+  say("Reminders are off on this device.");
 }
 $("remGo").onclick = () => remState().on ? remTurnOff() : remTurnOn();
-$("remAt").onchange = () => { const r = remState(); remSave({ ...r, at: $("remAt").value || "22:00" }); if (r.on) remTurnOn(); else remRender(); };
+["remAm", "remNoon", "remDin", "remAt"].forEach(id => $(id).onchange = () => { const r = remState(); remSave({ ...r, at: $("remAt").value || "22:00", times: { am: $("remAm").value || "10:00", noon: $("remNoon").value || "14:00", din: $("remDin").value || "20:00" } }); if (r.on) remTurnOn(); else remRender(); });
 $("remTest").onclick = async () => { const r = await remPush("test"); say(r.error || (r.ok ? "Test sent. It should arrive in a few seconds." : "Couldn’t send. Turn the reminder off and on again.")); };
 navigator.serviceWorker?.addEventListener?.("message", ev => { if (ev.data?.open === "supps") { show("today"); renderSupps(); if (S.supps.length) openSheet("supSheet"); } });
 const OPEN_SUPPS = new URLSearchParams(location.search).has("supps");
@@ -2599,10 +2665,10 @@ function renderDaySummary(target = $("dsBody")) {
     fx.top ? h("div", { class: "mute", style: "font-size:13px" }, `Most from: ${fx.top}`) : null,
     num(t.potassium) > 0 && num(t.sodium) > 0 ? row("Sodium to potassium", `${Math.round(num(t.sodium) / num(t.potassium) * 10) / 10} : 1`, [num(t.sodium) / num(t.potassium) <= 1 ? "ok" : "hi", num(t.sodium) / num(t.potassium) <= 1 ? "good" : "aim ≤ 1"]) : null);
   // supplements
-  const reg = S.supps.filter(x => x.active !== false), taken = (S.dayRow?.supps || []);
+  const reg = supDoses(), taken = (S.dayRow?.supps || []);
   const sups = reg.length ? sec("Supplements", row("Taken", `${reg.filter(isTaken).length} of ${reg.length}`, [reg.every(isTaken) ? "ok" : "low", reg.every(isTaken) ? "all" : "missing"]),
-    taken.length ? h("div", { class: "mute", style: "font-size:13px" }, taken.map(x => x.name).join(", ")) : null,
-    reg.filter(x => !isTaken(x)).length ? h("div", { style: "font-size:13px" }, h("b", {}, "Not yet: "), reg.filter(x => !isTaken(x)).map(x => x.name).join(", ")) : null) : null;
+    taken.length ? h("div", { class: "mute", style: "font-size:13px" }, [...new Set(taken.map(x => x.name))].join(", ")) : null,
+    reg.filter(x => !isTaken(x)).length ? h("div", { style: "font-size:13px" }, h("b", {}, "Not yet: "), reg.filter(x => !isTaken(x)).map(x => `${x.name} (${SLOTS.find(s => s[0] === x.slot)[1].toLowerCase()})`).join(", ")) : null) : null;
   // weight, note, data quality
   const w = (S.weights || []).find(x => x.weighed_on === S.day);
   const est = e.filter(x => (x.micros?.est || []).length).length, pend = e.filter(needsFill).length;
@@ -3354,7 +3420,8 @@ async function runHealth() {
     row(data.fatsecret && data.fsTest?.search !== false, "fatsecret restaurants and brands", !data.fatsecret ? "FATSECRET_KEY and FATSECRET_SECRET not set yet."
       : !data.fsTest ? "Keys found. Deploy the latest food-search.ts to test them."
       : !data.fsTest.search ? `Keys found, but fatsecret said no (${data.fsTest.searchWhy}). Code 8 or 9 usually means FATSECRET_SECRET is the Client Secret instead of the Consumer Secret.`
-      : `Working: search${data.fsTest.barcode ? " and barcodes" : " (barcodes need Premier)"}.`));
+      : `Working: search${data.fsTest.barcode ? " and barcodes" : " (barcodes need Premier)"}.`),
+    row(!!data.suppTest?.barcode, "Supplement barcodes (NIH)", !data.suppTest ? "Deploy the latest food-search.ts to test this." : data.suppTest.barcode ? `Working. Test product: ${data.suppTest.name}.` : `Not working yet${data.suppTest.why ? ` (${data.suppTest.why})` : ""}. Typing a name and label photos still work.`));
 }
 $("hlRun").onclick = runHealth;
 /* ---------- Food library: build it once (owner). Resumable: each step imports 200 foods. ---------- */
@@ -3972,7 +4039,7 @@ $("pkQ").addEventListener("input", renderPick);
 $("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
 
 const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays(), loadSupps()])
-  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderBrimCard(); renderWeigh(); }, 1500)); // celebrations only for goals crossed after everything has loaded
+  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderBrimCard(); renderWeigh(); renderSupNow(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
@@ -4006,7 +4073,7 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-go]"
 
 /* ---------- sheets ---------- */
 function openSheet(id) { $(id).hidden = false; say(); }
-function closeSheet(id) { $(id).hidden = true; say(); }
+function closeSheet(id) { $(id).hidden = true; if (id === "supEd") seStop(); say(); }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("mousedown", e => { if (e.target === s) closeSheet(s.id); }));
 document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = [...document.querySelectorAll(".sheet:not([hidden])")].pop(); if (o) closeSheet(o.id); } });
@@ -4322,7 +4389,7 @@ function renderToday() {
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); renderWeigh(); checkGoals();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); renderWeigh(); renderSupNow(); checkGoals();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -4984,7 +5051,7 @@ $("scan").onclick = async () => {
   }
 };
 $("scanStop").onclick = () => stopScan();
-document.addEventListener("visibilitychange", () => { if (document.hidden) stopScan(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { stopScan(); seStop(); } });
 addEventListener("pagehide", stopScan);
 $("codeForm").onsubmit = async ev => { ev.preventDefault(); const c = $("code").value; await stopScan(false); $("code").value = ""; lookupBarcode(c); };
 async function shrink(file) {

@@ -1,6 +1,6 @@
 BRIMLY
 Food, hydration and lifting, all in one calm place.
-Brimly 2.0 · current build: 2026.12.21-51   |   food-search function: 2026.12.21-30   |   setup version: 15
+Brimly 2.0 · current build: 2026.12.22-66   |   food-search function: 2026.12.22-34   |   setup version: 17
 
 ==============================================================================
 CONTENTS
@@ -256,13 +256,27 @@ Onboarding (why it works this way)
   The first question ("new to this" or "tracked before") decides whether each
   screen explains itself. Answers feed the same calculator used in Targets, set
   vitamin targets by sex, show the chosen meals, set the bedtime used by the
-  reminder and review, and log a first weigh-in. Nothing in it is Pro-only.
+  reminder and review. A weight typed here is only used for the estimate; the
+  weight log holds real weigh-ins only. Nothing in it is Pro-only. A 10-second
+  tour follows, and Menu > Show me around replays it.
+
+Supplements
+  Each supplement has a form (pill, gummy, powder, liquid), an amount per pill
+  or scoop, and how many at each time: Morning, Noon, Dinner, Before Bed. Those
+  times belong to meals (Breakfast or AM Snack, Lunch, Dinner, Late Night
+  Snack). Reminders go out about 15 minutes after that meal's last item is
+  logged, or at a set latest time if it isn't logged; bedtime covers anything
+  still unchecked. A powder in water adds to fluids when checked; in milk or
+  juice it logs the drink too; both are undone when unchecked. Barcodes are
+  looked up in the NIH Dietary Supplement Label Database (public domain, no
+  key), with a typed name or a label photo as the fallback.
 
 Daily review
-  Offered, never required: after 7 PM once the day looks complete, or the next
-  morning. Brimly calculates energy balance against your estimated burn (from
-  the weight trend when there is enough data) and your goal pace; AI only
-  writes the sentences. Without AI it writes a plain version itself.
+  Offered, never required, once a day is 90% logged (80% for past days). Fixed
+  rules score it, so the same day always gets the same result: Excellent, Good,
+  Fair, Getting there or Tough day. The tone is encouragement, not judgement:
+  protein, fiber and calorie goals count as hit within 15%, hydration at 90%.
+  Excellent and Good days get a short celebration.
 
 Food library (why it exists)
   USDA's live search matches exact words, is limited to 1,000 calls an

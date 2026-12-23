@@ -10,6 +10,24 @@ notes, so a change may sit one build earlier or later than it actually
 shipped.
 
 ==============================================================================
+App 2026.12.21-52 to 2026.12.22-66   |   Function -31 to -34   |   Setup version 16 to 17
+  - Supplements rebuilt (-66): form, amount per pill or scoop, several times a
+    day, powders that count toward fluids, barcode scanning, and reminders that
+    follow your meals instead of one bedtime reminder. Editing one supplement
+    no longer shows a list of vitamins.
+  - Daily review rebuilt on fixed rules, with sweeteners shown as an estimate
+    at the bottom, easier scoring and celebrations for Excellent and Good days.
+  - Goals flip with sparks and a chime when hit; protein, fiber and calories
+    count within 15%, hydration at 90%.
+  - Your own vitamin and mineral targets. Caffeine and sweeteners card.
+  - Three strands logo with a once-a-day opening, and Brimlet the mascot (can
+    be turned off in Menu).
+  - Setup highlights answers and moves on by itself; 10-second tour; first-day
+    summary; weekly weigh-in reminder; only real weigh-ins are recorded.
+  - FatSecret restaurants and brands. Brimly now deploys straight to GitHub and
+    Supabase after a yes.
+
+==============================================================================
 BRIMLY 2.0  (build 2026.12.21-51)  ·  major release
   Daily review, onboarding for new accounts, editable fiber, and everything
   in builds -33 to -50 below. Needs Brimly setup version 15 and function -30.
