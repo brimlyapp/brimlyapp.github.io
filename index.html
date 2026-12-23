@@ -237,6 +237,9 @@ html.desk .prow.two{flex-wrap:nowrap}html.desk .prow.two .pmain{flex:1}
 
 #scanner{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);display:grid;gap:8px}
 #reader{width:100%;min-height:40px}
+#codeForm button{white-space:nowrap;flex:none}
+.camon{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:#060C13}.camon video{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.camon i{position:absolute;inset:18% 6%;border-radius:14px;border:2.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 400px rgba(6,12,19,.38)}
 #scanMsg{min-height:2.8em}
 
 .results{list-style:none;margin:0;padding:0}
@@ -1478,7 +1481,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.22-66";
+const APP_VERSION = "2026.12.23-67";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1935,9 +1938,9 @@ function renderBrimCard() {
   card.hidden = !show; if (!show) { brimKey = ""; return; }
   const hr = new Date().getHours(), last = (S.recent || []).reduce((a, r) => r.eaten_on < S.day && r.eaten_on > a ? r.eaten_on : a, ""), away = last && last <= addDays(S.day, -4);
   const [pose, title, sub] = away ? ["hello", "Good to see you.", "Today’s a fresh start."]
-    : hr >= 4 && hr < 11 ? ["sleepy", "Morning. What’s for breakfast?", "Log it and I’ll start filling up."]
-    : hr >= 11 && hr < 15 ? ["idle", "What’s for lunch?", "Log it and I’ll start filling up."]
-    : hr >= 15 && hr < 21 ? ["idle", "Nothing logged yet today.", "Add what you remember; close is good enough."]
+    : hr >= 4 && hr < 11 ? ["sleepy", "Good morning.", "Log whatever comes first, even just coffee. I’ll fill up as you go."]
+    : hr >= 11 && hr < 15 ? ["idle", "Ready when you are.", "Whenever you eat first today, log it and I’ll start filling up."]
+    : hr >= 15 && hr < 21 ? ["idle", "There’s still plenty of day.", "Log your next bite, or add what you remember. Close is good enough."]
     : ["sleepy", "Quiet day.", "Add anything you remember, or start fresh tomorrow."];
   const key = pose + title; if (key === brimKey && card.firstChild) return; brimKey = key;
   card.replaceChildren(brimlet(pose, 0.1, 74), h("div", {}, h("b", {}, title), h("span", { class: "mute" }, sub)));
@@ -2485,7 +2488,8 @@ function renderSuppScreen() {
 /* Add or change one supplement. Only asks about that supplement: form, amount, what it's mixed in, and when. */
 let SE = null, seScan = null;
 const SE_COMMON = { Multivitamin: null, Magnesium: ["pill", 200, "mg", "bed"], "Vitamin D3": ["pill", 50, "mcg", "noon"], "Fish oil": ["pill", 1000, "mg", "noon", { omega3: 300 }], Creatine: ["powder", 5, "g", "am"], Calcium: ["pill", 500, "mg", "am", null, "din"], Zinc: ["pill", 15, "mg", "din"], Iron: ["pill", 18, "mg", "am"], "Vitamin C": ["pill", 500, "mg", "am"], "Vitamin B12": ["pill", 500, "mcg", "am"], Probiotic: ["pill", null, "mg", "am"], Collagen: ["powder", 10, "g", "am"], "Pre-workout": ["powder", null, "g", "noon", { caffeine: 200 }] };
-const seStop = async () => { const sc = seScan; seScan = null; if (!sc) return; const tr = [...document.querySelectorAll("#seReader video")].flatMap(v => v.srcObject?.getTracks?.() || []); try { await sc.stop(); } catch {} try { sc.clear(); } catch {} tr.forEach(t => t.stop()); };
+let seId = 0;
+const seStop = () => { seId++; const stop = seScan; seScan = null; stop?.(); };
 function seOpen(sp) { SE = sp ? { sp, name: sp.name, source: sp.source, plan: structuredClone(planOf(sp)) } : null; openSheet("supEd"); sp ? seEdit() : seAdd(); }
 $("sAddBtn").onclick = () => seOpen(null);
 const seMsg = t => { const m = $("seMsg"); if (m) m.textContent = t || ""; };
@@ -2506,7 +2510,9 @@ function sePick(n) {
 // Name, label photo or barcode -> filled in. If nothing is found, the form opens with just the name.
 async function seLook(body, busy, keep) {
   seHead("Add a supplement", seAdd); $("seBody").replaceChildren(h("p", { class: "mute", role: "status", style: "margin:0" }, body.name ? `Looking up ${keep || busy}…` : `${busy}…`));
-  let data, error; try { ({ data, error } = await db.functions.invoke("food-search", { body: { supplement: body } })); } catch (e) { error = e; }
+  let data, error; const ask = (fn, b) => db.functions.invoke(fn, { body: b }).catch(e => ({ error: e }));
+  if (body.upc) ({ data, error } = await ask("supp-barcode", body));
+  if (!body.upc || error) ({ data, error } = await ask("food-search", { supplement: body }));
   if ($("supEd").hidden) return; const f = data?.supplement;
   if (!f) {
     if (body.name) { const k = mainKey(body.name); SE = { name: keep || body.name, source: "manual", note: "Couldn’t look this one up, so fill in what’s on the label.", plan: { form: guessForm(body.name), amt: null, unit: "mg", per: {}, when: { am: 1 }, mix: "water", oz: 8, remind: true } }; return seEdit(k); }
@@ -2517,13 +2523,13 @@ async function seLook(body, busy, keep) {
   SE = { name, source: f.source, plan: p, note: f.source === "nih" ? "From the NIH supplement label database. Check it against your bottle." : f.source === "label" ? "Read from your label photo." : "Typical amounts, estimated by AI. Check them against your label." }; seEdit();
 }
 async function seScanOpen() {
-  seHead("Scan the barcode", seAdd); $("seBody").replaceChildren(h("div", { id: "seReader" }), h("p", { class: "semsg", id: "seMsg", role: "status" }, "Hold the barcode steady in the frame."),
+  seHead("Scan the barcode", seAdd); $("seBody").replaceChildren(h("div", { id: "seReader" }), h("p", { class: "semsg", id: "seMsg", role: "status" }, SCAN_TIP),
     h("form", { class: "row", style: "gap:8px", onsubmit: e => { e.preventDefault(); hit(e.target.elements[0].value); } }, h("input", { inputmode: "numeric", placeholder: "Or type the number", "aria-label": "Barcode number" }), h("button", { class: "btn alt", style: "flex:none" }, "Look up")));
-  const hit = async t => { const c = String(t).replace(/\D/g, ""); if (!validBarcode(c)) return seMsg("That doesn’t look like a full barcode. Check the number."); await seStop(); seLook({ upc: c }, "Looking up the barcode"); };
-  if (typeof Html5Qrcode === "undefined") return seMsg("The camera scanner didn’t load. Type the number instead.");
-  const sc = seScan = new Html5Qrcode("seReader", { formatsToSupport: FORMATS(), verbose: false, useBarCodeDetectorIfSupported: true, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-  try { await sc.start({ facingMode: "environment" }, { fps: 20, disableFlip: true, qrbox: (w, hh) => ({ width: Math.floor(w * 0.9), height: Math.floor(Math.min(hh * 0.6, 200)) }) }, t => { if (seScan === sc && validBarcode(String(t).replace(/\D/g, ""))) hit(t); }, () => {}); if (seScan !== sc) { seScan = sc; seStop(); } }
-  catch { if (seScan === sc) seScan = null; seMsg("Couldn’t open the camera. Type the number instead."); }
+  const hit = t => { const c = String(t).replace(/\D/g, ""); if (!validBarcode(c)) return seMsg("That doesn’t look like a full barcode. Check the number."); seStop(); seLook({ upc: c }, "Got it. Looking up the bottle"); };
+  db.functions.invoke("supp-barcode", { body: { ping: 1 } }).catch(() => {}); // wake the lookup while the camera starts
+  const mine = ++seId;
+  try { const stop = await camScan($("seReader"), hit); if (mine !== seId) return stop(); seScan = stop; }
+  catch { if (mine === seId) seMsg("Couldn’t open the camera. Type the number instead."); }
 }
 function seEdit() {
   const { plan: p, sp } = SE, k = mainKey(SE.name), keys = Object.keys(p.per || {}), solo = keys.every(x => x === k), many = keys.length > 2, u = FORMS[p.form], slots = SLOTS.filter(([s]) => p.when[s] > 0), n = slots.reduce((a, [s]) => a + p.when[s], 0);
@@ -5019,36 +5025,57 @@ async function lookupBarcode(raw) {
 }
 const FORMATS = () => { const F = Html5QrcodeSupportedFormats; return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E]; };
 let scanner = null, scanId = 0;
-async function killScanner(sc) {
-  const tracks = [...document.querySelectorAll("#reader video")].flatMap(v => v.srcObject?.getTracks?.() || []);
-  try { if (sc) await sc.stop(); } catch {}
-  try { sc?.clear(); } catch {}
-  tracks.forEach(t => t.stop());
-  $("reader").replaceChildren();
+/* One live scanner for food and supplements. Reads with ZXing (WebAssembly, hosted with the app): it copes with curved, tilted and
+   blurry codes far better than the older html5-qrcode reader, which stays as the fallback and for photos. */
+let zxP = null;
+const loadZX = () => zxP ||= new Promise((ok, no) => { const t = document.createElement("script"); t.src = "zxing-3.1.9.js"; t.onload = ok; t.onerror = no; document.head.append(t); })
+  .then(async () => { await ZXingWASM.prepareZXingModule({ overrides: { locateFile: f => f.endsWith(".wasm") ? "zxing-3.1.9.wasm" : f }, fireImmediately: true }); return ZXingWASM; }).catch(e => { zxP = null; throw e; });
+setTimeout(() => { if (navigator.onLine && !navigator.connection?.saveData) loadZX().catch(() => {}); }, 6000); // ready before the first scan
+// Starts the camera in `box` and calls onCode(digits) once. Returns a stop function; throws if the camera can't start.
+async function camScan(box, onCode) {
+  let live = true, stream = null, old = null, last = "";
+  const stop = () => { live = false; stream?.getTracks().forEach(t => t.stop()); if (old) { const o = old, tr = [...box.querySelectorAll("video")].flatMap(v => v.srcObject?.getTracks?.() || []); old = null; o.stop().catch(() => {}).then(() => { try { o.clear(); } catch {} tr.forEach(t => t.stop()); }); } box.classList.remove("camon"); box.replaceChildren(); };
+  const got = t => { const c = String(t).replace(/\D/g, "").replace(/^0(\d{12})$/, "$1"); /* US codes stay 12 digits, as saved before */ if (!live || !validBarcode(c)) return; if (c.length === 8 && c !== last) { last = c; return; } stop(); try { navigator.vibrate?.(40); } catch {} onCode(c); }; // short codes have no check here, so they must read the same twice
+  const zx = loadZX().catch(() => null);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+    const track = stream.getVideoTracks()[0], cap = track.getCapabilities?.() || {}, more = {};
+    if (cap.focusMode?.includes?.("continuous")) more.focusMode = "continuous";
+    if (cap.zoom?.max > 1) more.zoom = Math.min(2, cap.zoom.max); // phones can't focus very close: zooming lets you hold it further away
+    if (Object.keys(more).length) await track.applyConstraints({ advanced: [more] }).catch(() => {});
+    const Z = await zx; if (!Z) throw new Error("reader");
+    const v = h("video", { playsinline: true, muted: true, autoplay: true }); v.muted = true; v.srcObject = stream; box.classList.add("camon"); box.replaceChildren(v, h("i", { "aria-hidden": "true" })); await v.play();
+    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+    (async () => { for (let n = 0; live; n++) { const t0 = performance.now(), W = v.videoWidth, H = v.videoHeight;
+      if (W && v.readyState > 1) { // the part you see: full width, 4:3. Every third look also tries a sideways code.
+        const seen = Math.min(H, W * 0.75), w = Math.min(W, H * 4 / 3), turn = n % 3 === 2, ch = Math.round(turn ? seen : seen * 0.7), k = Math.min(1, 1280 / w); c.width = Math.round(w * k); c.height = Math.round(ch * k);
+        g.drawImage(v, (W - w) / 2, (H - ch) / 2, w, ch, 0, 0, c.width, c.height);
+        try { const r = await Z.readBarcodes(g.getImageData(0, 0, c.width, c.height), { formats: ["EAN13", "EAN8", "UPCA", "UPCE"], tryHarder: true, tryRotate: turn, tryInvert: false, maxNumberOfSymbols: 1 }); if (r[0]?.text) got(r[0].text); } catch {}
+      }
+      await new Promise(r => setTimeout(r, Math.max(8, 45 - (performance.now() - t0)))); } })();
+  } catch (e) {
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    if (e?.message !== "reader" || typeof Html5Qrcode === "undefined") { stop(); throw e; }
+    old = new Html5Qrcode(box.id, { formatsToSupport: FORMATS(), verbose: false, useBarCodeDetectorIfSupported: true });
+    await old.start({ facingMode: "environment" }, { fps: 20, disableFlip: true, qrbox: (w, hh) => ({ width: Math.floor(w * 0.9), height: Math.floor(Math.min(hh * 0.6, 220)) }), videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } } }, got, () => {}).catch(err => { old = null; stop(); throw err; });
+  }
+  return stop;
 }
+const SCAN_TIP = "Hold it about a hand’s length away, so the barcode fills the frame.";
 async function stopScan(hide = true) {
-  scanId++; const sc = scanner; scanner = null; await killScanner(sc);
+  scanId++; const stop = scanner; scanner = null; stop?.();
   if (hide) { $("scanner").hidden = true; $("scanMsg").textContent = ""; $("notFoundBtn").hidden = true; }
 }
 $("scan").onclick = async () => {
   if (!$("scanner").hidden) return stopScan();
   $("scanner").hidden = false; $("notFoundBtn").hidden = true; say();
   db.functions.invoke("food-search", { body: { ping: 1 } }).catch(() => {}); // wake the lookup while the camera starts
-  if (typeof Html5Qrcode === "undefined") return say("The scanner didn’t load. Type the barcode below or take a photo instead.");
   const mine = ++scanId;
-  const sc = new Html5Qrcode("reader", { formatsToSupport: FORMATS(), verbose: false, useBarCodeDetectorIfSupported: true, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-  scanner = sc;
   try {
-    await sc.start({ facingMode: "environment" }, { fps: 20, disableFlip: true,
-      qrbox: (w, hh) => ({ width: Math.floor(w * 0.9), height: Math.floor(Math.min(hh * 0.6, 220)) }),
-      videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: "continuous" } },
-      async text => { const code = String(text).replace(/\D/g, ""); if (!validBarcode(code)) return; await stopScan(false); lookupBarcode(code); }, () => {});
-    if (mine !== scanId) return killScanner(sc);
-    say("Move closer until the barcode fills the frame, and hold steady.");
-  } catch (e) {
-    if (scanner === sc) scanner = null; await killScanner(sc);
-    say("Couldn’t start the camera (" + (e?.message || e) + "). Take a photo or type the number below.");
-  }
+    const stop = await camScan($("reader"), async code => { await stopScan(false); lookupBarcode(code); });
+    if (mine !== scanId) return stop();
+    scanner = stop; say(SCAN_TIP);
+  } catch (e) { if (mine === scanId) say("Couldn’t start the camera (" + (e?.message || e) + "). Take a photo or type the number below."); }
 };
 $("scanStop").onclick = () => stopScan();
 document.addEventListener("visibilitychange", () => { if (document.hidden) { stopScan(); seStop(); } });
