@@ -1,6 +1,6 @@
 BRIMLY
 Food, hydration and lifting, all in one calm place.
-Brimly 2.0 · current build: 2026.12.22-66   |   food-search function: 2026.12.22-34   |   setup version: 17
+Brimly 2.0 · current build: 2026.12.23-81   |   food-search function: 2026.12.22-34   |   setup version: 18
 
 ==============================================================================
 CONTENTS
@@ -216,7 +216,13 @@ Lifting
     effort and your last weigh-in.
 
 My foods and recipes
-  - Foods: add by hand or from a label, or save an unknown barcode.
+  - Foods: everything you scan and log is saved here, and your edited version
+    is used next time. A scan started from My Foods saves without logging.
+    You can also add by hand or from a photo of the label.
+  - Meals: group things you eat together and log them in one tap.
+  - Ideas: a read-only recipe library (table recipe_ideas). Nutrition is added
+    up from the USDA food library. To add a recipe, edit section 18 of
+    brimly-setup.sql and run it again; no app update is needed.
   - Recipes: search ingredients, add them by hand, or "Calculate with AI":
     paste the recipe as you'd write it and AI fills in every ingredient's
     nutrition, the number of servings and the serving size. Why AI here:

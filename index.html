@@ -600,8 +600,13 @@ html:not(.desk) .tcol.tright{gap:8px}
 .entry{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
 .emain{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;flex:1;min-width:0;text-align:left;padding:11px 0;border-radius:0}
 .del{width:36px;height:36px;border-radius:18px;background:var(--delbg);color:var(--err);display:flex;align-items:center;justify-content:center;flex:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);font-weight:500}
-#toast button{color:var(--lemon);font-weight:700;padding:6px 8px;height:auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:50;background:var(--solid);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);font-weight:500}
+.askbg{position:fixed;inset:var(--vt,0) 0 var(--vb,0);z-index:130;background:rgba(4,10,18,.62);display:grid;place-items:center;padding:20px;animation:askin .16s ease-out}
+.askbox{width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.askbox h2{font-size:19px;line-height:1.3;margin:0;overflow-wrap:anywhere}.askbox p{margin:-6px 0 0;color:var(--mute);line-height:1.45}.askbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.askbtns .btn{padding:8px 10px;height:auto;min-height:48px;line-height:1.2}
+.btn.askred{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+html:has(.askbg){overflow:hidden}@keyframes askin{from{opacity:0}}@media (prefers-reduced-motion:reduce){.askbg{animation:none}}
+#toast button{color:var(--green);font-weight:700;padding:6px 8px;height:auto}
 .entry .nm{font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .entry .sub{font-size:13px;color:var(--mute)}
 .entry .mac{display:flex;gap:12px;font-size:13px;color:var(--mute);margin-top:2px}
@@ -1545,7 +1550,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-80";
+const APP_VERSION = "2026.12.23-81";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2619,7 +2624,7 @@ function seEdit() {
     n && p.amt > 0 && !many ? h("p", { class: "sesum" }, `${fmt(r3(p.amt * n))} ${p.unit} a day${slots.length > 1 ? `, split over ${slots.length} times` : ""}.`) : null, ...warn.map(t => h("p", { class: "sesum sewarn" }, t)),
     h("p", { class: "semsg", id: "seMsg", role: "status" }), h("button", { type: "button", class: "btn", id: "seSave", onclick: seSave }, sp ? "Save" : "Add it"),
     sp ? h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn alt", onclick: async () => { const r = await write({ t: "supplements", op: "update", id: sp.id, row: { active: sp.active === false } }); if (r.error) return seMsg("Couldn’t save."); closeSheet("supEd"); loadSupps(); } }, sp.active === false ? "Resume" : "Pause"),
-      h("button", { type: "button", class: "btn alt", onclick: async () => { if (!confirm(`Remove ${sp.name}? Days you already took it stay in your history.`)) return; const r = await write({ t: "supplements", op: "delete", ids: [sp.id] }); if (r.error) return seMsg("Couldn’t remove it."); closeSheet("supEd"); loadSupps(); } }, "Remove")) : null].filter(Boolean));
+      h("button", { type: "button", class: "btn alt", onclick: async () => { if (!await askOk(`Remove ${sp.name}? Days you already took it stay in your history.`, "Remove", true)) return; const r = await write({ t: "supplements", op: "delete", ids: [sp.id] }); if (r.error) return seMsg("Couldn’t remove it."); closeSheet("supEd"); loadSupps(); } }, "Remove")) : null].filter(Boolean));
 }
 async function seSave() {
   const { plan: p, sp } = SE, first = SLOTS.find(([s]) => p.when[s] > 0); if (!first) return seMsg("Pick at least one time.");
@@ -3450,7 +3455,7 @@ async function logSavedMeal(sm) {
   });
 }
 async function deleteSavedMeal(sm) {
-  if (!confirm(`Delete the saved meal “${sm.name}”? Items you already logged stay.`)) return;
+  if (!await askOk(`Delete the saved meal “${sm.name}”? Items you already logged stay.`, "Delete", true)) return;
   const { error } = await db.from("saved_meals").delete().eq("id", sm.id); if (error) return fail("Couldn’t delete", error);
   closeSheet("mealSheet"); loadSavedMeals();
 }
@@ -3542,7 +3547,7 @@ async function libStatusShow() {
 $("libGo").onclick = async () => {
   if (LIB_RUN) { LIB_RUN = false; return; }
   const st = await libStatusShow(); if (st.error || st.setup === false) return;
-  if (st.done && !confirm("Re-import every food from USDA? Takes a few minutes. Your food log isn’t touched.")) return;
+  if (st.done && !await askOk("Re-import every food from USDA? Takes a few minutes. Your food log isn’t touched.", "Re-import")) return;
   if (st.done) { const r = await inv("lib_reset"); if (r.error) return say(r.error); }
   LIB_RUN = true; $("libGo").textContent = "Pause"; $("libBarWrap").hidden = false;
   const EST = 13500; let added = st.done ? 0 : st.total || 0;
@@ -3775,7 +3780,7 @@ function renderLiftHome() {
     const open = S.L.open.has(s.id), byEx = {};
     st.forEach(x => (byEx[x.ex_name] ||= []).push(x));
     const cd = s.choices?.cardio, line = cd ? `${shortDate(s.day)} · ${cardioLine(cd)}` : `${shortDate(s.day)} · ${st.length} sets${mins ? ` · ${mins} min` : ""}`;
-    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!confirm(`Delete ${s.day_name} on ${shortDate(s.day)}?`)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this cardio" : "Delete this workout");
+    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Delete ${s.day_name} on ${shortDate(s.day)}?`, "Delete", true)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this cardio" : "Delete this workout");
     return h("div", { class: "lhist" + (cd ? " cardio" : "") }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
       h("span", {}, h("b", {}, s.day_name), h("small", {}, line)), h("span", { class: "nchev", "aria-hidden": "true" })),
       ...(open ? [...(cd ? [h("div", { class: "lhx" }, h("span", {}, "Effort"), h("small", {}, cd.intensity || ""))] : []), ...Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, xs.sort((a, b) => a.set_no - b.set_no).map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")))),
@@ -3916,16 +3921,16 @@ $("stForm").onsubmit = async e => {
   await loadLift();
 };
 $("stDel").onclick = async () => { const x = SET.existing; SET.saved = true; closeSheet("setSheet"); await write({ t: "lift_sets", op: "delete", ids: [x.id] }); await loadLift(); };
-function editNote(exId, cur) {
-  const v = prompt(`Machine note for ${exById(exId).name} (seat, pin, grip…):`, cur || ""); if (v === null) return;
+async function editNote(exId, cur) {
+  const v = await askText(`Machine note for ${exById(exId).name}? Seat, pin, grip or anything else to remember.`, cur || ""); if (v === null) return;
   const plan = structuredClone(LP()); plan.notes = { ...(plan.notes || {}), [exId]: v.trim() }; if (!v.trim()) delete plan.notes[exId];
   savePlan(plan).then(renderWork);
 }
 $("lwFinish").onclick = async () => {
   const act = S.L.active, d = LP().days.find(x => x.key === act.day_key), sets = setsOf(act.id);
   const planned = (d?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), left = Math.max(0, planned - sets.filter(x => !(d.items.find(s => s.id === x.slot_id)?.optional)).length);
-  if (!sets.length && !confirm("No sets logged. End this workout without saving it?")) return;
-  if (sets.length && left && !confirm(`${left} planned ${left === 1 ? "set isn’t" : "sets aren’t"} logged. Finish anyway?`)) return;
+  if (!sets.length && !await askOk("No sets logged. End this workout without saving it?", "End workout", true)) return;
+  if (sets.length && left && !await askOk(`${left} planned ${left === 1 ? "set isn’t" : "sets aren’t"} logged. Finish anyway?`, "Finish")) return;
   if (!sets.length) { await write({ t: "lift_sessions", op: "delete", ids: [act.id] }); stopRest(); S.L.view = "home"; return loadLift(); }
   await write({ t: "lift_sessions", op: "update", id: act.id, row: { status: "done", finished_at: new Date().toISOString() } });
   stopRest(); releaseWake();
@@ -4056,7 +4061,7 @@ function renderLiftPlan() {
     h("section", { class: "card" }, h("p", { class: "lsec", style: "margin:0" }, "Your plan"), h("div", { class: "lhname" }, TEMPLATES[plan.split]?.name || "Custom"), h("p", { class: "lhmeta" }, `${G ? G[1] : "Custom goal"} · ${plan.days.length} ${plan.days.length === 1 ? "day" : "days"}`),
       ...plan.days.map(d => h("div", { class: "lpday" }, h("b", {}, d.name), h("small", {}, d.items.map(s => exById(s.ex).name.replace(/ \(.*\)$/, "") + (s.optional ? " (optional)" : "")).join(" · "))))),
     h("button", { type: "button", class: "btn", onclick: () => { S.L.wiz = { step: 3, plan: structuredClone(plan), edit: true, di: 0 }; renderLiftPlan(); scrollTo(0, 0); } }, "Change days and exercises"),
-    h("button", { type: "button", class: "btn alt", onclick: () => { if (confirm("Start the setup over (goal, split, exercises)? Your logged workouts and machine notes stay.")) startWizard(); } }, "Start setup over"),
+    h("button", { type: "button", class: "btn alt", onclick: async () => { if (await askOk("Start the setup over (goal, split, exercises)? Your logged workouts and machine notes stay.", "Start over")) startWizard(); } }, "Start setup over"),
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Setup is done once. Changes here apply to your next workout; finished workouts keep what you logged."));
 }
 function renderWizard() {
@@ -4077,10 +4082,10 @@ function renderWizard() {
     const P = W.plan, D = P.days[W.di] || P.days[0];
     kids = [...head(W.edit ? "Your days and exercises" : "Pick your exercises", "Tap an exercise to change sets, reps, rest, or add a machine it can swap with."),
       h("div", { class: "wdays", role: "group", "aria-label": "Day" }, ...P.days.map((d, i) => h("button", { type: "button", "aria-pressed": i === W.di, onclick: () => { W.di = i; renderWizard(); } }, d.name)),
-        h("button", { type: "button", class: "wadd", onclick: () => { const n = prompt("Name the new day (for example “Arms”):", `Day ${P.days.length + 1}`); if (!n) return; P.days.push({ key: "d" + Date.now().toString(36), name: n.trim(), items: [] }); W.di = P.days.length - 1; renderWizard(); } }, "+ Day")),
+        h("button", { type: "button", class: "wadd", onclick: async () => { const n = await askText("What’s the new day called? For example, Arms.", `Day ${P.days.length + 1}`); if (!n?.trim()) return; P.days.push({ key: "d" + Date.now().toString(36), name: n.trim(), items: [] }); W.di = P.days.length - 1; renderWizard(); } }, "+ Day")),
       h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, D.name),
-        h("span", {}, h("button", { type: "button", class: "xadd", onclick: () => { const n = prompt("Rename this day:", D.name); if (n) { D.name = n.trim(); renderWizard(); } } }, "Rename"),
-          P.days.length > 1 ? h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: () => { if (confirm(`Remove ${D.name} from your plan?`)) { P.days.splice(W.di, 1); W.di = 0; renderWizard(); } } }, "Remove day") : null)),
+        h("span", {}, h("button", { type: "button", class: "xadd", onclick: async () => { const n = await askText("Rename this day", D.name); if (n?.trim()) { D.name = n.trim(); renderWizard(); } } }, "Rename"),
+          P.days.length > 1 ? h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (await askOk(`Remove ${D.name} from your plan?`, "Remove", true)) { P.days.splice(W.di, 1); W.di = 0; renderWizard(); } } }, "Remove day") : null)),
       h("div", { class: "stack", style: "gap:8px" }, ...(D.items.length ? D.items.map((s, i) => h("div", { class: "witem" + (s.optional ? " opt" : "") },
         h("button", { type: "button", class: "wi", onclick: () => openSlot(D, i) }, h("b", {}, exById(s.ex).name + (s.alt?.length ? ` or ${s.alt.map(a => exById(a).name).join(" or ")}` : "")),
           h("small", {}, `${s.sets} × ${s.rmin === s.rmax ? s.rmin : `${s.rmin}–${s.rmax}`} · ${s.rir} RIR · rest ${fmtRest(s.rest)}${s.optional ? " · optional" : ""}`)),
@@ -4129,9 +4134,9 @@ function renderPick() {
   const q = $("pkQ").value.trim().toLowerCase(), all = [...EX_LIB, ...(S.L.wiz?.plan?.custom || LP()?.custom || [])].filter(e => !q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q));
   const groups = [...MUSCLES, "Other"].map(m => [m, all.filter(e => e.muscle === m)]).filter(([, l]) => l.length);
   $("pkList").replaceChildren(...groups.flatMap(([m, l]) => [h("div", { class: "nhead" }, m), ...l.map(e => h("button", { type: "button", class: "item", onclick: () => { closeSheet("pickSheet"); PICK.cb(e.id); } }, h("span", {}, e.name), h("small", { class: "mute" }, `rest ${fmtRest(e.rest)}`)))]),
-    h("button", { type: "button", class: "btn soft", onclick: () => {
-      const name = ($("pkQ").value.trim() || prompt("Exercise name:") || "").trim(); if (!name) return;
-      const muscle = prompt("Which muscle? (Chest, Shoulders, Triceps, Back, Traps, Biceps, Legs, Calves, Abs)", "Chest") || "Other";
+    h("button", { type: "button", class: "btn soft", onclick: async () => {
+      const name = ($("pkQ").value.trim() || await askText("What’s the exercise called?") || "").trim(); if (!name) return;
+      const muscle = await askPick("Which muscle does it work?", [...MUSCLES, "Other"]); if (!muscle) return;
       const rest = /press|row|pulldown|squat|deadlift|lunge/i.test(name) ? 150 : 100;
       const ex = { id: "c_" + Date.now().toString(36), name, muscle: MUSCLES.find(m => m.toLowerCase() === muscle.trim().toLowerCase()) || "Other", rest };
       const P = S.L.wiz?.plan || LP(); (P.custom ||= []).push(ex); closeSheet("pickSheet"); PICK.cb(ex.id);
@@ -4178,6 +4183,32 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-go]"
 /* ---------- sheets ---------- */
 function openSheet(id) { $(id).hidden = false; say(); }
 function closeSheet(id) { $(id).hidden = true; if (id === "supEd") seStop(); if (id === "revSheet" && S.revBack) { S.revBack = false; goDay(todayStr()); } say(); }
+// Questions and warnings in the app's own look, in place of the browser's boxes. "Remove X? It stays in your history." shows the question big and the rest below.
+// askOk() gives true or false; askText() the text, or null if cancelled; askPick() one of the options, or null.
+function askBox(msg, build, danger) {
+  return new Promise(res => {
+    const m = String(msg).match(/^(.*?\?)\s+(.+)$/s) || (x => x && [0, x[2], x[1]])(String(msg).match(/^(.*[.!])\s+([^.!]*\?)$/s)), was = document.activeElement;
+    const done = v => { if (!el.isConnected) return; el.remove(); removeEventListener("keydown", key, true); try { was?.focus?.({ preventScroll: true }); } catch {} res(v); };
+    const el = h("div", { class: "askbg", onclick: e => { if (e.target === el) done(null); } }, h("form", { class: "askbox", role: danger ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": "askT", onsubmit: e => e.preventDefault() }, h("h2", { id: "askT" }, m ? m[1] : msg), m ? h("p", {}, m[2]) : null, ...build(done)));
+    const key = e => { // stays inside the box; nothing underneath reacts
+      e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); return done(null); }
+      if (e.key === "Enter" && e.target.matches?.(".askbox input")) { e.preventDefault(); return el.querySelector("[data-ok]").click(); }
+      if (e.key === "Tab") { const f = [...el.querySelectorAll("button,input")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    };
+    document.body.append(el); addEventListener("keydown", key, true); (el.querySelector("[data-first]") || el.querySelector("button")).focus({ preventScroll: true }); el.querySelector("input")?.select();
+  });
+}
+const askBtns = (done, ok, go, danger) => h("div", { class: "askbtns" }, h("button", { type: "button", class: "btn alt", onclick: () => done(null), ...(danger ? { "data-first": "1" } : {}) }, "Cancel"), h("button", { type: "button", class: danger ? "btn askred" : "btn", onclick: go, ...(danger ? {} : { "data-ok": "1" }) }, ok));
+const askOk = (msg, ok = "OK", danger = false) => askBox(msg, done => [askBtns(done, ok, () => done(true), danger)], danger).then(v => v === true);
+const askText = (msg, val = "", ok = "Save", mode = "text") => askBox(msg, done => { const i = h("input", { type: "text", inputmode: mode, value: String(val), "aria-labelledby": "askT", "data-first": "1", autocomplete: "off" }); i.value = String(val); return [i, askBtns(done, ok, () => done(i.value))]; });
+const askPick = (msg, opts) => askBox(msg, done => [h("div", { class: "chipwrap" }, ...opts.map(o => h("button", { type: "button", class: "chip", onclick: () => done(o) }, o))), h("button", { type: "button", class: "btn alt", onclick: () => done(null) }, "Cancel")]);
+// Missing or out-of-range fields: said in the form's own message line, instead of the browser's bubble.
+let badT = 0;
+document.addEventListener("invalid", e => {
+  e.preventDefault(); if (Date.now() - badT < 300) return; badT = Date.now(); // only the first one
+  const f = e.target, n = ([...(f.closest("label")?.childNodes || [])].find(x => x.nodeType === 3)?.textContent || f.getAttribute("aria-label") || "this field").trim(), v = f.validity; f.focus();
+  say(v.valueMissing ? `Fill in ${n === "this field" ? n : `“${n}”`} first.` : v.rangeUnderflow ? `“${n}” should be ${f.min} or more.` : v.rangeOverflow ? `“${n}” should be ${f.max} or less.` : v.tooShort ? `“${n}” needs at least ${f.minLength} characters.` : v.typeMismatch && f.type === "email" ? "That doesn’t look like a full email address." : `Check “${n}”.`);
+}, true);
 // Closing a recipe or meal with unsaved changes takes a second tap, so a stray one can't lose the work.
 const DIRTY = { recipeSheet: () => [R, recipeSig()], mealSheet: () => [MB, mealSig()] };
 function askClose(id) {
@@ -5434,7 +5465,7 @@ $("foodForm").onsubmit = async ev => {
   if (foodThen === "log" && saved) { foodThen = null; pickFood(customToFood(saved)); }
 };
 $("fDelete").onclick = async () => {
-  if (!confirm("Delete this food? Entries you already logged are not affected.")) return;
+  if (!await askOk("Delete this food? Entries you already logged are not affected.", "Delete", true)) return;
   const { error } = await db.from("foods").delete().eq("id", $("foodForm").dataset.id);
   if (error) return fail("Couldn’t delete", error);
   closeSheet("foodSheet"); loadFoods();
@@ -5500,7 +5531,7 @@ $("recipeForm").onsubmit = async ev => {
   closeSheet("recipeSheet"); await loadRecipes(); say("Saved.");
 };
 $("rDelete").onclick = async () => {
-  if (!confirm("Delete this recipe? Entries you already logged are not affected.")) return;
+  if (!await askOk("Delete this recipe? Entries you already logged are not affected.", "Delete", true)) return;
   const { error } = await db.from("recipes").delete().eq("id", R.id);
   if (error) return fail("Couldn’t delete", error);
   closeSheet("recipeSheet"); loadRecipes();
@@ -5942,7 +5973,7 @@ function renderWeight() {
   }) : [h("li", {}, h("span", { class: "mute" }, "No weights yet."))]));
 }
 async function delWeight(w) {
-  if (!confirm("Delete this weight?")) return;
+  if (!await askOk("Delete this weight?", "Delete", true)) return;
   if (String(w.id).startsWith("q-")) return say("This weight is still waiting to sync. Delete it once you’re back online.");
   const { error } = await write({ t: "weights", op: "delete", ids: [w.id] });
   if (error) return fail("Couldn’t delete", error);
@@ -6110,8 +6141,8 @@ $("menuBox").replaceChildren(
     mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); renderSupNow(); renderWeigh(); renderRevPrompt(); renderWeekBanner(); say(e.target.checked ? "Brimlet is back. He’ll bring your reminders and cheer you on." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on My Day each day." : "Daily tips are off."); })),
-  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
-    if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
+  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: async () => {
+    if (Q.length && !await askOk(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`, "Sign out")) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
   } })),
   grp("Beta features", mswitch("lift", h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
@@ -6137,9 +6168,9 @@ function tWaterHint() {
 function openFluids() { renderFluids(); openSheet("fluSheet"); }
 $("fluCard").addEventListener("click", ev => { if (ev.target.closest("[data-water]")) return; openFluids(); });
 $("wGoalBtn").onclick = null;
-function askFluidGoal() {
+async function askFluidGoal() {
   const met = UNITS === "metric";
-  const v = prompt(met ? "Daily fluid goal in liters, from all drinks (about 2.7 L for women and 3.7 L for men in total, a fifth of it from food; more when active):" : "Daily fluid goal in fluid ounces, from all drinks (64 oz is 8 cups; many active adults aim for 80–120):", met ? Math.round(WATER_GOAL * ML_OZ / 100) / 10 : WATER_GOAL);
+  const v = await askText(met ? "What’s your daily fluid goal, in liters? Count all drinks. About 2.7 L for women and 3.7 L for men in total, a fifth of it from food; more when active." : "What’s your daily fluid goal, in ounces? Count all drinks. 64 oz is 8 cups; many active adults aim for 80–120.", met ? Math.round(WATER_GOAL * ML_OZ / 100) / 10 : WATER_GOAL, "Save", "decimal");
   if (v === null) return; const n = num(v); if (!(n > 0)) return say("Enter a fluid goal above 0."); setWaterGoal(met ? Math.round(n * 1000 / ML_OZ) : Math.round(n));
 }
 $("tWater").onchange = () => {
@@ -6407,7 +6438,7 @@ $("bFile").onchange = async () => {
   let d; try { d = JSON.parse(await file.text()); } catch { return say("That file isn’t a valid backup."); }
   if (d?.app !== "macro-tracker") return say("That file isn’t a Macro Tracker backup.");
   const A = k => Array.isArray(d[k]) ? d[k] : [];
-  if (!confirm(`Add ${A("entries").length} entries, ${A("foods").length} foods, ${A("recipes").length} recipes and ${A("weights").length} weights to your account?`)) return;
+  if (!await askOk(`Add ${A("entries").length} entries, ${A("foods").length} foods, ${A("recipes").length} recipes and ${A("weights").length} weights to your account?`, "Add them")) return;
   say("Restoring…");
   const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   const chunks = (a, n = 400) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
@@ -6437,7 +6468,7 @@ async function inv(action, extra = {}) {
 const inviteUrl = code => location.origin + location.pathname.replace(/index\.html$/, "") + "?invite=" + code;
 const invDate = iso => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 async function copyText(t, okMsg) {
-  try { await navigator.clipboard.writeText(t); say(okMsg); } catch { prompt("Copy this link:", t); }
+  try { await navigator.clipboard.writeText(t); say(okMsg); } catch { askText("Copy this link", t, "Done"); }
 }
 function shareInvite(code, note) {
   const url = inviteUrl(code), text = `${note ? note + ", here’s" : "Here’s"} your invite to Brimly, my food and lifting tracker. The link works once and expires in 7 days.`;
@@ -6481,7 +6512,7 @@ async function renderInvite() {
       h("div", { class: "pmain" }, h("b", {}, i.note || "Invite link"), h("small", {}, `Expires ${invDate(i.expires_at)}`)),
       h("button", { type: "button", class: "btn soft sm", onclick: () => shareInvite(i.code, i.note) }, navigator.share ? "Share" : "Copy"),
       h("button", { type: "button", class: "btn alt sm", onclick: async () => {
-        if (!confirm("Cancel this invite link? Anyone who has it won’t be able to use it.")) return;
+        if (!await askOk("Turn off this invite link? Anyone who has it won’t be able to use it.", "Turn it off", true)) return;
         const r = await inv("revoke", { code: i.code }); if (r.error) return say(r.error);
         i.revoked = true; refreshLists(); say("Invite link cancelled.");
       } }, "Cancel"))) : [h("p", { class: "mute", style: "margin:0" }, "No open invite links.")]));
@@ -6498,7 +6529,7 @@ async function renderInvite() {
           h("small", {}, off ? `Joined ${invDate(m.created_at)}` : `Joined ${invDate(m.created_at)} · AI today ${m.used_today} of ${m.ai_daily_cap}`)),
         cap,
         h("button", { type: "button", class: off ? "btn soft sm" : "btn alt sm", onclick: async () => {
-          if (!off && !confirm(`Turn off access for ${m.email}? They’ll be signed out within the hour and can’t sign back in. Their data is kept, and you can restore access any time.`)) return;
+          if (!off && !await askOk(`Turn off access for ${m.email}? They’ll be signed out within the hour and can’t sign back in. Their data is kept, and you can restore access any time.`, "Turn off access", true)) return;
           const r = await inv(off ? "restore" : "remove", { user_id: m.user_id }); if (r.error) return say(r.error);
           m.active = off; refreshLists(); say(off ? "Access restored." : "Access turned off.");
         } }, off ? "Restore" : "Remove"));

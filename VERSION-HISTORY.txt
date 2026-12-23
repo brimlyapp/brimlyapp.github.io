@@ -10,6 +10,27 @@ notes, so a change may sit one build earlier or later than it actually
 shipped.
 
 ==============================================================================
+App 2026.12.22-67 to 2026.12.23-81   |   Function -34, supp-barcode -2   |   Setup version 17 to 18
+  - My Foods rebuilt (-78): scans are saved and editable, one search, your
+    usuals, what fits today, a meal builder, and 26 recipe ideas with numbers
+    from USDA data (new table recipe_ideas, setup section 18).
+  - Daily review follows the log (-77): "Your day so far" until you wrap up or
+    the day ends, then it updates if you add something later. Switching days
+    can no longer mix two days' data.
+  - Pop-up sheets keep their title and Save button in reach, fit above the
+    keyboard, and warn before losing changes to a recipe or meal.
+  - Questions, warnings and messages follow the theme (-81) instead of using
+    the browser's own boxes.
+  - Quiz with Brimlet (Easy, Moderate, Dynamic). Weekly review on Sunday
+    evenings with one focus for the next week. Brimlet is a glass teapot, and
+    reminders come from him.
+  - Faster barcode scanning; supplement barcodes from the NIH database.
+  - Show me around covers My Foods, Insights and Menu, locks scrolling, and
+    lights up the tab for each page.
+  - Today is now My Day; AM Snack, PM Snack and Late Night are AM, PM and
+    Evening.
+
+==============================================================================
 App 2026.12.21-52 to 2026.12.22-66   |   Function -31 to -34   |   Setup version 16 to 17
   - Supplements rebuilt (-66): form, amount per pill or scoop, several times a
     day, powders that count toward fluids, barcode scanning, and reminders that
