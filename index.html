@@ -775,6 +775,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .barcard .nchev,.barbtn .nchev{flex:none;width:10px;height:10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.barcard[open] .nchev{transform:rotate(225deg);margin-top:4px}.barbtn .nchev{transform:rotate(-45deg);margin-top:0}
 .seopts{display:flex;flex-wrap:wrap;gap:8px}.seopts button{height:auto;min-height:44px;padding:8px 15px;border-radius:22px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:15px;font-weight:500}.seopts button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
 .sewhen{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:6px}.sewhen button{padding:8px 2px;font-size:14.5px;white-space:nowrap}.sehead b{white-space:nowrap}
+.qzcard{align-items:center;text-align:center;gap:14px}.qzcard>h2{font-size:21px;line-height:1.3;text-wrap:balance;outline:none}.qzcard>p{margin:0;text-wrap:balance}.qzcard>.btn,.qzopts,.qznote:not(:empty),.qztop{width:100%}
+.qztop{display:flex;justify-content:space-between;align-items:center;font-size:14px}.qzdots{display:flex;gap:6px}.qzdots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.qzdots i.done{background:var(--green)}.qzdots i.now{background:var(--green);opacity:.5}
+.qzopts{display:grid;gap:9px}.qzopt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:52px;padding:12px 16px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;line-height:1.35}
+.qzopt small{font-size:13px;font-weight:500;color:var(--mute);flex:none}.qzopt svg{flex:none;width:22px;height:22px}.qzopt.right{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}.qzopt.off{opacity:.5}.qzopt.mine{border-color:var(--mute)}.qzopt[aria-disabled]{cursor:default}
+.qznote:empty{display:none}.qznote{text-align:left;background:var(--tint);border-radius:16px;padding:12px 16px;display:grid;gap:4px}.qznote b{font:600 17px Outfit,sans-serif}.qznote p{margin:0;font-size:15px;line-height:1.5}.qznote small{font-size:13px}.qzup{color:var(--link);font-weight:600}
+.qzrem{display:grid;gap:2px}.qzrem .mute{font-size:14px;line-height:1.4}.qzall{box-shadow:0 0 0 2px var(--lemon),var(--elev)}
 .seq{font:600 16px Outfit,sans-serif;margin-top:4px}.semsg{margin:0;font-size:14px;color:var(--link)}.semsg:empty{display:none}
 .seamt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(76px,.7fr);gap:8px;align-items:center}.seamt label{font:600 16px Outfit,sans-serif}
 .sestep{display:flex;align-items:center;gap:8px;min-height:44px}.sestep>span{flex:1}.sestep button{width:44px;height:44px;border-radius:50%;padding:0;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:20px;flex:none}.sestep b{min-width:78px;text-align:center}
@@ -1203,6 +1209,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Invite family and friends</h1></div>
   <div id="invBox" class="stack" style="gap:14px"></div>
 </section>
+<section id="s-quiz" class="screen" data-screen hidden>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Quiz with Brimlet</h1></div>
+  <div id="quizBody" class="stack"></div>
+</section>
 <section id="s-supps" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Supplements</h1></div>
   <p class="mute" style="margin:0">Set up what you take once, then check it off each day. What’s in it counts toward your nutrients.</p>
@@ -1481,7 +1491,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-68";
+const APP_VERSION = "2026.12.23-69";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1900,14 +1910,14 @@ const BR_POSE = { // eyes, mouth, behind the body, in front of it
   night: ["sleep", "small", "", '<path d="M30 45C32 20 52 8 72 13C92 18 104 32 106 52C99 44 94 41 89 41C78 32 46 32 30 45Z" fill="#6A7BEA"/><path d="M31 45Q60 26 89 45" fill="none" stroke="#D5DBFF" stroke-width="8" stroke-linecap="round"/><circle cx="106" cy="55" r="5.6" fill="#E9C25A"/>'],
 };
 const BR_LIVE = new Set(); let brId = 0, brRaf = 0;
-function brimlet(pose = "idle", level = 0.5, size = 72) {
+function brimlet(pose = "idle", level = 0.5, size = 72, from = 0) { // from: how full he starts before the water moves to level
   const [eyes, mouth, back, front] = BR_POSE[pose], id = "br" + ++brId;
   const el = h("span", { class: "brimlet", "aria-hidden": "true", style: `width:${size}px` });
   el.innerHTML = `<svg viewBox="0 0 120 112"><defs><linearGradient id="${id}l" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#4FE0CA"/><stop offset="1" stop-color="#3E8EF0"/></linearGradient><clipPath id="${id}c"><circle cx="60" cy="62" r="33"/></clipPath></defs>
     <g class="bbody">${back}<ellipse cx="47" cy="101" rx="8" ry="4.5" style="fill:var(--brR)"/><ellipse cx="73" cy="101" rx="8" ry="4.5" style="fill:var(--brR)"/><circle cx="60" cy="62" r="33" fill="#1B3042"/>
     <g clip-path="url(#${id}c)"><path class="bliq" fill="url(#${id}l)"/></g><circle cx="60" cy="62" r="35.5" fill="none" style="stroke:var(--brR)" stroke-width="5"/><path d="M36 50Q39 42 46 38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
     <g class="beyes">${BR_EYE[eyes](48)}${BR_EYE[eyes](72)}</g>${BR_MOUTH[mouth]}${front}</g></svg>`;
-  const q = s => el.querySelector(s), b = { el, pose, eyes, level, now: 0, t0: performance.now(), body: q(".bbody"), liq: q(".bliq"), eye: q(".beyes"), dot: q(".bdot"), wave: q(".bwave"), cheer: q(".bcheer") };
+  const q = s => el.querySelector(s), b = { el, pose, eyes, level, now: from, t0: performance.now(), body: q(".bbody"), liq: q(".bliq"), eye: q(".beyes"), dot: q(".bdot"), wave: q(".bwave"), cheer: q(".bcheer") };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { b.now = level; brDraw(b, b.t0, true); return el; }
   brDraw(b, b.t0); BR_LIVE.add(b); if (!brRaf) brRaf = requestAnimationFrame(brLoop);
   return el;
@@ -4062,8 +4072,9 @@ function show(id) {
   if (!liftOn() && (id === "lift" || id === "liftplan")) id = "today";
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps"].includes(id) ? "menu" : id;
+  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz"].includes(id) ? "menu" : id;
   if (id === "supps") renderSuppScreen();
+  if (id === "quiz") qzHome();
   if (id === "nutr") renderNutrScreen();
   if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
   if (id === "invite") renderInvite();
@@ -5600,6 +5611,143 @@ async function delWeight(w) {
   await loadWeights();
 }
 
+/* ---------- Quiz with Brimlet (Menu): five questions a round, one right answer each ----------
+   QUIZ rows: [level, topic, question, right answer, three others, why, source]. Fixed and checked by hand, so it works offline and never makes things up.
+   A perfect run of five leaves easy, three in a row leaves moderate; two misses in a row ease it back, without saying so. Missed questions return after two days.
+   Progress stays on this device: brimly.quiz = { lvl, up, down, rounds, best, seen: { index: [day, 1 right | 0 missed] } }. */
+const QUIZ = [
+  [1,"Basics","What are “macros”?","Protein, carbs and fat",["Vitamins and minerals","Extra-large portions","Types of exercise"],"Short for macronutrients. They’re the three main nutrients that give you calories, and you need them in larger amounts.",""],
+  [1,"Basics","What are “micros”?","Vitamins and minerals",["Protein, carbs and fat","Very small meals","Low-calorie snacks"],"Short for micronutrients. You need only tiny amounts, but they keep everything running, from your bones to your blood.",""],
+  [1,"Basics","What is a calorie?","A unit of energy",["A kind of sugar","A type of fat","A unit of weight"],"Food gives you calories, and your body spends them on everything from breathing to running.","FDA"],
+  [1,"Basics","What is protein’s main job?","Building and repairing your body",["Being your quickest fuel","Keeping you hydrated","Storing vitamins for later"],"Muscle, skin, hair and many of the body’s working parts are made from it. It also helps you feel full.",""],
+  [1,"Basics","What is the main job of carbs?","Giving you energy",["Building new muscle","Making strong bones","Carrying oxygen"],"Your body breaks most carbs down into glucose, the main fuel for your brain and hard-working muscles.",""],
+  [1,"Basics","Why does your body need some fat?","To absorb certain vitamins",["To replace drinking water","To turn it into muscle","To make up for lost sleep"],"Vitamins A, D, E and K need it. Fat also helps build your cells and some hormones.",""],
+  [1,"Basics","What is fiber?","A carb you can’t fully digest",["A type of protein","A kind of healthy fat","A vitamin in vegetables"],"It passes through mostly undigested, which helps keep you full and regular. It comes only from plants.",""],
+  [1,"Basics","Which of these is mainly a protein food?","Fish",["Bread","Butter","Grapes"],"Other good ones are chicken, eggs, Greek yogurt, tofu and beans.","USDA FoodData Central"],
+  [1,"Basics","Which of these is mainly a carb food?","Rice",["Eggs","Olive oil","Tuna"],"So are bread, pasta, potatoes, oats and fruit.","USDA FoodData Central"],
+  [1,"Basics","Which of these is mainly fat?","Butter",["Potatoes","Shrimp","Bananas"],"Oils, nuts and avocado are mostly fat too, and they’re richer in the unsaturated kind.","USDA FoodData Central"],
+  [1,"Basics","Who needs protein every day?","Everyone",["Only bodybuilders","Only athletes","Only growing kids"],"Your body is always repairing itself, whether you lift weights or not.",""],
+  [1,"Basics","Which is true about fat in food?","You need some every day",["It always makes you gain weight","It’s best to avoid it completely","It has the fewest calories"],"Fat isn’t the enemy. It’s just rich in calories, so a little goes a long way.",""],
+  [1,"Basics","Which foods are rich in healthy unsaturated fats?","Nuts, seeds and olive oil",["Butter, cream and cheese","Candy, soda and cookies","Bread, rice and pasta"],"Avocado and fatty fish belong on that list too.","USDA FoodData Central"],
+  [1,"Basics","What usually happens if you eat more calories than you burn for weeks?","You gain weight",["You lose weight","Nothing changes","You grow taller"],"Your body stores the extra energy, mostly as fat. One big meal won’t do it; the weekly pattern matters.",""],
+  [1,"Basics","What is a “calorie deficit”?","Eating less than you burn",["Skipping breakfast","Eating only vegetables","Burning less than you eat"],"It’s how weight loss works. A small, steady one is easier to stick with than a big one.",""],
+  [1,"Basics","Do you have to give up carbs to lose weight?","No, total calories matter most",["Yes, all of them","Yes, but only after 6 PM","Yes, starting with fruit"],"You can lose weight and still enjoy bread and fruit. Choose filling, high-fiber carbs when you can.",""],
+  [1,"Basics","What is “added sugar”?","Sugar put in when food is made",["The sugar in whole fruit","The sugar in plain milk","Any food with carbs"],"Think soda, candy and many sauces. Labels list it on its own line.","FDA"],
+  [1,"Basics","What makes a grain a “whole” grain?","All parts of the kernel are kept",["It’s baked in a whole loaf","It’s sold unsliced","It has no calories"],"The outer bran and the inner germ hold most of the fiber and nutrients. Refining removes them.",""],
+  [1,"Basics","What does calcium help keep strong?","Bones and teeth",["Eyes and ears","Hair and skin","Lungs and throat"],"Dairy, fortified plant milks and some leafy greens are good sources.","NIH Office of Dietary Supplements"],
+  [1,"Basics","What does iron help your blood carry?","Oxygen",["Sugar","Water","Fat"],"Too little can leave you tired. Meat, beans, lentils and fortified cereal all have it.","NIH Office of Dietary Supplements"],
+  [1,"Basics","What does vitamin D help your body absorb?","Calcium",["Protein","Water","Sugar"],"Your skin makes some in sunlight. Fatty fish and fortified milk help too.","NIH Office of Dietary Supplements"],
+  [1,"Basics","Sodium is one of the two parts of what?","Table salt",["White sugar","Baking flour","Cooking oil"],"Your body needs a little sodium, but most people get more than they need.","FDA"],
+  [1,"Basics","What does potassium help work properly?","Muscles and nerves",["Hair and nails","Taste and smell","Skin and teeth"],"It also helps balance out sodium. Potatoes, beans, bananas and yogurt are good sources.","NIH Office of Dietary Supplements"],
+  [1,"Basics","What does water do for your body?","Helps keep its temperature steady",["Gives it calories","Builds muscle on its own","Replaces a night’s sleep"],"It also carries nutrients around and helps your joints move smoothly.","CDC"],
+  [1,"Basics","What’s a simple way to build a balanced plate?","Half vegetables and fruit",["Half bread and pasta","Half meat and cheese","Half sauce and dressing"],"Split the other half between a protein and a grain or starchy food. No measuring needed.",""],
+  [1,"Protein","Which has the most protein, ounce for ounce?","Chicken breast",["White rice","Avocado","Apple"],"Cooked chicken breast has about 31 g per 100 g. The other three have under 3 g.","USDA FoodData Central"],
+  [1,"Fat","How many calories are in one gram of fat?","9 calories",["4 calories","2 calories","15 calories"],"Protein and carbs have 4. That’s why a drizzle of oil adds up quickly.","FDA"],
+  [1,"Fiber","Which fruit has the most fiber per cup?","Raspberries",["Strawberries","Grapes","Watermelon"],"A cup of raspberries has about 8 g, more than twice as much as strawberries.","USDA FoodData Central"],
+  [1,"Protein","About how much protein is in one large egg?","6 g",["2 g","12 g","20 g"],"About 6 g, split between the white and the yolk.","USDA FoodData Central"],
+  [1,"Sodium","Where does most of the sodium in American diets come from?","Packaged and restaurant food",["Salt added at the table","Salt added in home cooking","Sodium naturally in food"],"Roughly 70% is already in the food before it reaches your kitchen.","FDA"],
+  [1,"Fiber","Which of these keeps the most fiber?","A whole orange",["Orange juice","Orange soda","Orange sherbet"],"Juicing leaves most of the fiber behind. Whole fruit also fills you up more.","USDA FoodData Central"],
+  [1,"Carbs","Which of these is a whole grain?","Popcorn",["White bread","Saltine crackers","White rice"],"Popcorn is the whole corn kernel, bran and all. Air-popped is a high-fiber snack.","Dietary Guidelines for Americans"],
+  [1,"Sugar","About how many teaspoons of sugar are in a 12 oz can of regular cola?","About 10",["About 3","About 5","About 20"],"Around 39 g. A teaspoon of sugar is about 4 g.","USDA FoodData Central"],
+  [1,"Fat","Which is the best source of the omega-3 fats EPA and DHA?","Salmon",["Chicken breast","Cheddar cheese","Ground beef"],"Fatty fish like salmon, sardines and trout are the top food sources.","NIH Office of Dietary Supplements"],
+  [1,"Fat","Which of these is mostly unsaturated fat?","Olive oil",["Butter","Coconut oil","Ghee"],"Olive oil is about 14% saturated. Butter is around half, and coconut oil over 80%.","USDA FoodData Central"],
+  [1,"Labels","What should you check first on a nutrition label?","Serving size",["Total fat","Vitamins","The brand’s claims"],"Every other number on the label is for that serving. Two servings means double everything.","FDA"],
+  [1,"Labels","In what order are ingredients listed on a package?","By weight, most first",["Alphabetically","By calories, most first","Healthiest first"],"If sugar is near the top, there’s a lot of it.","FDA"],
+  [1,"Energy","You’re up 2 lb since yesterday. What is it most likely to be?","Water",["Fat","Muscle","Bone"],"Salt, carbs and hydration move the scale every day. The weekly trend tells you more.",""],
+  [1,"Micronutrients","Which of these is the best source of calcium?","Plain yogurt",["An apple","White rice","Chicken breast"],"Dairy and fortified plant milks are among the easiest sources.","USDA FoodData Central"],
+  [1,"Protein","Which nutrient do your muscles use to repair and grow?","Protein",["Fiber","Vitamin C","Sodium"],"Protein supplies the amino acids muscle is built from.",""],
+  [1,"Water","What color of urine usually means you’re drinking enough?","Pale yellow",["Dark amber","Bright orange","Brown"],"Darker usually means it’s time for a drink, though some vitamins and foods change the color too.",""],
+  [1,"Energy","Which was the most filling for the same calories in a well-known study?","Boiled potatoes",["Croissants","Candy bars","Potato chips"],"Boiled potatoes came out on top of all 38 foods tested.","Holt et al., 1995"],
+  [1,"Sleep","How much sleep do most adults need?","7 hours or more",["About 4 hours","About 5 hours","At least 11 hours"],"Short nights also tend to make you hungrier the next day.","CDC"],
+  [1,"Sugar","Which of these counts as added sugar?","Honey stirred into tea",["The sugar in an apple","The sugar in plain milk","The sugar in a carrot"],"Honey is natural, but once you add it to food it counts as added sugar.","FDA"],
+  [1,"Cooking","How do plain frozen vegetables compare with fresh ones?","About as nutritious",["They lose all their vitamins","They have far more calories","They have no fiber left"],"They’re picked ripe and frozen fast, which holds on to most of their nutrients.",""],
+  [2,"Protein","Which plant food is a complete protein on its own?","Tofu",["Almonds","Lentils","Peanut butter"],"Soy has useful amounts of all nine essential amino acids.",""],
+  [2,"Micronutrients","Which helps your body absorb the iron in beans and spinach?","Vitamin C",["Calcium","Vitamin K","Fiber"],"A squeeze of lemon or some bell pepper in the same meal does the job.","NIH Office of Dietary Supplements"],
+  [2,"Alcohol","How many calories are in one gram of alcohol?","7 calories",["4 calories","1 calorie","12 calories"],"That puts it between carbs at 4 and fat at 9.",""],
+  [2,"Fiber","Which food is known for its soluble fiber?","Oats",["Wheat bran","White rice","Lettuce"],"Oats contain beta-glucan, a soluble fiber that can help lower LDL cholesterol.","FDA"],
+  [2,"Micronutrients","Which vitamin is absorbed better when you eat it with some fat?","Vitamin D",["Vitamin C","Vitamin B12","Folate"],"Vitamins A, D, E and K all dissolve in fat.","NIH Office of Dietary Supplements"],
+  [2,"Sodium","What’s the recommended daily sodium limit for most adults?","2,300 mg",["500 mg","3,400 mg","5,000 mg"],"That’s about one teaspoon of salt. The average American eats about 3,400 mg.","Dietary Guidelines for Americans"],
+  [2,"Micronutrients","Which has the most potassium?","A medium baked potato",["A medium banana","A medium apple","A medium orange"],"With the skin on, a baked potato has about twice as much as a banana.","USDA FoodData Central"],
+  [2,"Energy","Which takes the most energy to digest?","Protein",["Carbs","Fat","They’re all the same"],"Your body uses roughly 20–30% of protein’s calories just to process it.",""],
+  [2,"Micronutrients","Which vitamin do vegans most need from fortified food or a supplement?","Vitamin B12",["Vitamin C","Vitamin K","Folate"],"B12 is found naturally almost only in animal foods.","NIH Office of Dietary Supplements"],
+  [2,"Carbs","Why does the scale often drop fast in the first week of a low-carb diet?","Stored carbs hold water",["Fat burns much faster","Muscle is lost right away","Digestion stops"],"Each gram of stored carbohydrate holds about 3 g of water. Use it up and the water goes too.",""],
+  [2,"Energy","How much of your daily burn usually goes to just keeping you alive?","About 60–70%",["About 10–20%","About 30–40%","Over 95%"],"Your heart, brain, liver and other organs never clock out.",""],
+  [2,"Micronutrients","Which of these is richest in vitamin K?","Kale",["Banana","Salmon","White rice"],"Leafy greens are packed with it. Vitamin K helps your blood clot.","USDA FoodData Central"],
+  [2,"Labels","A label says “0 g trans fat.” How much can one serving still contain?","Just under 0.5 g",["Exactly none","Up to 2 g","Up to 5 g"],"US rules let amounts under half a gram round down to zero.","FDA"],
+  [2,"Fat","Which oil raises LDL cholesterol the most?","Coconut oil",["Olive oil","Canola oil","Sunflower oil"],"It’s more than 80% saturated fat.","USDA FoodData Central"],
+  [2,"Protein","Why does Greek yogurt have more protein than regular yogurt?","Liquid whey is strained off",["Eggs are added","It comes from goats","It’s frozen first"],"Less liquid means more protein in every spoonful.",""],
+  [2,"Carbs","What happens to some of a potato’s starch when you cook it and let it cool?","It resists digestion",["It turns into protein","It turns into fat","It turns into vitamin C"],"It re-forms into resistant starch, which feeds your gut bacteria.",""],
+  [2,"Alcohol","How much wine counts as one standard drink?","5 oz",["3 oz","9 oz","12 oz"],"Most wine glasses hold a lot more than that.","NIAAA"],
+  [2,"Fiber","About how much fiber should most adults get in a day?","25–38 g",["3–5 g","10–12 g","70–80 g"],"The usual targets are 25 g for women and 38 g for men. Most people get about half.","National Academies"],
+  [2,"Micronutrients","Which is the best natural food source of vitamin D?","Salmon",["Oranges","Spinach","Brown rice"],"Very few foods have much. Fatty fish leads, and fortified milk helps too.","NIH Office of Dietary Supplements"],
+  [2,"Protein","How much protein a day is commonly suggested for people who lift?","0.7–1 g per pound of body weight",["0.1–0.2 g per pound of body weight","2–3 g per pound of body weight","The same as for anyone else"],"Spreading it over 3–4 meals makes it easier to reach.",""],
+  [3,"Micronutrients","Which mineral might reduce how much iron you absorb from the same meal?","Calcium",["Potassium","Sodium","Chloride"],"If your iron runs low, take calcium at a different time of day.","NIH Office of Dietary Supplements"],
+  [3,"Protein","Which amino acid is the strongest signal to build muscle?","Leucine",["Glycine","Lysine","Tryptophan"],"About 2–3 g in a meal gets close to the full response.",""],
+  [3,"Protein","Which essential amino acid is lowest in wheat and rice?","Lysine",["Methionine","Leucine","Valine"],"Beans have plenty of lysine, which is why rice and beans work so well together.",""],
+  [3,"Fiber","Butyrate, made when gut bacteria ferment fiber, is the main fuel for which cells?","Cells lining the colon",["Brain cells","Red blood cells","Muscle cells"],"One more reason to feed your gut bacteria well.",""],
+  [3,"Micronutrients","What in whole grains and beans can bind iron and zinc?","Phytates",["Carotenoids","Electrolytes","Triglycerides"],"Soaking, sprouting and sourdough fermentation break some of them down.","NIH Office of Dietary Supplements"],
+  [3,"Carbs","Exercise helps muscles take in glucose by moving what to the cell surface?","GLUT4 transporters",["LDL particles","Ghrelin receptors","Bile acids"],"It works even without insulin, which is why a walk after eating helps.",""],
+  [3,"Fat","How much of the omega-3 in flax and chia does your body turn into EPA and DHA?","Only a small share",["Nearly all of it","About three quarters","Exactly half"],"The plant form, ALA, converts poorly. Fish or algae oil supplies EPA and DHA directly.","NIH Office of Dietary Supplements"],
+  [3,"Fat","How does saturated fat mainly raise LDL cholesterol?","The liver clears less LDL",["The stomach makes LDL","Muscles release LDL","Kidneys stop filtering LDL"],"It turns down the liver’s LDL receptors, so more LDL stays in the blood.",""],
+  [3,"Fat","Which saturated fat has little effect on LDL cholesterol?","Stearic acid",["Palmitic acid","Myristic acid","Lauric acid"],"It’s found in cocoa butter and beef. Not all saturated fats act alike.",""],
+  [3,"Fat","Which type of fat both raises LDL and lowers HDL cholesterol?","Trans fat",["Monounsaturated fat","Omega-3 fat","Omega-6 fat"],"That’s the worst combination, and why artificial trans fat was phased out of US food.","FDA"],
+  [3,"Energy","What does “NEAT” describe?","Movement outside of workouts",["A type of fasting","A protein quality score","A low-sodium diet"],"Walking, standing and fidgeting can differ by hundreds of calories a day between people.",""],
+  [3,"Micronutrients","Which food contains heme iron, the form you absorb best?","Beef",["Spinach","Lentils","Fortified cereal"],"Plants and fortified foods have only non-heme iron, which is harder to absorb.","NIH Office of Dietary Supplements"],
+  [3,"Protein","Which milk protein digests slowly and is often taken before bed?","Casein",["Whey","Collagen","Gluten"],"It clots in the stomach and releases amino acids over several hours.",""],
+  [3,"Supplements","The 350 mg upper limit for magnesium applies to magnesium from where?","Supplements and medicines",["Leafy greens only","All food and drinks","Tap water only"],"Magnesium that’s naturally in food doesn’t count toward it.","NIH Office of Dietary Supplements"],
+  [3,"Micronutrients","A single one of these nuts can cover a day’s selenium. Which nut?","Brazil nut",["Almond","Cashew","Walnut"],"One has about 68–91 mcg, and adults need 55. Go easy: a handful every day can be too much.","NIH Office of Dietary Supplements"],
+  [3,"Micronutrients","Raw egg white contains a protein that blocks which vitamin?","Biotin",["Vitamin C","Vitamin D","Vitamin K"],"It’s called avidin. Cooking the egg disarms it.","NIH Office of Dietary Supplements"],
+  [3,"Carbs","Which rice usually has the lowest glycemic index?","Basmati",["Sticky rice","Jasmine","Instant white rice"],"Basmati is higher in amylose, a starch that digests more slowly.",""],
+  [3,"Fiber","Which fiber forms a thick gel that can help lower LDL cholesterol?","Psyllium",["Cellulose","Inulin","Lignin"],"The gel traps bile acids, so your liver uses up cholesterol to make more.","FDA"],
+  [3,"Sleep","Which hunger hormone tends to rise after a short night?","Ghrelin",["Leptin","Melatonin","Glucagon"],"Leptin, the fullness signal, tends to drop at the same time.",""],
+  [3,"Fiber","Short-chain fatty acids in your gut come mostly from what?","Bacteria fermenting fiber",["Digested olive oil","Broken-down protein shakes","Vitamins you absorb"],"Butyrate, propionate and acetate are the main three.",""]];
+const QZ_N = 5;
+let QZ = null;
+const qzState = () => { try { return { lvl: 1, up: 0, down: 0, rounds: 0, best: 0, seen: {}, ...JSON.parse(localStorage.getItem("brimly.quiz") || "{}") }; } catch { return { lvl: 1, up: 0, down: 0, rounds: 0, best: 0, seen: {} }; } };
+const qzSave = s => { try { localStorage.setItem("brimly.quiz", JSON.stringify(s)); } catch {} };
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Next question. On easy, the Basics come first and in order, so a beginner learns the words before anything uses them. Otherwise: a missed one
+// that's due (one a round), then a new one at this level, then the one answered longest ago, avoiding the same topic twice in a row.
+function qzPick() {
+  const s = qzState(), last = QZ.asked.at(-1), day = todayStr(), age = i => Math.max(0, (Date.parse(day) - Date.parse(s.seen[i][0])) / 864e5), basic = i => QUIZ[i][1] === "Basics";
+  const due = i => !QZ.again && s.seen[i] && !s.seen[i][1] && age(i) >= 2 && QUIZ[i][0] <= s.lvl, free = QUIZ.map((q, i) => i).filter(i => !QZ.asked.includes(i) && (!QZ.basics || basic(i)));
+  const rank = i => due(i) ? 0 : basic(i) && !s.seen[i] && (QZ.basics || s.lvl === 1) ? 1 + i / 100 : (QZ.basics ? 0 : Math.abs(QUIZ[i][0] - s.lvl) * 1000) + (s.seen[i] ? 300 + Math.max(0, 200 - age(i)) : 100) + (!QZ.basics && last != null && QUIZ[i][1] === QUIZ[last][1] ? 50 : 0);
+  const best = shuf(free).sort((a, b) => rank(a) - rank(b))[0]; if (due(best)) QZ.again = true;
+  return best;
+}
+function qzHome() {
+  QZ = null; const s = qzState(), n = Object.values(s.seen).filter(x => x[1]).length;
+  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, brimlet("hello", Math.max(0.15, n / QUIZ.length), 120), h("h2", {}, s.rounds ? "Up for another round?" : "Got a minute?"),
+    h("p", { class: "mute" }, s.rounds ? (n >= 10 ? `You know ${n} of my ${QUIZ.length} questions so far.` : "Pick up where you left off. The ones you missed will come back around.") : "Five quick questions about food, starting with the basics. No need to know anything yet. I fill up as you go."),
+    h("button", { type: "button", class: "btn", onclick: () => qzStart() }, s.rounds ? "Play a round" : "Let’s play"),
+    s.rounds ? h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => qzStart(true) }, "Go over the basics") : ""));
+}
+function qzStart(basics = false) { QZ = { asked: [], right: 0, miss: [], basics }; qzAsk(); } // a basics round never changes the level
+function qzAsk() {
+  const i = qzPick(), [, topic, q, ans, rest, why, src] = QUIZ[i], n = QZ.asked.push(i), from = (n - 1 ? QZ.right : 0) / QZ_N;
+  const host = h("div", { class: "qzhost" }, brimlet("idle", Math.max(0.06, from), 84, Math.max(0.06, from))), note = h("div", { class: "qznote", role: "status" }), next = h("button", { type: "button", class: "btn", hidden: true }, n === QZ_N ? "See how I did" : "Next question");
+  const opts = shuf([ans, ...rest]).map(t => h("button", { type: "button", class: "qzopt", onclick: e => pick(e.currentTarget, t) }, h("span", {}, t)));
+  const pick = (btn, t) => {
+    if (!next.hidden) return; const ok = t === ans, s = qzState(), lvl = s.lvl; s.seen[i] = [todayStr(), ok ? 1 : 0];
+    if (ok) { QZ.right++; s.up++; s.down = 0; if (!QZ.basics && s.lvl < 3 && s.up >= (s.lvl === 1 ? 5 : 3)) { s.lvl++; s.up = 0; } } else { QZ.miss.push(i); s.down++; s.up = 0; if (!QZ.basics && s.down >= 2 && s.lvl > 1) { s.lvl--; s.down = 0; } }
+    qzSave(s);
+    opts.forEach(o => { const right = o.textContent === ans; o.setAttribute("aria-disabled", "true"); o.classList.add(right ? "right" : o === btn ? "mine" : "off"); if (right) o.append(ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')); else if (o === btn) o.append(h("small", {}, "Your pick")); });
+    host.replaceChildren(brimlet(ok ? "cheer" : "idle", Math.max(0.06, QZ.right / QZ_N), 84, Math.max(0.06, from)));
+    note.replaceChildren(h("b", {}, ok ? ["That’s it!", "Nice one.", "Yes!", "You know your stuff."][n % 4] : QUIZ[i][0] === 1 ? "Good one to learn:" : "Tricky one. Here’s why:"), h("p", {}, why), src ? h("small", { class: "mute" }, `Source: ${src}`) : "", s.lvl > lvl && n < QZ_N ? h("small", { class: "qzup" }, "You’re on a roll. Stepping it up a notch.") : "");
+    next.hidden = false; next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  next.onclick = () => QZ.asked.length === QZ_N ? qzDone() : qzAsk();
+  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, h("div", { class: "qztop" }, h("div", { class: "qzdots", role: "img", "aria-label": `Question ${n} of ${QZ_N}` }, ...Array.from({ length: QZ_N }, (_, k) => h("i", { class: k < n - 1 ? "done" : k === n - 1 ? "now" : "" }))), h("span", { class: "mute" }, topic)), host, h("h2", { tabindex: "-1" }, q), h("div", { class: "qzopts" }, ...opts), note, next));
+  $("quizBody").querySelector("h2").focus({ preventScroll: true }); scrollTo(0, 0);
+}
+function qzDone() {
+  const r = QZ.right, s = qzState(), all = r === QZ_N; s.rounds++; s.best = Math.max(s.best, r); qzSave(s); if (all) chime();
+  $("quizBody").replaceChildren(h("section", { class: `card stack qzcard${all ? " qzall" : ""}` }, brimlet(r >= 3 ? "cheer" : "hello", Math.max(0.12, r / QZ_N), 130, all ? 0.5 : 0), h("h2", {}, all ? "Full to the brim!" : r >= 3 ? "Nicely done." : "Every round teaches something."), h("p", { class: "mute" }, `${r} of ${QZ_N} right.`),
+    h("button", { type: "button", class: "btn", onclick: () => qzStart(QZ.basics) }, "Another round"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => show("menu") }, "That’s enough for now")),
+    QZ.miss.length ? h("section", { class: "card stack", style: "gap:12px" }, h("h2", { style: "font-size:19px" }, "Worth remembering"), ...QZ.miss.map(i => h("div", { class: "qzrem" }, h("span", { class: "mute" }, QUIZ[i][2]), h("b", {}, QUIZ[i][3])))) : "");
+  scrollTo(0, 0);
+}
+
 /* ---------- Menu ---------- */
 function mbtn(icon, label, o = {}) {
   return h("button", { type: "button", class: "mbtn", disabled: !!o.soon, onclick: o.go }, h("span", { class: "ico" }, ic(ICON[icon])), h("span", { class: "lbl" }, label, o.soon ? h("span", { class: "tag" }, "Coming later") : null), o.soon ? null : h("span", { class: "ch" }, ic(ICON.chev)));
@@ -5611,7 +5759,7 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Evening review prompt", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening." : "Review prompts are off. You can still review any day from its Summary."); }),
