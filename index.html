@@ -779,6 +779,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .qztop{display:flex;justify-content:space-between;align-items:center;font-size:14px}.qzdots{display:flex;gap:6px}.qzdots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.qzdots i.done{background:var(--green)}.qzdots i.now{background:var(--green);opacity:.5}
 .qzopts{display:grid;gap:9px}.qzopt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:52px;padding:12px 16px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;line-height:1.35}
 .qzopt small{font-size:13px;font-weight:500;color:var(--mute);flex:none}.qzopt svg{flex:none;width:22px;height:22px}.qzopt.right{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}.qzopt.off{opacity:.5}.qzopt.mine{border-color:var(--mute)}.qzopt[aria-disabled]{cursor:default}
+.wkhead{display:flex;align-items:center;gap:14px}.wkhead .brimlet{flex:none}.wkband{font:600 25px/1.2 Outfit,sans-serif;color:var(--link)}#wkRev p{margin:0;line-height:1.5}#wkRev .dsec{gap:8px}
+.wkgoal{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.wkgoal span{color:var(--link);font-weight:600;text-align:right}.wkgot{color:var(--link);font-weight:600;font-size:14px;flex:none}
+.wkdots{display:grid;gap:9px}.wkdots>div{display:grid;grid-template-columns:82px repeat(7,1fr) 20px;align-items:center;justify-items:center}.wkdots b{font-size:14px;font-weight:600;justify-self:start}.wkdots span{font-size:12px;color:var(--mute)}.wkdots .wkn{font-size:14px;font-weight:600;color:var(--ink)}
+.wkdots i{width:19px;height:19px;border-radius:50%;border:2px solid var(--c);opacity:.45}.wkdots i.on{background:var(--c);opacity:1}.wkdots i.none{border-style:dashed;border-color:var(--line)}
+.wkfoc span{display:grid;gap:2px}.wkfoc b{font:600 17px/1.3 Outfit,sans-serif}.qzopt.wkfoc small{font-size:14px;font-weight:400;line-height:1.4;flex:initial}.wkfoc[aria-pressed=true]{border-color:var(--green);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green)}
 .qzmode{min-height:64px}.qzmode span{display:grid;gap:1px}.qzmode b{font:600 17px Outfit,sans-serif}.qzmode small{font-size:14px;font-weight:400}.qzmode svg{color:var(--mute);width:18px}
 .qznote:empty{display:none}.qznote{text-align:left;background:var(--tint);border-radius:16px;padding:12px 16px;display:grid;gap:4px}.qznote b{font:600 17px Outfit,sans-serif}.qznote p{margin:0;font-size:15px;line-height:1.5}.qznote small{font-size:13px}.qzup{color:var(--link);font-weight:600}
 .qzrem{display:grid;gap:2px}.qzrem .mute{font-size:14px;line-height:1.4}.qzall{box-shadow:0 0 0 2px var(--lemon),var(--elev)}
@@ -1426,6 +1431,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="rvTitle" style="margin:0">Daily review</h2><button type="button" class="round" data-close="revSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="rvBody" class="dsum"></div>
 </div></div>
+<div class="sheet" id="wkSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="wkHd">
+  <div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="wkHd" style="margin:0">Your week</h2><span class="mute" id="wkTitle" style="font-size:14px"></span></div><button type="button" class="round" data-close="wkSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="wkRev" class="dsum"></div>
+</div></div>
 <div class="sheet" id="daySheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dsTitle" style="margin:0">Today</h2><button type="button" class="round" data-close="daySheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="dsBody" class="dsum"></div>
@@ -1492,7 +1501,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-71";
+const APP_VERSION = "2026.12.23-72";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3025,12 +3034,12 @@ const FX_GOOD = [
     const s = Math.sin(clamp01((t - 1.3) / 0.8) * Math.PI); c.globalAlpha = s; glint(c, 20, L - 14, 16 * s, t); c.restore(); c.globalAlpha = 1; } }),
 ];
 let fxRun = null;
-function revFx(band) {
+function revFx(band, sheet = "revSheet") {
   if (fxRun) { cancelAnimationFrame(fxRun.raf); fxRun.cv.remove(); fxRun = null; }
   const list = band === "Excellent" ? FX_EX : band === "Good" ? FX_GOOD : null; if (!list) return;
   const ring = document.querySelector("#revSheet .rvring svg");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { ring?.classList.remove("allhit"); void ring?.getBoundingClientRect(); ring?.classList.add("allhit"); return; }
-  const panel = document.querySelector("#revSheet .panel"), pr = panel.getBoundingClientRect(), rr = document.querySelector("#revSheet .rvring")?.getBoundingClientRect();
+  const panel = document.querySelector(`#${sheet} .panel`), pr = panel.getBoundingClientRect(), rr = document.querySelector(`#${sheet} :is(.rvring,.wkhead .brimlet)`)?.getBoundingClientRect();
   const W = panel.clientWidth, H = panel.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   const cv = h("canvas", { class: "rvfx", "aria-hidden": "true", width: Math.round(W * dpr), height: Math.round(H * dpr), style: `top:${panel.scrollTop}px;width:${W}px;height:${H}px` });
   panel.prepend(cv); const c = cv.getContext("2d"); c.scale(dpr, dpr);
@@ -3057,7 +3066,7 @@ function renderRevPrompt() {
   const e = S.entries, kcal = e.reduce((a, x) => a + num(x.calories), 0), meals = new Set(e.map(mealOf)).size;
   const evening = S.day === today && hr >= 19 && reviewReady().ok;
   const morning = S.day === addDays(today, -1) && reviewReady().ok;
-  const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning);
+  const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning) && $("weekBanner").dataset.k !== "due"; // one invitation at a time
   card.hidden = !show;
   if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
 }
@@ -3390,7 +3399,7 @@ if (SR) {
 }
 
 async function loadWeekDays() {
-  const { data } = await readOr(db.from("days").select("day,water_oz").gte("day", addDays(todayStr(), -15)), d => C.weekDays = d, () => C.weekDays || []);
+  const { data } = await readOr(db.from("days").select("*").gte("day", addDays(todayStr(), -15)), d => C.weekDays = d, () => C.weekDays || []);
   S.weekDays = overlay(data || [], "days", r => r.day >= addDays(todayStr(), -15), "day"); renderProgress(); renderWeekBanner();
 }
 /* ---------- say or type a whole meal: AI splits it, the food database fills in the numbers ---------- */
@@ -4058,7 +4067,7 @@ $("pkQ").addEventListener("input", renderPick);
 $("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
 
 const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays(), loadSupps()])
-  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderBrimCard(); renderWeigh(); renderSupNow(); }, 1500)); // celebrations only for goals crossed after everything has loaded
+  .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderWeekBanner(); renderRevPrompt(); renderBrimCard(); renderWeigh(); renderSupNow(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
 const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
@@ -4409,7 +4418,7 @@ function renderToday() {
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
   $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
-  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderRevPrompt(); renderCoach(); renderBrimCard(); renderWeigh(); renderSupNow(); checkGoals();
+  renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderCoach(); renderWeekBanner(); renderRevPrompt(); renderBrimCard(); renderWeigh(); renderSupNow(); checkGoals();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
@@ -5422,18 +5431,130 @@ function renderWeek() {
     box(w.wDelta == null ? "–" : `${w.wDelta > 0 ? "+" : ""}${r1(w.wDelta)} lb`, w.wDelta == null ? "weigh in twice to see change" : "weight change"),
     box(w.wAvg == null ? "–" : `${fmt(Math.round(w.wAvg))} oz`, w.wAvg == null ? "no water logged" : `avg water · goal ${fmt(WATER_GOAL)} oz`),
     box(w.low ? w.low.n[1] : "–", w.low ? `lowest nutrient · ${Math.round(w.low.pct * 100)}% of target` : "log database foods to see nutrients"),
-    h("p", { class: "mute wide", style: "margin:0" }, `${w.logged.length} of ${w.days.length} days logged.`));
+    h("p", { class: "mute wide", style: "margin:0" }, `${w.logged.length} of ${w.days.length} days logged.`),
+    last || wkDue() === start ? h("button", { type: "button", class: "btn alt wide", onclick: () => wkOpen(start) }, "Open the weekly review") : "");
 }
+/* ---------- Weekly review: offered on Today from Sunday 6 PM until Tuesday night, never opens by itself ----------
+   Fixed rules, no AI. A label instead of a score, built from the week's averages, so one big day doesn't sink it. Weeks run Monday to Sunday.
+   5+ logged days: everything. 3-4: averages and a focus, no label. 1-2: a kind word and a small focus.
+   The chosen focus is saved with the account in custom_targets._wk = { "<Monday it applies to>": { k, n, base } }, last four kept. */
+const WK_COL = { protein: "#FF8A73", fiber: "#35C2AE", fluids: "#5EB2FF", cal: "#E9C25A" }, WK_NAME = { protein: "Protein", fiber: "Fiber", fluids: "Hydration", cal: "Calories" };
+const WK_BANDS = [[80, "Excellent week"], [65, "Good week"], [50, "Fair week"], [35, "Getting there"], [0, "Tough week"]];
+const dayN = n => `${n} ${n === 1 ? "day" : "days"}`, wkDates = mon => { const f = d => parseDay(d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); const a = f(mon), b = f(addDays(mon, 6)); return `${a} – ${a.split(" ")[0] === b.split(" ")[0] ? b.split(" ")[1] : b}`; };
+// Everything about one day, or null if too little was logged to say anything fair (half the calorie target; today needs 80%, because it isn't over).
+function wkDay(d) {
+  const today = todayStr(), live = d === today && S.day === today, e = live ? S.entries || [] : (S.recent || []).filter(r => r.eaten_on === d), row = live ? S.dayRow : (S.weekDays || []).find(x => x.day === d), T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
+  const cal = sum("calories"); if (!(cal >= num(T.calories) * (d === today ? 0.8 : 0.5)) || !cal) return null;
+  const sup = (row?.supps || []).map(x => ({ micros: x.micro || {} })), t = addMicros([...e, ...sup]), protein = sum("protein"), ml = num(row?.water_oz) * ML_OZ + e.filter(isDrink).reduce((a, x) => a + (drinkFluid(x)?.ml || 0), 0), first = MEALS.map(m => e.filter(x => mealOf(x) === m)).find(x => x.length) || [];
+  return { d, cal, protein, fiber: t.fiber === undefined ? null : num(t.fiber), fluids: ml, first: first.reduce((a, x) => a + num(x.protein), 0),
+    hit: { protein: hitUp(protein, num(T.protein)), fiber: t.fiber !== undefined && hitUp(num(t.fiber), nutTarget(NUTS[0])), fluids: hitFlu(ml, fluidGoal() * ML_OZ), cal: hitCal(cal, num(T.calories)) } };
+}
+function wkStats(mon) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), all = days.map(d => d > todayStr() ? null : wkDay(d)), on = all.filter(Boolean), n = on.length, avg = k => { const v = on.map(x => x[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  // what can be judged: a goal must exist, and the thing must have been tracked at least once that week
+  const keys = ["protein", "fiber", "fluids", "cal"].filter(k => k === "protein" ? num(S.targets.protein) > 0 : k === "fiber" ? on.some(x => x.fiber != null) : k === "fluids" ? on.some(x => x.fluids > 0) : true);
+  const w = (S.weights || []).filter(x => x.weighed_on >= mon && x.weighed_on <= days[6]);
+  return { mon, days, all, on, n, keys, hits: Object.fromEntries(keys.map(k => [k, on.filter(x => x.hit[k]).length])), cal: avg("cal"), protein: avg("protein"), fiber: avg("fiber"), fluids: avg("fluids"), weighs: w.length, lb: w.length > 1 ? num(w.at(-1).pounds) - num(w[0].pounds) : null };
+}
+function wkBand(w) {
+  const g = goalMath(w.cal), toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0), parts = [[35, hitCal(w.cal, num(S.targets.calories)) && Math.abs(g.diff) <= 300 ? 1 : lerp(Math.abs(g.diff), toward ? GR.toward : GR.away)]];
+  if (w.keys.includes("protein")) parts.push([25, w.protein * 4 / w.cal >= GR.proteinShare ? 1 : lerp(w.protein / num(S.targets.protein), GR.protein)]);
+  if (w.keys.includes("fiber")) parts.push([20, lerp(w.fiber / nutTarget(NUTS[0]), GR.fiber)]);
+  if (w.keys.includes("fluids")) parts.push([20, lerp(w.fluids / (fluidGoal() * ML_OZ), GR.fluids)]);
+  const s = 100 * parts.reduce((a, [p, v]) => a + p * v, 0) / parts.reduce((a, [p]) => a + p, 0); const share = w.keys.reduce((a, k) => a + w.hits[k], 0) / (w.keys.length * w.n);
+  return { g, band: WK_BANDS.find(b => (b[0] === 80 && share < 0.55 ? 0 : s) >= b[0])[1] }; // "Excellent" also needs more than half of the dots filled
+}
+function wkGoal(w, g) {
+  const d = g.diff, off = Math.abs(d), pace = g.word === "maintain" ? (off <= 150 ? "On track" : d > 0 ? "A little above" : "A little below") : off <= 150 ? "On track" : (g.word === "lose") === (d < 0) ? "Ahead of plan" : off <= 400 ? "A little slower" : "Slower than planned";
+  const move = v => `${v < 0 ? "losing" : "gaining"} about ${r1(Math.abs(v))} lb`, est = g.bal * 7 / 3500, cals = Math.abs(est) < 0.15 ? "Your calories point to holding steady." : `Your calories point to ${move(est)} a week.`;
+  if (w.lb == null) return [pace, `${cals} Weigh in twice next week to see how the scale compares.`];
+  const lb = r1(w.lb), scale = Math.abs(lb) < 0.2 ? "Steady on the scale." : `${lb < 0 ? "Down" : "Up"} ${Math.abs(lb)} lb on the scale.`;
+  return [pace, `${scale} ${cals}${Math.abs(w.lb - est) > 1 ? " When the two differ, it’s usually water. The trend over a few weeks settles it." : ""}`];
+}
+// One good thing, compared only with your own last week.
+function wkWin(w, p) {
+  const up = p.n >= 4 && Math.abs(p.n - w.n) <= 2 ? w.keys.filter(k => p.keys.includes(k)).map(k => [k, w.hits[k] - p.hits[k]]).sort((a, b) => b[1] - a[1])[0] : null;
+  if (up?.[1] >= 2) return `${WK_NAME[up[0]]} went from ${dayN(p.hits[up[0]])} last week to ${w.hits[up[0]]} this week.`;
+  const top = w.keys.map(k => [k, w.hits[k]]).sort((a, b) => b[1] - a[1])[0];
+  if (top?.[1] >= 3 && top[1] >= w.n * 0.6) return `${WK_NAME[top[0]]} was your steadiest habit: you hit it on ${top[1]} of ${w.n} logged days.`;
+  if (w.n > p.n && p.n) return `You logged ${dayN(w.n)}, up from ${p.n} last week.`;
+  return `You logged ${dayN(w.n)}. That’s the habit everything else builds on.`;
+}
+// A pattern from the last four weeks, only when there are enough days and the gap is clear. Otherwise nothing.
+function wkPattern(end) {
+  const ds = Array.from({ length: 28 }, (_, i) => addDays(end, -i)).filter(d => d <= todayStr() && (d >= addDays(todayStr(), -15) || (S.recent || []).some(r => r.eaten_on === d))).map(wkDay).filter(Boolean), mean = a => a.reduce((x, y) => x + y.cal, 0) / a.length;
+  const we = ds.filter(x => [0, 6].includes(parseDay(x.d).getDay())), wd = ds.filter(x => ![0, 6].includes(parseDay(x.d).getDay()));
+  if (we.length >= 3 && wd.length >= 7) { const gap = mean(we) - mean(wd); if (gap >= 250) return { k: "weekend", text: `Your weekends run about ${fmt(Math.round(gap / 50) * 50)} calories higher than your weekdays.` }; }
+  if (num(S.targets.protein)) { const hi = ds.filter(x => x.first >= 25), lo = ds.filter(x => x.first < 25), r = a => a.filter(x => x.hit.protein).length;
+    if (hi.length >= 4 && lo.length >= 4 && r(hi) / hi.length - r(lo) / lo.length >= 0.35) return { k: "first", text: `When your first meal has 25 g of protein or more, you hit your protein goal on ${r(hi)} of ${hi.length} days. On other days it’s ${r(lo)} of ${lo.length}.` }; }
+  return null;
+}
+const FOC = { // what each focus is called, and how it's counted the week after
+  protein: ["Protein", n => `Protein on ${dayN(n)}`], fiber: ["Fiber", n => `Fiber on ${dayN(n)}`], fluids: ["Hydration", n => `Drink goal on ${dayN(n)}`], cal: ["Calories", n => `Calories near target on ${dayN(n)}`],
+  log: ["Logging", n => `Log ${dayN(n)}`], weigh: ["Weigh-ins", () => "Weigh in twice"], weekend: ["Weekend", () => "A lighter weekend"], keep: ["Your plan", () => "Keep it going"],
+};
+const focName = f => FOC[f.k][1](f.n), focCount = (f, w) => f.k === "log" ? w.n : f.k === "weigh" ? w.weighs : w.hits[f.k] ?? 0;
+const wkWeekend = w => { const x = w.all.slice(5).filter(Boolean); return x.length ? x.reduce((a, d) => a + d.cal, 0) / x.length : null; };
+// Two suggestions with the most room, plus "Keep it going".
+function wkOptions(w, pat) {
+  const keep = { k: "keep", n: 0, why: "Same plan, one more week. That’s a real choice too." };
+  if (w.n < 3) return [{ k: "log", n: 4, why: "Rough entries count. Four days is enough for a real review next week." }, { k: "fluids", n: 3, why: "The easiest one to start with: water is one tap on Today." }, { ...keep, why: "No goal, no pressure. Just log when you can." }];
+  const staple = k => { const s = staplesFor(k)[0], v = s && Math.round(s.per); return s && v >= (k === "fiber" ? 4 : 15) ? ` You already get about ${v} g each time from ${/^[A-Z][a-z]+( [a-z]+)*$/.test(s.name) ? s.name.toLowerCase() : s.name}.` : ""; }, got = k => w.hits[k] ? `You hit it on ${w.hits[k]} this week.` : "One small step from this week.", n = k => Math.max(2, Math.min(6, w.hits[k] + 2)), out = [];
+  if (pat?.k === "weekend" && wkWeekend(w) > w.cal + 150) out.push({ k: "weekend", n: 0, base: Math.round(wkWeekend(w)), why: "A little less on Saturday and Sunday, and weekdays stay as they are." });
+  w.keys.filter(k => w.hits[k] < Math.min(6, w.n)).sort((a, b) => w.hits[a] - w.hits[b] || ["protein", "fiber", "fluids", "cal"].indexOf(a) - ["protein", "fiber", "fluids", "cal"].indexOf(b)).forEach(k => out.push({ k, n: n(k), base: w.hits[k], why: got(k) + (k === "protein" || k === "fiber" ? staple(k) : k === "fluids" ? " A glass with each meal goes a long way." : " Within 15% counts.") }));
+  if (w.n < 6) out.push({ k: "log", n: Math.min(7, w.n + 2), base: w.n, why: `You logged ${w.n}. More days make next week’s review sharper.` });
+  if (w.weighs < 2 && weighEvery()) out.push({ k: "weigh", n: 2, base: w.weighs, why: "Two mornings are enough to see which way you’re moving." });
+  return [...out.slice(0, 2), keep];
+}
+function wkFocusResult(f, w) { // how the focus chosen a week ago went; never a failure
+  if (f.k === "keep") return ["You kept it going.", `${dayN(w.n)} logged on the same plan.`];
+  if (f.k === "weekend") { const v = wkWeekend(w), lower = v != null && f.base && v < f.base - 50; return lower ? ["You did it.", `Your weekend averaged ${fmt(Math.round(f.base - v))} fewer calories than the one before.`] : ["Good one to keep trying.", v == null ? "The weekend wasn’t logged, so there’s nothing to compare yet." : "This weekend came out about the same as the last."]; }
+  const c = focCount(f, w), more = c > num(f.base); return c >= f.n ? ["You did it.", `You were going for ${f.k === "weigh" ? "two weigh-ins" : dayN(f.n)} and got ${c}.`] : c ? [more ? "Moving the right way." : "It still counts.", `You got ${c} of the ${f.n} you were going for${more && f.base ? `, up from ${f.base}` : ""}.`] : ["Good one to keep trying.", "It didn’t happen this week. You can pick it again, or choose something easier."];
+}
+// The week up for review right now: this one from Sunday 6 PM, last week's on Monday and Tuesday.
+function wkDue() { const now = new Date(), today = todayStr(), dow = now.getDay(), mon = mondayOf(today); return dow === 0 && now.getHours() >= 18 ? mon : dow === 1 || dow === 2 ? addDays(mon, -7) : null; }
+const wkFocus = mon => CT._wk?.[mon] && FOC[CT._wk[mon].k] ? CT._wk[mon] : null;
+function wkSave(mon, f) {
+  CT._wk = Object.fromEntries(Object.entries({ ...(CT._wk || {}), [mon]: { k: f.k, n: f.n, ...(f.base != null ? { base: f.base } : {}) } }).sort().slice(-4)); try { localStorage.setItem("brimly.ct", JSON.stringify(CT)); } catch {}
+  db.from("profiles").upsert({ user_id: S.uid, custom_targets: CT }, { onConflict: "user_id" }).then(() => {}, () => {});
+}
+// On Today: the invitation while a review is waiting, otherwise a slim line with this week's focus.
 function renderWeekBanner() {
-  const today = todayStr(), mon = mondayOf(today), dow = (parseDay(today).getDay() + 6) % 7;
-  let seen = ""; try { seen = localStorage.getItem("brimly.weekSeen") || ""; } catch {}
-  const w = weekStats(addDays(mon, -7));
-  if (dow > 2 || seen === mon || !w.logged.length || S.day !== today) return $("weekBanner").hidden = true;
-  $("weekBanner").hidden = false;
-  $("weekBanner").replaceChildren(
-    h("p", {}, h("b", {}, "Your week in review: "), `${w.onTrack} of ${w.done.length} days on track, ${fmt(Math.round(w.cal))} kcal and ${fmt(Math.round(w.p))} g protein a day.`),
-    h("button", { type: "button", class: "btn soft", style: "height:38px;padding:0 12px;flex:none", onclick: () => { S.week = "last"; show("progress"); document.getElementById("weekCard").scrollIntoView(); } }, "See"),
-    h("button", { type: "button", class: "x", "aria-label": "Dismiss", onclick: () => { try { localStorage.setItem("brimly.weekSeen", mon); } catch {} $("weekBanner").hidden = true; } }, "✕"));
+  const box = $("weekBanner"); if (!box) return; const today = todayStr(), due = wkDue(), get = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch {} renderWeekBanner(); };
+  box.hidden = true; box.className = "wkban"; box.dataset.k = "";
+  if (S.day === today && S.targets && $("coachCard").hidden && $("onb").hidden) {
+    const w = due && revPromptOn() && !wkFocus(addDays(due, 7)) && get("brimly.wkLater") !== today ? wkStats(due) : null, f = wkFocus(mondayOf(today));
+    if (w && ((S.recent || []).some(r => r.eaten_on >= due && r.eaten_on <= addDays(due, 6)) || w.n)) {
+      box.hidden = false; box.dataset.k = "due"; box.className = "ncard revcard";
+      box.replaceChildren(h("div", { class: "revrow" }, brimletOn() ? brimlet("hello", 0.7, 60) : null, h("div", { style: "flex:1;min-width:0" }, h("b", {}, "Your week is ready"), h("div", { class: "mute", style: "font-size:14px" }, due === mondayOf(today) ? "A quick look back, then a fresh start tomorrow." : "A quick look back at last week, then pick one thing for this one."))),
+        h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn", onclick: () => wkOpen(due) }, "Review"), h("button", { type: "button", class: "btn alt", onclick: () => { put("brimly.wkLater", today); renderRevPrompt(); say(new Date().getDay() === 2 ? "Okay. It’s always in Insights." : "Okay. It comes back tomorrow, and it’s always in Insights."); } }, "Later")));
+    } else if (f && f.k !== "keep" && due !== mondayOf(today) && get("brimly.focOff") !== mondayOf(today)) {
+      const c = f.k === "weekend" ? null : focCount(f, wkStats(mondayOf(today)));
+      box.hidden = false; box.dataset.k = "focus";
+      box.replaceChildren(h("p", {}, h("span", { class: "mute" }, "This week’s focus"), h("b", { style: "display:block;font-size:16px;font-weight:600" }, focName(f))), c ? h("span", { class: "wkgot" }, c >= f.n ? "Done ✓" : `${c} so far`) : "", h("button", { type: "button", class: "x", "aria-label": "Hide this week’s focus", onclick: () => put("brimly.focOff", mondayOf(today)) }, "✕"));
+    }
+  }
+}
+function wkOpen(mon) {
+  const w = wkStats(mon), p = wkStats(addDays(mon, -7)), next = addDays(mon, 7), can = mon === wkDue(), had = wkFocus(mon), full = w.n >= 5, some = w.n >= 3, sec = (t, ...b) => h("section", { class: "dsec" }, h("h3", {}, t), ...b), { g, band } = some ? wkBand(w) : {}, pat = full ? wkPattern(addDays(mon, 6)) : null, opts = can ? wkOptions(w, pat) : []; let pick = opts.find(o => o.k === wkFocus(next)?.k) || null;
+  const best = some ? w.keys.filter(k => k !== "cal").map(k => [k, w.hits[k]]).sort((a, b) => b[1] - a[1])[0] : null, avg = some ? `You averaged ${fmt(Math.round(w.cal))} calories a day${w.keys.includes("protein") ? ` and ${fmt(Math.round(w.protein))} g of protein` : ""}.` : "";
+  $("wkTitle").textContent = wkDates(mon);
+  const head = h("div", { class: "wkhead" }, brimletOn() ? brimlet(some ? (/^(Exc|Good)/.test(band) && full ? "cheer" : "idle") : "hello", some ? Math.max(0.25, w.keys.reduce((a, k) => a + w.hits[k], 0) / (w.keys.length * w.n)) : 0.3, 84) : null,
+    h("div", {}, h("b", { class: "wkband" }, full ? band : some ? "A shorter week" : "A quiet week"), h("p", { class: "mute", style: "margin:2px 0 0" }, some ? avg : w.n ? `You logged ${dayN(w.n)}, and that still counts. A couple more and I can tell you a lot.` : "Nothing full to look back on, and that’s okay. Every day is a clean page.")));
+  const dots = () => { const L = ["M", "T", "W", "T", "F", "S", "S"], F = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]; return h("div", { class: "wkdots", role: "table", "aria-label": "Goals hit each day" }, h("div", { role: "row" }, h("span"), ...L.map(x => h("span", { "aria-hidden": "true" }, x)), h("span")),
+    ...w.keys.map(k => h("div", { role: "row", style: `--c:${WK_COL[k]}` }, h("b", { role: "rowheader" }, WK_NAME[k]), ...w.all.map((x, i) => h("i", { role: "cell", class: x ? (x.hit[k] ? "on" : "") : "none", "aria-label": `${F[i]}: ${x ? (x.hit[k] ? "hit" : "logged") : "not logged"}` })), h("span", { class: "wkn" }, String(w.hits[k]))))); };
+  const cards = opts.map(o => h("button", { type: "button", class: "qzopt wkfoc", "aria-pressed": String(pick === o), onclick: e => { pick = o; cards.forEach(c => c.setAttribute("aria-pressed", String(c === e.currentTarget))); go.disabled = false; go.textContent = mon === mondayOf(todayStr()) ? "Start Monday with this" : "Go with this"; } }, h("span", {}, h("b", {}, focName(o)), h("small", {}, o.why))));
+  const go = h("button", { type: "button", class: "btn", disabled: !pick, onclick: () => { wkSave(next, pick); closeSheet("wkSheet"); renderWeekBanner(); renderRevPrompt(); say(pick.k === "keep" ? "Keep it going it is. Have a good week." : `“${focName(pick)}” is set. I’ll keep count on Today.`); } }, pick ? "Keep this one" : "Choose one to finish");
+  const res = had ? wkFocusResult(had, w) : null, goal = some && full ? wkGoal(w, g) : null;
+  $("wkRev").replaceChildren(...[head,
+    res && w.n ? sec(`Your focus: ${focName(had)}`, h("p", {}, h("b", {}, res[0] + " "), res[1])) : null,
+    goal ? sec("Your goal", h("div", { class: "wkgoal" }, h("b", {}, goalLabel(g.rate)), h("span", {}, goal[0])), h("p", { class: "mute" }, goal[1])) : null,
+    some ? sec("Goals hit", dots(), h("p", { class: "mute", style: "font-size:13px" }, w.n < 7 ? "Faded days weren’t logged enough to count." : "All seven days logged.")) : null,
+    some ? sec("Your win", h("p", {}, wkWin(w, p))) : null, pat ? sec("Something I noticed", h("p", {}, pat.text)) : null,
+    can ? sec(mon === mondayOf(todayStr()) ? "Pick one focus for next week" : "Pick one focus for this week", h("div", { class: "qzopts" }, ...cards), go) : wkFocus(next) ? sec("The focus you picked after this", h("p", {}, focName(wkFocus(next)))) : null].filter(Boolean));
+  openSheet("wkSheet"); $("wkSheet").querySelector(".panel").scrollTop = 0;
+  let seen = []; try { seen = JSON.parse(localStorage.getItem("brimly.wkSeen") || "[]"); } catch {} // celebrate once per week
+  if (can && full && !seen.includes(mon) && /^(Exc|Good)/.test(band)) { try { localStorage.setItem("brimly.wkSeen", JSON.stringify([...seen, mon].slice(-8))); } catch {} setTimeout(() => { if ($("wkSheet").hidden) return; revFx(band.split(" ")[0], "wkSheet"); if (band[0] === "E") setTimeout(() => { if (!$("wkSheet").hidden) goalSparks(head); }, 1400); }, 400); }
 }
 $("wkLast").onclick = () => { S.week = "last"; renderWeek(); };
 $("wkThis").onclick = () => { S.week = "this"; renderWeek(); };
@@ -5764,7 +5885,7 @@ $("menuBox").replaceChildren(
   grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
-    mswitch("clip", "Evening review prompt", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening." : "Review prompts are off. You can still review any day from its Summary."); }),
+    mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
     mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); say(e.target.checked ? "Brimlet is back. He shows up on empty days, goal hits and at bedtime." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
@@ -5848,7 +5969,7 @@ function renderNutrScreen() {
     grp("Daily goals", `Defaults: ${basisName()} (change the basis on Targets and goals). The fluid goal is set there too.`,
       NUTS.map(n => ntRow(n[0], n[1], n[2], nutDefault(n), ""))),
     grp("Daily limits", "Brimly flags these when you go over.", NT_LIMITS().map(r => ntRow(...r))),
-    h("button", { type: "button", class: "btn alt", onclick: () => { if (!Object.keys(CT).some(k => k[0] !== "_")) return sayInline("Everything is already on the defaults."); CT = CT._weigh == null ? {} : { _weigh: CT._weigh }; saveCT("Every target", "the defaults"); renderNutrScreen(); } }, "Reset all to defaults"));
+    h("button", { type: "button", class: "btn alt", onclick: () => { if (!Object.keys(CT).some(k => k[0] !== "_")) return sayInline("Everything is already on the defaults."); CT = Object.fromEntries(Object.entries(CT).filter(([k]) => k[0] === "_")); saveCT("Every target", "the defaults"); renderNutrScreen(); } }, "Reset all to defaults"));
 }
 function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = fluidGoal(); tWaterHint(); $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
 async function saveTargets(t) {
