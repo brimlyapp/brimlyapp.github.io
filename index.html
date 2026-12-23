@@ -332,7 +332,7 @@ html.desk #toast{bottom:24px;left:calc(50% + 110px)}
 html.desk #updBar{bottom:24px;left:252px;right:32px}
 html.desk #syncPill{left:calc(50% + 110px)}
 html.desk .sheet{align-items:center}
-html.desk .panel{border-radius:24px;max-height:86vh;padding:24px}
+html.desk .panel{border-radius:24px;max-height:86vh;padding:20px}
 html.desk #parseSheet .panel{max-width:640px}
 html.desk button:not(:disabled),html.desk summary,html.desk label.switch{cursor:pointer}
 html.desk .results li button:hover,html.desk .entry .emain:hover,html.desk .mbtn:hover,html.desk .item:hover{background:var(--tint)}
@@ -670,12 +670,17 @@ html:not(.desk) .tcol.tright{gap:8px}
 #tabs button[aria-current=page]{color:var(--link);font-weight:700}
 #tabs button[aria-current=page] span{background:var(--tint)}
 
-.sheet{position:fixed;inset:0;background:rgba(30,58,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+/* A sheet always fits the part of the screen you can see (--vt/--vb follow the keyboard); the page behind stays still. Title and buttons are pinned. */
+html:has(.sheet:not([hidden])){overflow:hidden}
+.sheet{position:fixed;inset:var(--vt,0) 0 var(--vb,0);background:rgba(30,58,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
 .sheet.top{z-index:40}
-.panel{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--bg);width:100%;max-width:520px;max-height:94%;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 @media(min-width:600px){.sheet{align-items:center}.panel{border-radius:24px}}
-.ing{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-.ing button{height:36px;padding:0 12px;background:var(--card);color:var(--err);border-radius:12px}
+.panel>.row:first-child:has(>.round[data-close]){position:sticky;top:-20px;z-index:4;background:var(--bg);margin:-20px -20px 0;padding:14px 20px 10px}
+.pfoot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#recipeForm>*,#foodForm>*{flex-shrink:0}
+.ing{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);line-height:1.3}
+.ing>div{min-width:0;flex:1}.ing button{width:40px;height:40px;flex:none;color:var(--mute);border-radius:12px}
 details summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 /* ---------- polish: crisper type, richer glass, depth and motion ---------- */
@@ -825,8 +830,8 @@ html:not(.desk) .tsum.shine::before{inset:-6px -4px;border-radius:18px}
 .nttag{margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--tint);color:var(--green);vertical-align:middle}
 .ntin{display:flex;align-items:center;gap:6px;flex:none}.ntin input{width:92px;height:40px;text-align:right}.ntin .linkb{font-size:12px;width:38px;text-align:left}.ntin>span{width:30px}
 .rvfx{position:absolute;left:0;z-index:0;pointer-events:none}.fxover{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.revico .brimlet{display:block}.revico:has(.brimlet){width:56px;height:auto;background:none;border-radius:0}
-#revSheet .panel{position:relative}#revSheet .panel>:not(.rvfx){position:relative;z-index:1}
-.rvring[role=button]{cursor:pointer}
+#revSheet .panel{position:relative}#revSheet .panel>:not(.rvfx,.row:first-child){position:relative;z-index:1}
+.rvring[role=button]{cursor:pointer}.rvwrap{display:grid;gap:10px}.rvwrap .btn{width:100%}
 .rvlock{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--mute)}
 .rvtop{display:flex;align-items:center;gap:14px}
 .rvring{position:relative;width:72px;height:72px;flex:none}.rvring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-variant-numeric:tabular-nums}
@@ -1449,7 +1454,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="smsg" role="status"></p><div id="mxBody" class="stack" style="gap:16px"></div>
 </div></div>
 <div class="sheet" id="foodSheet" hidden><form class="panel" id="foodForm" role="dialog" aria-modal="true" aria-labelledby="fTitle">
-  <h2 id="fTitle">New food</h2><p class="smsg" role="status"></p>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fTitle" style="margin:0">New food</h2><button type="button" class="round" data-close="foodSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
   <button type="button" class="btn soft lblbtn" id="fPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Read the label from a photo</button>
   <input type="file" id="fPhotoIn" accept="image/*" capture="environment" hidden>
   <p class="mute" id="fUnsure" style="margin:0;font-size:13px" hidden></p>
@@ -1459,12 +1465,13 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <p class="mute" style="margin:0" id="fHint">Enter the numbers for one serving.</p>
   <div class="grid4"><label>Calories<input id="fCal" type="number" min="0" step="any" inputmode="decimal" required></label><label>Protein g<input id="fP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs g<input id="fC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat g<input id="fF" type="number" min="0" step="any" inputmode="decimal"></label></div>
   <details id="fMore"><summary>More from the label (optional)</summary><div class="grid3" id="fMicro"></div></details>
-  <div class="row"><button class="btn" style="flex:1" id="fSave">Save food</button><button type="button" class="btn alt" style="flex:1" data-close="foodSheet">Cancel</button></div>
   <button type="button" class="btn danger" id="fDelete" hidden>Delete food</button>
+  <div class="pfoot"><button class="btn" id="fSave">Save food</button></div>
 </form></div>
 
 <div class="sheet" id="recipeSheet" hidden><form class="panel" id="recipeForm" role="dialog" aria-modal="true" aria-labelledby="rTitle">
-  <h2 id="rTitle">New recipe</h2><p class="smsg" role="status"></p>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="rTitle" style="margin:0">New recipe</h2><button type="button" class="round" data-close="recipeSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
   <details id="rAiBox" class="raibox"><summary><span class="ntop"><b>✨ Calculate with AI</b><span class="msum">Paste your recipe; AI works out nutrition and servings</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <div class="stack" style="gap:10px;padding:4px 0 12px">
       <textarea id="rAiText" rows="6" placeholder="Paste or type it the way you'd write it, for example:&#10;Turkey chili, makes 6 bowls&#10;2 lb 93% lean ground turkey&#10;2 cans black beans, drained&#10;1 can diced tomatoes&#10;1 onion, 1 tbsp olive oil&#10;1/2 cup shredded cheddar on top" aria-label="Your recipe"></textarea>
@@ -1478,9 +1485,9 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <input id="rQ" type="search" placeholder="Search an ingredient" aria-label="Search an ingredient">
   <ul id="rResults" class="results"></ul>
   <button type="button" class="btn soft" id="rManual">Add an ingredient by hand</button>
-  <div class="card" style="padding:12px 16px;gap:2px"><div id="rTotal"></div><b id="rPer"></b></div>
-  <div class="row"><button class="btn" style="flex:1" id="rSave">Save recipe</button><button type="button" class="btn alt" style="flex:1" data-close="recipeSheet">Cancel</button></div>
+  <div class="mute" id="rTotal" style="font-size:13px"></div>
   <button type="button" class="btn danger" id="rDelete" hidden>Delete recipe</button>
+  <div class="pfoot"><b id="rPer" style="font-size:14px"></b><button class="btn" id="rSave">Save recipe</button></div>
 </form></div>
 
 <div class="sheet top" id="entrySheet" hidden><form class="panel" id="entryForm" role="dialog" aria-modal="true" aria-labelledby="eTitle">
@@ -1500,7 +1507,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-76";
+const APP_VERSION = "2026.12.23-77";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2245,7 +2252,7 @@ async function loadEntries() {
   const { data, error } = await readOr(db.from("entries").select("*").eq("eaten_on", day).order("created_at"), d => C.entries[day] = d, () => C.entries[day] || []);
   if (error) return fail("Couldn’t load your log", error);
   if (day !== S.day) return;
-  S.entries = overlay(data, "entries", r => r.eaten_on === day); renderToday();
+  S.entries = overlay(data, "entries", r => r.eaten_on === day); S.entDay = day; renderToday(); refreshDaySheets();
 }
 async function loadRecent() {
   const out = [];
@@ -2700,10 +2707,14 @@ function renderDaySummary(target = $("dsBody")) {
     est ? h("div", { class: "mute", style: "font-size:12px" }, `${est} ${est === 1 ? "item uses" : "items use"} AI estimates for some vitamins and minerals.`) : null,
     pend ? h("div", { class: "mute", style: "font-size:12px" }, fillNote(pend)) : null);
   const rr = reviewReady();
-  const rvBtn = !e.length ? null : !rr.ok ? h("div", { class: "rvlock" }, h("span", { "aria-hidden": "true" }, "🌙"), h("span", {}, reviewLockText(rr))) : h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, S.dayRow?.review?.score != null ? (R => `Your review · ${R.score}, ${R.band}`)(buildReview()) : S.dayRow?.review ? "Read your review" : "Review this day");
+  const rvBtn = !e.length ? null : !rr.ok ? h("div", { class: "rvlock" }, h("span", { "aria-hidden": "true" }, "🌙"), h("span", {}, reviewLockText(rr))) : h("button", { type: "button", class: "btn soft", onclick: () => { closeSheet("daySheet"); openReview(); } }, (R => !revFinal() ? `Your day so far · ${R.score}, ${R.band}` : S.dayRow?.review ? `Your review · ${R.score}, ${R.band}` : "Review this day")(buildReview()));
   target.replaceChildren(...[rvBtn, cal, mealSec, qual, micro, flu, sups, misc].filter(Boolean));
 }
-function openDay() {
+// An open summary or review follows the log: new entries, water and supplements show up right away.
+function refreshDaySheets() { if (S.entDay !== S.day || !S.dayRow) return; if (!$("daySheet").hidden) renderDaySummary(); if (!$("revSheet").hidden) { renderReview(); if (revFinal()) { clearTimeout(settleT); settleT = setTimeout(() => { if (!$("revSheet").hidden && S.entDay === S.day) settleReview(); }, 1200); } } }
+let settleT = 0;
+async function openDay() {
+  if (!await dayReady()) return;
   renderDaySummary(); openSheet("daySheet");
 }
 $("sumChip").onclick = openDay;
@@ -2846,7 +2857,7 @@ function buildReview() {
   if (t.sat_fat !== undefined && num(t.sat_fat) > lim[1][3]) gaps.push({ key: "sat_fat", sev: num(t.sat_fat) / lim[1][3] - 0.8, val: num(t.sat_fat), lim: lim[1][3], src: topSrc("sat_fat") });
   if (na.flag) gaps.push({ key: "sodium", sev: 0.35 });
   const forward = gaps.sort((a, b) => b.sev - a.sev).slice(0, 3).map(x => {
-    if (x.key === "hydration") return { t: "Hydration", x: [`You drank ${volTxt(fx.total)} of ${volTxt(fx.goal)}.`, "Easy wins: a glass of water with each meal and one between, and milk or kefir with a snack (they hydrate better than water)."] };
+    if (x.key === "hydration") return { t: "Hydration", x: [`${revFinal() ? "You drank" : "So far:"} ${volTxt(fx.total)} of ${volTxt(fx.goal)}.`, "Easy wins: a glass of water with each meal and one between, and milk or kefir with a snack (they hydrate better than water)."] };
     if (x.key === "added_sugar") return { t: "Added sugar", x: [`${nfmt(x.val)} g, over the ${x.lim} g limit${x.src ? `. Most came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}.`, "A plain or unsweetened version, with fruit for sweetness, brings it under."] };
     if (x.key === "sat_fat") return { t: "Saturated fat", x: [`${nfmt(x.val)} g, over your ${x.lim} g limit${x.src ? `. The biggest share came from ${x.src[0]} (${nfmt(x.src[1])} g)` : ""}.`, "Olive oil, nuts, fish and leaner cuts keep the fat while lowering it."] };
     if (x.key === "sodium") return { t: "Sodium", x: [NA_INFO(na)] };
@@ -2857,7 +2868,7 @@ function buildReview() {
     const gapAmt = x.target - x.val, src = (REV_SRC[x.key] || []).slice(0, 3);
     const mine = staplesFor(x.key).find(s => s.per >= x.target * 0.08);
     const u = x.unit === "g" ? " g" : ` ${x.unit}`;
-    return { t: x.label, x: [`You were low: ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} short.`,
+    return { t: x.label, x: [revFinal() ? `You were low: ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} short.` : `So far: ${nfmt(x.val)} of ${x.target}${u}, ${nfmt(gapAmt)}${u} to go.`,
       src.length ? `Good sources: ${listOr(src)}.` : null,
       mine ? `From what you already eat: ${mine.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} gives about ${nfmt(mine.per)}${u} a serving.` : null].filter(Boolean) };
   });
@@ -2879,7 +2890,7 @@ const chip = c => h("span", { class: `rvchip ${c[0]}` }, c[1]);
 function renderReview() {
   const R = buildReview(), saved = S.dayRow?.review, G = R.goal;
   const d = S.day === todayStr() ? "Today" : parseDay(S.day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  $("rvTitle").textContent = `Daily review · ${d}`;
+  const fin = revFinal(); $("rvTitle").textContent = fin ? `Daily review · ${d}` : "Your day so far";
   if (!S.entries.length) return $("rvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log something first, then review the day."));
   const C = 2 * Math.PI * 27, col = R.score >= 65 ? "var(--green)" : R.score >= 50 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
@@ -2890,7 +2901,7 @@ function renderReview() {
   const row2 = (a, sub, c) => h("div", { class: "rvrow" }, h("span", {}, a, h("small", { class: "mute rvsub" }, sub)), c ? chip(c) : null);
   const wkv = G.wk.perWeek;
   const goalSec = h("section", { class: "dsec" }, h("h3", {}, `Goal · ${G.label}`),
-    row2("Today", `${sgn(G.bal)} kcal vs. ~${fmt(G.maint)} burn`, G.dayChip),
+    row2(S.day === todayStr() ? "Today" : "That day", `${sgn(G.bal)} kcal vs. ~${fmt(G.maint)} burn`, G.dayChip),
     G.wkChip ? row2("Last 7 days", `≈ ${wkv > 0 ? "+" : wkv < 0 ? "−" : ""}${r1(Math.abs(wkv))} lb a week, from ${G.wk.n} logged days`, G.wkChip)
       : row2("Last 7 days", `Needs 3 logged days (${G.wk.n} so far)`),
     G.scale != null ? row2("Scale, last 4 weeks", `${G.scale > 0 ? "+" : G.scale < 0 ? "−" : ""}${r1(Math.abs(G.scale))} lb a week`) : null,
@@ -2906,43 +2917,54 @@ function renderReview() {
     M.low.length ? h("p", { class: "mute rvsmall" }, `Under 50%: ${M.low.join(", ")}.`) : null) : null;
   const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
     ...(R.forward.length ? R.forward.map(f => h("div", { class: "rvitem" }, h("h4", {}, f.t), ...f.x.map(l => h("p", { class: "rvtext" }, l)))) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
-  const ins = saved?.insight ? h("p", { class: "rvins" }, saved.insight) : null;
+  const ins = fin && saved?.insight && saved.sig === revSig() ? h("p", { class: "rvins" }, saved.insight) : null;
   $("rvBody").replaceChildren(...[
     h("div", { class: "rvtop" }, ring, h("div", {}, h("div", { class: "rvband" }, R.band), h("p", { class: "rvverd" }, R.verdict))),
     ins, goalSec, macSec, hydSec, micSec, fwd,
     h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
       ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
       h("p", { class: "mute rvsmall" }, "80+ Excellent · 65–79 Good · 50–64 Fair · 35–49 Getting there · under 35 Tough day. Parts without data are left out and the rest scaled to 100.")),
-    h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("span", { class: "mute", style: "font-size:12px" }, saved?.at ? `Reviewed ${new Date(saved.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""),
-      h("button", { type: "button", class: "linkb", onclick: () => writeReview(true) }, "Update with latest logs"))].filter(Boolean));
+    fin ? h("p", { class: "mute rvsmall" }, S.day === todayStr() ? "Added something after this? It’s included as soon as you log it." : "Includes everything logged for this day.")
+      : h("div", { class: "rvwrap" }, h("p", { class: "mute rvsmall" }, "This moves with every log. When you’re finished for the day, wrap it up."), h("button", { type: "button", class: "btn", onclick: wrapDay }, "That’s everything for today"))].filter(Boolean));
 }
-// Saves the review (score, band and the optional AI line) with the day; the rest is rebuilt from the logs each time it opens.
-async function writeReview(fresh = false) {
-  if (!S.entries.length) return;
-  const R = buildReview(), prev = S.dayRow.review;
-  S.dayRow.review = { v: 2, at: new Date().toISOString(), score: R.score, band: R.band, insight: fresh ? null : prev?.v === 2 ? prev.insight ?? null : null };
-  saveDay(); renderReview(); renderRevPrompt();
-  if (S.dayRow.review.insight != null) return;
+// Today's review is "your day so far" until it's wrapped up: by you, or by the day ending. Nothing is saved or celebrated before that.
+// The numbers always come from the logs, so anything added later is included. What's saved: { v: 3, done, at, score, band, sig, insight }.
+const lastLog = es => es.reduce((a, x) => Math.max(a, Date.parse(x.created_at || "") || 0), 0);
+const revDone = (rv = S.dayRow?.review, es = S.entries || []) => !!rv && (rv.v >= 3 ? !!rv.done : Date.parse(rv.at || "") >= lastLog(es)); // older reviews count if nothing was logged after them
+const revFinal = () => S.day < todayStr() || revDone();
+const revSig = () => [S.entries.length, ...["calories", "protein", "carbs", "fat"].map(k => Math.round(S.entries.reduce((a, x) => a + num(x[k]), 0))), num(S.dayRow?.water_oz), (S.dayRow?.supps || []).length].join("|");
+async function settleReview() { // saves the finished day; again only if the logs changed since
+  if (!S.entries.length || !S.dayRow) return;
+  const day = S.day, row = S.dayRow, R = buildReview(), prev = row.review, sig = revSig(); if (prev?.v === 3 && prev.done && prev.sig === sig && prev.insight != null) {
+    if (prev.score !== R.score) { prev.score = R.score; prev.band = R.band; saveDay(); } // vitamins filled in since: same log, slightly different score
+    return;
+  }
+  const rv = row.review = { v: 3, done: true, at: new Date().toISOString(), score: R.score, band: R.band, sig, insight: null }, w = (S.weekDays ||= []).find(x => x.day === day); if (w) w.review = rv; else S.weekDays.push({ ...row, day });
+  saveDay(); renderRevPrompt();
   try {
     const { data, error } = await db.functions.invoke("food-search", { body: { review: reviewStats(R) } });
     const line = !error && data?.review ? String(data.review.insight ?? "").slice(0, 220) : /not_configured/.test(data?.error || "") ? "" : null;
-    if (line != null && S.dayRow.review) { S.dayRow.review.insight = line; saveDay(); if (line && !$("revSheet").hidden) renderReview(); }
+    if (line == null || S.day !== day || S.dayRow?.review !== rv) return; // moved to another day meanwhile: leave that one alone
+    rv.insight = line; saveDay(); if (line && !$("revSheet").hidden) renderReview();
   } catch {}
 }
 // A review needs a mostly-logged day: 90% of your calorie target for today, 80% for earlier days (they're finished).
 function reviewReady() {
   const kc = num(S.targets?.calories), got = (S.entries || []).reduce((a, x) => a + num(x.calories), 0), need = S.day === todayStr() ? 0.9 : 0.8;
-  return { ok: !!S.dayRow?.review || (kc > 0 && got >= kc * need), pct: kc ? Math.round(got / kc * 100) : 0, need: Math.round(need * 100), today: S.day === todayStr() };
+  return { ok: revDone() || (kc > 0 && got >= kc * need), pct: kc ? Math.round(got / kc * 100) : 0, need: Math.round(need * 100), today: S.day === todayStr() };
 }
 const reviewLockText = r => r.today ? `Your daily review unlocks once you’ve logged ${r.need}% of your calories. You’re at ${r.pct}%.`
   : `Reviews are for days logged to at least ${r.need}% of your calories. This day reached ${r.pct}%.`;
-function openReview() {
+async function openReview() {
+  if (!await dayReady()) return;
   const rr = reviewReady(); if (!rr.ok) return say(reviewLockText(rr));
-  renderReview(); openSheet("revSheet"); if (S.dayRow?.review?.v !== 2) writeReview();
-  // first open of this day's review plays its celebration; tapping the score ring replays it
-  let seen = []; try { seen = JSON.parse(localStorage.getItem("brimly.fxSeen") || "[]"); } catch {}
-  if (S.entries.length && !seen.includes(S.day)) { try { localStorage.setItem("brimly.fxSeen", JSON.stringify([...seen, S.day].slice(-30))); } catch {} setTimeout(() => revFx(buildReview().band), 350); }
+  renderReview(); openSheet("revSheet"); if (revFinal()) finishReview();
 }
+function finishReview() { // saves it, and plays the day's celebration once (tapping the score ring replays it)
+  settleReview(); let seen = []; try { seen = JSON.parse(localStorage.getItem("brimly.fxSeen") || "[]"); } catch {}
+  if (S.entries.length && !seen.includes(S.day)) { try { localStorage.setItem("brimly.fxSeen", JSON.stringify([...seen, S.day].slice(-30))); } catch {} setTimeout(() => { if (!$("revSheet").hidden) revFx(buildReview().band); }, 350); }
+}
+const wrapDay = () => { S.dayRow.review = { ...(S.dayRow.review || {}), v: 3, done: true }; renderReview(); $("revSheet").querySelector(".panel").scrollTop = 0; finishReview(); };
 /* ---------- Review celebrations: behind the review, first open of the day only (tap the ring to replay) ----------
    Excellent: one of 5 big celebrations. Good: one of 9 quieter encouragements. Never the same as the last three. */
 const THUMB = new Path2D("M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3"); // Tabler icons (MIT)
@@ -3054,21 +3076,26 @@ function revFx(band, sheet = "revSheet") {
   fxRun = { cv, raf: requestAnimationFrame(frame), name: fx.name, pick };
 }
 
-// The prompt: shows on Today in the evening once the day looks complete, and in the morning for yesterday. "Not now" hides it for that day.
+// The invitation on My Day. Evenings: once the day looks complete and nothing's been logged for 45 minutes, so it doesn't interrupt dinner.
+// Mornings: yesterday, if it wasn't wrapped up, now with everything that was logged. One tap opens it and brings you back to today.
+let revT = 0;
 function renderRevPrompt() {
-  const card = $("revCard"); if (!card) return;
-  const today = todayStr(), hr = new Date().getHours();
-  let later = ""; try { later = localStorage.getItem("brimly.revLater") || ""; } catch {}
-  const e = S.entries, kcal = e.reduce((a, x) => a + num(x.calories), 0), meals = new Set(e.map(mealOf)).size;
-  const evening = S.day === today && hr >= 19 && reviewReady().ok;
-  const morning = S.day === addDays(today, -1) && reviewReady().ok;
-  const show = revPromptOn() && !S.dayRow?.review && later !== S.day && (evening || morning) && $("weekBanner").dataset.k !== "due"; // one invitation at a time
-  card.hidden = !show;
-  if (show && brimletOn() && !$("revIco").querySelector(".brimlet")) $("revIco").replaceChildren(brimlet("idle", 0.85, 56)); else if (!brimletOn()) $("revIco").textContent = "🌙";
-  if (show) $("revTitle").textContent = S.day === today ? "Your day is ready for a review" : "Yesterday is ready for a review";
+  const card = $("revCard"); if (!card) return; clearTimeout(revT);
+  const today = todayStr(), y = addDays(today, -1), now = new Date(), hr = now.getHours(), get = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }; let kind = "";
+  if (revPromptOn() && S.day === today && S.dayRow && $("weekBanner").dataset.k !== "due") { // one invitation at a time
+    if (hr >= 19 && reviewReady().ok && !revDone() && get("brimly.revLater") !== today) { const wait = lastLog(S.entries) + 45 * 6e4 - Date.now(); if (wait > 0) revT = setTimeout(renderRevPrompt, Math.min(wait + 500, 36e5)); else kind = "eve"; }
+    else if (hr >= 4 && hr < 14 && S.weekDays && get("brimly.revLaterY") !== y) { const es = (S.recent || []).filter(r => r.eaten_on === y), kc = num(S.targets?.calories); if (kc > 0 && es.reduce((a, x) => a + num(x.calories), 0) >= kc * 0.8 && !revDone(S.weekDays.find(x => x.day === y)?.review, es)) kind = "morn"; }
+  }
+  card.hidden = !kind; if (!kind) return; card.dataset.k = kind;
+  if (!brimletOn()) $("revIco").textContent = kind === "eve" ? "🌙" : "☀️"; else if (!$("revIco").querySelector(".brimlet")) $("revIco").replaceChildren(brimlet("idle", 0.85, 56));
+  $("revTitle").textContent = kind === "eve" ? "All done for today?" : "Yesterday is ready to look back on"; $("revSub").textContent = kind === "eve" ? "Wrap up and see how it went. Anything you add later still counts." : "Everything you logged is in. It takes about a minute.";
+  $("revGo").textContent = kind === "eve" ? "Wrap up my day" : "See yesterday"; $("revLater").textContent = kind === "eve" ? "Not yet" : "Skip";
 }
-$("revGo").onclick = () => openReview();
-$("revLater").onclick = () => { try { localStorage.setItem("brimly.revLater", S.day); } catch {} $("revCard").hidden = true; say("Okay. You can review any day from its Summary."); };
+$("revGo").onclick = async () => {
+  if ($("revCard").dataset.k === "morn") { await goDay(addDays(todayStr(), -1)); S.revBack = true; return openReview(); }
+  if (!await dayReady()) return; S.dayRow.review = { ...(S.dayRow.review || {}), v: 3, done: true }; openReview();
+};
+$("revLater").onclick = () => { const eve = $("revCard").dataset.k === "eve"; try { localStorage.setItem(eve ? "brimly.revLater" : "brimly.revLaterY", eve ? todayStr() : addDays(todayStr(), -1)); } catch {} $("revCard").hidden = true; say(eve ? "Okay. It’ll be ready for you in the morning." : "Okay. You can review any day from its Summary."); };
 
 /* ---------- Onboarding (new accounts): one question per screen, then your plan ----------
    "New to this" shows a short why under each question; "I've tracked before" keeps it brief and shows the numbers.
@@ -3251,7 +3278,7 @@ const TOUR = [
 ];
 let tourT = 0;
 function startTour(done = () => {}) {
-  show("today"); if (S.day !== todayStr()) { S.day = todayStr(); loadEntries(); loadDay(); }
+  show("today"); if (S.day !== todayStr()) goDay(todayStr());
   $("tour")?.remove(); clearTimeout(tourT);
   const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false;
   const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
@@ -3282,7 +3309,7 @@ function renderCoach() {
   if (!had || (!later && new Date().getHours() < 19)) return;
   card.hidden = false;
   card.replaceChildren(h("div", { class: "revrow" }, brimletOn() ? brimlet("cheer", 0.95, 64) : null, h("div", { style: "flex:1;min-width:0" }, h("b", {}, later ? "You finished your first day." : "That’s your first day."), h("div", { class: "mute", style: "font-size:14px" }, "Want to see how it added up?"))),
-    h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn", onclick: async () => { firstDone(); if (later) { S.day = f.day; await Promise.all([loadEntries(), loadDay()]); } openDay(); } }, "Show my day"),
+    h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn", onclick: async () => { firstDone(); if (later) await goDay(f.day); openDay(); } }, "Show my day"),
       h("button", { type: "button", class: "btn alt", onclick: firstDone }, "Not now")));
 }
 /* ---------- Weigh-in reminder: a card on Today when the last weigh-in is older than your chosen pace (default: weekly) ----------
@@ -3319,20 +3346,23 @@ function fluidSuggest() {
 const fluidGoal = () => WATER_SET ? WATER_GOAL : fluidSuggest()?.oz || WATER_GOAL;
 let warned6 = false;
 const need6 = err => { if (!warned6 && err && /days|saved_meals|water_goal|schema cache|does not exist/i.test(err.message || "")) { warned6 = true; say("Water, notes and saved meals need setup6.sql. Run it in Supabase to keep them."); return true; } return false; };
+// Every change of day goes through here. The old day's row is dropped at once, so nothing can be read from it, or saved to it, under the new date.
+const goDay = d => { S.day = d; S.dayRow = null; S.entDay = null; return S.dayLoad = Promise.all([loadEntries(), loadDay()]); };
+const dayReady = async () => { if (S.entDay !== S.day || !S.dayRow) await (S.dayLoad || Promise.all([loadEntries(), loadDay()])); return S.entDay === S.day && !!S.dayRow; };
 async function loadDay() {
   const day = S.day, { data, error } = await readOr(db.from("days").select("*").eq("day", day), d => C.days[day] = d, () => C.days[day] || []);
   if (day !== S.day) return;
   S.dayRow = { water_oz: 0, note: "", supps: [], ...(overlay(error ? [] : data, "days", r => r.day === day, "day")[0] || {}) };
   if (error) need6(error);
-  renderDay();
+  renderDay(); refreshDaySheets();
 }
-let dayTimer = null;
+const dayTimer = {}; // one pending save per day, so moving to another day never drops one
 function saveDay() {
-  clearTimeout(dayTimer);
-  const day = S.day, row = { user_id: S.uid, day, water_oz: num(S.dayRow.water_oz), note: S.dayRow.note || null, updated_at: new Date().toISOString() };
+  if (!S.dayRow) return; const day = S.day; clearTimeout(dayTimer[day]);
+  const row = { user_id: S.uid, day, water_oz: num(S.dayRow.water_oz), note: S.dayRow.note || null, updated_at: new Date().toISOString() };
   if (S.suppReady) row.supps = S.dayRow.supps || []; // column from setup12.sql
   if (S.dayRow.review) row.review = S.dayRow.review; // column from Brimly setup section 15
-  dayTimer = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
+  dayTimer[day] = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
 }
 function renderDay() {
   renderFluids(); renderSupps(); renderNutrients(); renderRevPrompt(); renderCoach(); // sodium's context depends on today's fluids
@@ -3397,7 +3427,7 @@ if (SR) {
 
 async function loadWeekDays() {
   const { data } = await readOr(db.from("days").select("*").gte("day", addDays(todayStr(), -15)), d => C.weekDays = d, () => C.weekDays || []);
-  S.weekDays = overlay(data || [], "days", r => r.day >= addDays(todayStr(), -15), "day"); renderProgress(); renderWeekBanner();
+  S.weekDays = overlay(data || [], "days", r => r.day >= addDays(todayStr(), -15), "day"); renderProgress(); renderWeekBanner(); renderRevPrompt();
 }
 /* ---------- say or type a whole meal: AI splits it, the food database fills in the numbers ---------- */
 const looksLikeMeal = q => q.split(/\s+/).length >= 3 && /\band\b|,|\bwith\b|\bplus\b|^\d|\b(one|two|three|four|five|half)\b/i.test(q);
@@ -4099,10 +4129,19 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-go]"
 
 /* ---------- sheets ---------- */
 function openSheet(id) { $(id).hidden = false; say(); }
-function closeSheet(id) { $(id).hidden = true; if (id === "supEd") seStop(); say(); }
-document.querySelectorAll(".sheet").forEach(s => s.addEventListener("mousedown", e => { if (e.target === s) closeSheet(s.id); }));
-document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = [...document.querySelectorAll(".sheet:not([hidden])")].pop(); if (o) closeSheet(o.id); } });
+function closeSheet(id) { $(id).hidden = true; if (id === "supEd") seStop(); if (id === "revSheet" && S.revBack) { S.revBack = false; goDay(todayStr()); } say(); }
+// Closing a recipe with unsaved changes takes a second tap, so a stray one can't lose the work.
+function askClose(id) {
+  if (id === "recipeSheet" && recipeSig() !== R.was && R.warned !== recipeSig()) { R.warned = recipeSig(); $("recipeForm").scrollTop = 0; return say("You have changes that aren’t saved. Save below, or close again to leave without them."); }
+  closeSheet(id);
+}
+if (window.visualViewport) { // keyboard open: keep sheets inside what's left of the screen
+  const vv = visualViewport, fit = () => { const kb = innerHeight - vv.height, on = vv.scale < 1.05 && kb > 80, st = document.documentElement.style; st.setProperty("--vt", on ? vv.offsetTop + "px" : "0px"); st.setProperty("--vb", on ? Math.max(0, kb - vv.offsetTop) + "px" : "0px"); };
+  vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+}
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("mousedown", e => { if (e.target === s) askClose(s.id); }));
+document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) askClose(c.dataset.close); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = [...document.querySelectorAll(".sheet:not([hidden])")].pop(); if (o) askClose(o.id); } });
 
 /* ---------- food shapes ---------- */
 const servingLine = (label, per, k) => {
@@ -4388,8 +4427,8 @@ $("find").onsubmit = ev => {
   if (est && est[1].trim().length >= 3) return estimateMeal(est[1].trim());
   if (q.length >= 2) todaySearch.run(q);
 };
-$("prevDay").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
-$("nextDay").onclick = () => { S.day = addDays(S.day, 1); loadEntries(); loadDay(); };
+$("prevDay").onclick = () => goDay(addDays(S.day, -1));
+$("nextDay").onclick = () => goDay(addDays(S.day, 1));
 $("qQuick").onclick = () => $("manualAdd").click();
 $("manualAdd").onclick = () => openEntry({ title: "Quick add", meal: S.meal, name: "", onSave: addToLog });
 [["segP", "protein"], ["segC", "carbs"], ["segF", "fat"]].forEach(([id, mx]) => { $(id).style.cursor = "pointer"; $(id).onclick = () => openMacro(mx); });
@@ -4712,7 +4751,7 @@ async function autoFill() {
       x.micros = m;
       await write({ t: "entries", op: "update", id: x.id, row: { micros: m } });
     }
-  } catch (e) { fillFailed = "Couldn’t reach food-search."; } finally { fillBusy = false; renderToday(); if (!$("macroSheet").hidden) renderMacro(); }
+  } catch (e) { fillFailed = "Couldn’t reach food-search."; } finally { fillBusy = false; renderToday(); refreshDaySheets(); if (!$("macroSheet").hidden) renderMacro(); }
 }
 // What the cards say about missing data: filling now, waiting for a connection, failed (and why), or nothing.
 function fillNote(n) {
@@ -5254,17 +5293,18 @@ function openRecipe(r) {
   $("rName").value = r?.name || ""; $("rServ").value = r ? num(r.servings) : 1; $("rDelete").hidden = !r;
   $("rServDesc").value = r?.serving || ""; $("rAiText").value = r?.source || ""; $("rAiBox").open = !r; $("rAiNote").hidden = true;
   $("rAiGo").textContent = r?.source ? "Recalculate" : "Calculate nutrition";
-  recipeSearch.clear(); renderRecipe(); openSheet("recipeSheet");
+  recipeSearch.clear(); renderRecipe(); openSheet("recipeSheet"); $("recipeForm").scrollTop = 0; R.was = recipeSig(); R.warned = "";
 }
+const recipeSig = () => JSON.stringify([R.ingredients, ...["rName", "rServ", "rServDesc", "rAiText"].map(k => $(k).value)]);
 function renderRecipe() {
   $("rIngs").replaceChildren(...(R.ingredients.length ? R.ingredients.map((i, ix) => h("div", { class: "ing" },
     h("div", {}, i.name, i.ai ? h("span", { class: "rtag", title: i.usda_name ? `USDA: ${i.usda_name}` : "AI estimate" }, i.src === "usda" ? "USDA" : "AI est.") : null, h("small", { class: "mute", style: "display:block" }, `${fmt(num(i.calories))} kcal · P ${r1(num(i.protein))} · C ${r1(num(i.carbs))} · F ${r1(num(i.fat))}`)),
-    h("button", { type: "button", "aria-label": `Remove ${i.name}`, onclick: () => { R.ingredients.splice(ix, 1); renderRecipe(); } }, "Remove")))
+    h("button", { type: "button", "aria-label": `Remove ${i.name}`, onclick: () => { R.ingredients.splice(ix, 1); renderRecipe(); } }, "✕")))
     : [h("p", { class: "mute", style: "margin:6px 0" }, "No ingredients yet. Search below or add one by hand.")]));
   const t = ingTotals(R.ingredients), s = num($("rServ").value) || 1;
   $("rTotal").textContent = `Whole recipe: ${fmt(t.calories)} kcal · P ${r1(t.protein)} · C ${r1(t.carbs)} · F ${r1(t.fat)}`;
   const sd = $("rServDesc").value.trim();
-  $("rPer").textContent = `Per serving${sd ? ` · ${sd}` : ""}: ${fmt(t.calories / s)} kcal · P ${r1(t.protein / s)} · C ${r1(t.carbs / s)} · F ${r1(t.fat / s)}`;
+  $("rPer").textContent = `${sd || "Per serving"}: ${fmt(t.calories / s)} kcal · P ${Math.round(t.protein / s)} · C ${Math.round(t.carbs / s)} · F ${Math.round(t.fat / s)}`;
 }
 $("rServ").addEventListener("input", renderRecipe); $("rServDesc").addEventListener("input", renderRecipe);
 $("rManual").onclick = () => openEntry({ title: "Add ingredient", meal: null, name: "", saveLabel: "Add ingredient", onSave: addIngredient });
@@ -5313,8 +5353,8 @@ try { const r0 = localStorage.getItem("brimly.range"); S.range = r0 === "day" ||
 $("wCard").onclick = () => { show("weight"); setTimeout(() => $("wIn").focus(), 150); };
 $("wCard").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("wCard").onclick(); } };
 $("rgD").onclick = () => setRange("day"); $("rg7").onclick = () => setRange(7); $("rg30").onclick = () => setRange(30); $("rgJ").onclick = () => setRange("all");
-$("pvPrev").onclick = () => { S.day = addDays(S.day, -1); loadEntries(); loadDay(); };
-$("pvNext").onclick = () => { if (S.day < todayStr()) { S.day = addDays(S.day, 1); loadEntries(); loadDay(); } };
+$("pvPrev").onclick = () => goDay(addDays(S.day, -1));
+$("pvNext").onclick = () => { if (S.day < todayStr()) goDay(addDays(S.day, 1)); };
 /* ---------- Journey: everything since your first log ---------- */
 let JLOAD = 0;
 async function loadJourney(force = false) {
