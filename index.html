@@ -779,12 +779,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 html.touring{overflow:hidden}
 #tour{position:fixed;inset:0;z-index:120;cursor:pointer;touch-action:none;overscroll-behavior:none}
 .tourhole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px rgba(4,10,18,.72),0 0 0 3px var(--green);transition:top .35s,left .35s,width .35s,height .35s}
+.tourtab{position:absolute;border-radius:18px;background:var(--solid);box-shadow:0 0 0 3px var(--green);display:grid;pointer-events:none;animation:tourtab 1s ease-in-out 3}.tourtab[hidden]{display:none}
+.tourtab button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 13px Outfit,sans-serif;color:var(--green);text-align:center}
+html.desk .tourtab button{flex-direction:row;justify-content:flex-start;gap:18px;padding-left:22px;font-size:16px}
+@keyframes tourtab{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--green) 45%,transparent)}}
+.tourat{display:block;font:600 13px Outfit,sans-serif;color:var(--green);margin-bottom:2px}.tourat[hidden]{display:none}
 .tourbub{position:absolute;display:flex;align-items:center;gap:12px;background:var(--solid);color:var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 .tourbub p{margin:0;font:600 17px/1.35 Outfit,sans-serif}.tourdots{display:flex;gap:5px;margin-top:8px}.tourdots i{width:18px;height:4px;border-radius:2px;background:var(--track)}.tourdots i.on{background:var(--green)}
 .tourskip{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;height:44px;padding:0 18px;border-radius:22px;background:var(--solid);color:var(--ink);font:600 15px Outfit,sans-serif;border:1px solid var(--line)}
 #weighCard{justify-content:space-between;flex-wrap:wrap;row-gap:10px;padding:12px 16px}#weighCard>div:first-child{flex:1 1 240px}.weighbtns{flex-direction:row!important;align-items:center;gap:12px!important;flex:none}.weighbtns .btn{height:40px;padding:0 14px}
 .wtips{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.5}
-@media (prefers-reduced-motion:reduce){.tourhole{transition:none}}
+@media (prefers-reduced-motion:reduce){.tourhole{transition:none}.tourtab{animation:none}}
 .barcard{padding:0;gap:0}.barcard>summary{border-radius:21px}.barcard[open]>summary{border-radius:21px 21px 0 0}
 .barcard>summary,.barbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:14px 20px;text-align:left;list-style:none;cursor:pointer}
 .barcard>summary::-webkit-details-marker{display:none}.barcard>summary::marker{content:""}
@@ -1540,7 +1545,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-79";
+const APP_VERSION = "2026.12.23-80";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3300,7 +3305,7 @@ async function obFinish() {
   if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); });
   if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
 }
-/* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu (about 30 seconds) ----------
+/* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu with their tab lit up, then the tabs themselves (under 40 seconds) ----------
    Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. The page can't be scrolled meanwhile. */
 const TOUR = [
   [".tsum", "Your calories and macros add up here."],
@@ -3310,23 +3315,26 @@ const TOUR = [
   ["#nutCard,#fibCard", "Vitamins, minerals and fiber fill in on their own."],
   ["#mfTabs", "What you scan or save lives here, plus recipe ideas to try.", "foods"], // third value: the screen it's on
   ["#s-progress > .seg4", "Your trends build here as you log.", "progress"],
-  ["#menuBox > :first-child", "Your targets and weight check are here. You can replay this tour from Menu, too.", "menu"],
+  ["#menuBox > :first-child", "Your targets and weight check are here. So is this tour, if you want it again.", "menu"],
+  ["#tabs .tbtns", "You’re back on My Day. Use these tabs to move around any time."],
 ];
 let tourT = 0;
 function startTour(done = () => {}) {
   show("today"); if (S.day !== todayStr()) goDay(todayStr());
   $("tour")?.remove(); clearTimeout(tourT);
   const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false, iv = 0;
-  const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
-  const bub = h("div", { class: "tourbub" }, brimletOn() ? brimlet("hello", 0.6, 62) : null, h("div", {}, text, dots));
+  const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), where = h("span", { class: "tourat", hidden: true }), lit = h("div", { class: "tourtab", "aria-hidden": "true", hidden: true }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
+  const bub = h("div", { class: "tourbub" }, brimletOn() ? brimlet("hello", 0.6, 62) : null, h("div", {}, where, text, dots));
   const end = () => { if (over) return; over = true; clearTimeout(tourT); clearInterval(iv); el.remove(); removeEventListener("keydown", key, true); document.documentElement.classList.remove("touring"); show("today"); scrollTo(0, 0); done(); };
-  const el = h("div", { id: "tour", role: "dialog", "aria-label": "Show me around", onclick: e => { if (!e.target.closest(".tourskip")) next(); } }, hole, bub, h("button", { type: "button", class: "tourskip", onclick: end }, "Skip"));
+  const el = h("div", { id: "tour", role: "dialog", "aria-label": "Show me around", onclick: e => { if (!e.target.closest(".tourskip")) next(); } }, hole, lit, bub, h("button", { type: "button", class: "tourskip", onclick: end }, "Skip"));
   const skip = el.querySelector(".tourskip"), hold = e => { if (e.cancelable) e.preventDefault(); };
   const key = e => { if (e.key === "Escape") return end(); if ((e.key === "Enter" || e.key === " ") && document.activeElement === skip) return; if (["Enter", " ", "Tab", "ArrowRight", "ArrowDown", "ArrowUp", "ArrowLeft", "PageDown", "PageUp", "Home", "End"].includes(e.key)) { hold(e); e.stopPropagation(); if (["Enter", " ", "ArrowRight"].includes(e.key)) next(); } };
   for (const t of ["touchmove", "wheel"]) el.addEventListener(t, hold, { passive: false }); // no scrolling underneath
   function next() {
     clearTimeout(tourT); if (++i >= stops.length) return end();
     const tab = stops[i][2] || "today"; if (S.tab !== tab) { if (tab === "foods") S.ftab = "all"; show(tab); }
+    const t = TABS.find(x => x[0] === stops[i][2]), btn = t && $("tabs").querySelector(`[data-tab="${tab}"]`); // a new page: name it and light up its tab
+    lit.hidden = where.hidden = !t; lit.replaceChildren(...(t ? [btn.cloneNode(true)] : [])); where.textContent = t ? `Now in ${t[1]}` : ""; lit.firstChild?.setAttribute("tabindex", "-1");
     document.querySelector(stops[i][0]).scrollIntoView({ block: "center", behavior: "auto" }); place();
     text.textContent = stops[i][1]; [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
     if (auto) tourT = setTimeout(next, i ? 4100 : 4400);
@@ -3335,6 +3343,7 @@ function startTour(done = () => {}) {
     const els = [...document.querySelectorAll(stops[i][0])]; if (!els.length) return;
     const rs = els.map(x => x.getBoundingClientRect()), pad = 8, t = Math.max(4, Math.min(...rs.map(r => r.top)) - pad), l = Math.max(4, Math.min(...rs.map(r => r.left)) - pad), r = Math.min(innerWidth - 4, Math.max(...rs.map(r => r.right)) + pad), b = Math.min(innerHeight - 4, Math.max(...rs.map(r => r.bottom)) + pad, t + innerHeight * 0.5);
     Object.assign(hole.style, { top: t + "px", left: l + "px", width: r - l + "px", height: b - t + "px" });
+    if (!lit.hidden) { const q = $("tabs").querySelector(`[data-tab="${stops[i][2]}"]`).getBoundingClientRect(); Object.assign(lit.style, { top: q.top + "px", left: q.left + "px", width: q.width + "px", height: q.height + "px" }); }
     const w = Math.min(360, innerWidth - 32), below = innerHeight - b > 150; bub.style.width = w + "px"; bub.style.left = Math.max(16, Math.min(innerWidth - w - 16, (l + r) / 2 - w / 2)) + "px";
     bub.style.top = below ? b + 14 + "px" : "auto"; bub.style.bottom = below ? "auto" : innerHeight - t + 14 + "px";
   }
