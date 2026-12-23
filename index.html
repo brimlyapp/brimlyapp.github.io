@@ -565,13 +565,13 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 html:not(.desk) #meals{gap:8px!important}
 html:not(.desk) .mcard{border-radius:16px;padding:0 12px}
 html:not(.desk) .mcard .mhead{padding:8px 0;gap:6px}
-html:not(.desk) .mcard:not(.open) .mtoggle{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+html:not(.desk) .mcard .mtoggle{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
 html:not(.desk) .mname{font-size:16px}
 html:not(.desk) .mname svg{width:15px;height:15px}
 html:not(.desk) .mcard:not(.open) .msum{font-size:13px}
-html:not(.desk) .mcard:not(.open) .mmac{gap:7px;font-size:12px}
-html:not(.desk) .mcard:not(.open) .mmac span{gap:3px}
-html:not(.desk) .mcard:not(.open) .mmac i{width:6px;height:6px}
+html:not(.desk) .mcard .mmac{gap:7px;font-size:12px;flex-basis:100%} /* always its own line, however short the meal name */
+html:not(.desk) .mcard .mmac span{gap:3px}
+html:not(.desk) .mcard .mmac i{width:6px;height:6px}
 html:not(.desk) .mcard .acts button{width:34px;height:34px}
 html:not(.desk) #fluCard{padding:10px 12px;gap:6px;border-radius:16px}
 html:not(.desk) #fluCard .wtitle{font-size:16px}
@@ -1098,7 +1098,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- MY FOODS -->
 <section id="s-foods" class="screen" data-screen hidden>
-  <div><h1>My foods</h1><div class="mute">Foods and recipes you made</div></div>
+  <div><h1>My Foods</h1><div class="mute">Foods and recipes you made</div></div>
   <div class="seg" role="group" aria-label="Show"><button id="fFoods" aria-pressed="true">Foods</button><button id="fRecipes" aria-pressed="false">Recipes</button><button id="fMeals" aria-pressed="false">Meals</button></div>
   <div id="foodList" class="stack"></div>
   <button class="btn" id="newItem"></button>
@@ -1171,7 +1171,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <label>Remind me to weigh in<select id="wEvery"></select></label>
     <div><b style="font:600 16px Outfit,sans-serif">For a number you can trust</b>
       <ul class="wtips"><li>Weigh in the morning, on an empty stomach, after using the bathroom.</li><li>Use the same scale, in the same kind of clothing.</li><li>A few pounds up or down from day to day is mostly water. The trend over weeks is what counts.</li></ul></div>
-    <p class="mute" style="margin:0;font-size:13px">The reminder shows on Today when a weigh-in is due.</p>
+    <p class="mute" style="margin:0;font-size:13px">The reminder shows on My Day when a weigh-in is due.</p>
   </section>
   <section class="card" aria-label="Recent weights"><h2 style="font-size:19px">Recent weights</h2><ul class="hist" id="wHist"></ul></section>
 </section>
@@ -1500,7 +1500,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-75";
+const APP_VERSION = "2026.12.23-76";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2262,7 +2262,7 @@ async function loadRecent() {
   const cut = addDays(todayStr(), -60);
   S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderChips(); renderProgress(); if (!chipsTimer) chipsShow();
 }
-async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My foods", error); S.foods = data; renderFoods(); }
+async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My Foods", error); S.foods = data; renderFoods(); }
 async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
 async function loadWeights() { const { data, error } = await readOr(db.from("weights").select("*").gte("weighed_on", addDays(todayStr(), -120)).order("weighed_on"), d => C.weights = d, () => C.weights); if (error) return fail("Couldn’t load weights", error); S.weights = overlay(data, "weights", () => true, "weighed_on").sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1); renderProgress(); renderWeight(); renderWeigh(); }
 async function loadTargets() {
@@ -3116,7 +3116,7 @@ const OB_STEPS = [
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v }, true)))) },
   { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long, brisk walks all count.", ok: a => a.car != null,
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
-  { id: "meals", q: "When do you usually eat?", why: "Your Today screen will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
+  { id: "meals", q: "When do you usually eat?", why: "My Day will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
     body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, mealTxt(m)); return b; })) },
   { id: "bed", q: "When do you usually go to bed?", why: "This sets the time for your supplement reminder.", ok: () => true,
     body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
@@ -4067,7 +4067,7 @@ const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loa
   .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderWeekBanner(); renderRevPrompt(); renderBrimCard(); renderWeigh(); renderSupNow(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
-const TABS = [["today", "Today", "home"], ["lift", "Lift", "lift"], ["foods", "My foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
+const TABS = [["today", "My Day", "home"], ["lift", "Lift", "lift"], ["foods", "My Foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
 $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => id === "today" && S.tab === "today" ? openDay() : show(id) }, h("span", {}, ic(ICON[i])), label)));
 function setLift(on) {
   try { localStorage.setItem("brimly.lift", on ? "on" : "off"); } catch {}
@@ -4175,7 +4175,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const loc = local(q);
     renderResults(list, loc, onPick);
     if (q.length < 3) return say(loc.length ? "" : "Type at least 3 letters to search the food database.");
-    if (!navigator.onLine) return say(loc.length ? "Offline: showing My foods and recipes. The food database needs a connection; quick picks and Quick add work offline." : "You’re offline. The food database needs a connection. Use your quick picks, saved meals or Quick add.");
+    if (!navigator.onLine) return say(loc.length ? "Offline: showing My Foods and recipes. The food database needs a connection; quick picks and Quick add work offline." : "You’re offline. The food database needs a connection. Use your quick picks, saved meals or Quick add.");
     const key = q.toLowerCase(), mine = ++seq;
     let foods = cache.get(key);
     if (!foods) { const x = lsGet(key); if (x) { foods = x.foods.map(usdaToFood); foods.brands = x.brands; cache.set(key, foods); } }
@@ -4200,7 +4200,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const hasFs = foods.some(f => f.fs);
     const tail = onMissing ? () => [
       h("li", { class: "miss" }, h("button", { type: "button", onclick: () => estimateMeal(q) }, `✨ Estimate “${q}” with AI`, h("small", {}, "For restaurant meals and dishes with no label. You review it before logging."))),
-      h("li", { class: "miss" }, h("button", { type: "button", onclick: () => onMissing(q) }, `Can’t find it? Add “${q}” from the label`, h("small", {}, "Saved to My foods, so it shows up in search next time."))),
+      h("li", { class: "miss" }, h("button", { type: "button", onclick: () => onMissing(q) }, `Can’t find it? Add “${q}” from the label`, h("small", {}, "Saved to My Foods, so it shows up in search next time."))),
       hasFs ? h("li", { class: "fsattr" }, h("a", { href: "https://www.fatsecret.com", target: "_blank", rel: "noopener" }, "Powered by fatsecret")) : null] : null;
     renderResults(list, all, onPick, 5, tail);
     if (foods.brands?.length) list.prepend(h("li", { class: "brands" }, h("span", {}, "Brands"),
@@ -5003,7 +5003,7 @@ async function lookupBarcode(raw) {
   say(`Looking up ${code}…`);
   const norm = s => String(s || "").replace(/\D/g, "").replace(/^0+/, "");
   const mine = S.foods.find(f => f.barcode && norm(f.barcode) === norm(code));
-  if (mine) { $("scanner").hidden = true; say(`Found in My foods: ${mine.name}.`); return pickFood(customToFood(mine)); }
+  if (mine) { $("scanner").hidden = true; say(`Found in My Foods: ${mine.name}.`); return pickFood(customToFood(mine)); }
   // Scanned before on this device: instant.
   const hit = BC[norm(code)];
   if (hit && Date.now() - hit.t < 30 * 864e5) { $("scanner").hidden = true; say(`Found: ${hit.f.name}. Check the amount below.`); return pickFood(usdaToFood(hit.f)); }
@@ -5124,7 +5124,7 @@ $("photo").onchange = async () => {
 };
 $("notFoundBtn").onclick = async () => { const c = lastCode; await stopScan(); openFood(null, c, { thenLog: true }); };
 
-/* ---------- My foods ---------- */
+/* ---------- My Foods ---------- */
 $("fFoods").onclick = () => { S.ftab = "foods"; renderFoods(); };
 $("fRecipes").onclick = () => { S.ftab = "recipes"; renderFoods(); };
 $("fMeals").onclick = () => { S.ftab = "meals"; renderFoods(); };
@@ -5134,7 +5134,7 @@ function renderFoods() {
   if (S.ftab === "meals") {
     $("fFoods").setAttribute("aria-pressed", false); $("fRecipes").setAttribute("aria-pressed", false);
     $("newItem").hidden = true;
-    $("foodHint").textContent = "To save a meal, open a meal on Today and tap “Save these as a meal”. Saved meals sit at the front of your quick picks.";
+    $("foodHint").textContent = "To save a meal, open a meal on My Day and tap “Save these as a meal”. Saved meals sit at the front of your quick picks.";
     const list = S.savedMeals || [];
     return $("foodList").replaceChildren(...(list.length ? list.map(sm => h("div", { class: "item" },
       h("div", { style: "flex:1;min-width:0" }, h("b", {}, sm.name), h("span", { class: "mute", style: "display:block" }, `${(sm.items || []).length} items · ${fmt(sum(sm.items || [], "calories"))} kcal`),
@@ -5161,7 +5161,7 @@ let foodThen = null;
 function openFood(c, barcode, o = {}) {
   foodThen = o.thenLog ? "log" : null;
   $("fTitle").textContent = c ? "Edit food" : o.thenLog ? "Add from the label" : "New food";
-  $("fHint").textContent = o.thenLog ? "Copy the Nutrition Facts for one serving. It’s saved to My foods, then you pick how much you had." : "Enter the numbers for one serving.";
+  $("fHint").textContent = o.thenLog ? "Copy the Nutrition Facts for one serving. It’s saved to My Foods, then you pick how much you had." : "Enter the numbers for one serving.";
   $("fSave").textContent = o.thenLog ? "Save and log" : "Save food";
   $("fName").value = c?.name || o.name || "";
   LABEL_MICRO.forEach(([k]) => $("fm_" + k).value = c?.micros?.[k] ?? "");
@@ -5212,7 +5212,7 @@ $("foodForm").onsubmit = async ev => {
   const id = $("foodForm").dataset.id;
   const { data, error } = await tryMicro(r => id ? db.from("foods").update(r).eq("id", id) : db.from("foods").insert(r).select(), row);
   if (error) return fail("Not saved", error);
-  closeSheet("foodSheet"); await loadFoods(); say("Saved to My foods.");
+  closeSheet("foodSheet"); await loadFoods(); say("Saved to My Foods.");
   const saved = !id && Array.isArray(data) ? data[0] : null;
   if (foodThen === "log" && saved) { foodThen = null; pickFood(customToFood(saved)); }
 };
@@ -5495,7 +5495,7 @@ const wkWeekend = w => { const x = w.all.slice(5).filter(Boolean); return x.leng
 // Two suggestions with the most room, plus "Keep it going".
 function wkOptions(w, pat) {
   const keep = { k: "keep", n: 0, why: "Same plan, one more week. That’s a real choice too." };
-  if (w.n < 3) return [{ k: "log", n: 4, why: "Rough entries count. Four days is enough for a real review next week." }, { k: "fluids", n: 3, why: "The easiest one to start with: water is one tap on Today." }, { ...keep, why: "No goal, no pressure. Just log when you can." }];
+  if (w.n < 3) return [{ k: "log", n: 4, why: "Rough entries count. Four days is enough for a real review next week." }, { k: "fluids", n: 3, why: "The easiest one to start with: water is one tap on My Day." }, { ...keep, why: "No goal, no pressure. Just log when you can." }];
   const staple = k => { const s = staplesFor(k)[0], v = s && Math.round(s.per); return s && v >= (k === "fiber" ? 4 : 15) ? ` You already get about ${v} g each time from ${/^[A-Z][a-z]+( [a-z]+)*$/.test(s.name) ? s.name.toLowerCase() : s.name}.` : ""; }, got = k => w.hits[k] ? `You hit it on ${w.hits[k]} this week.` : "One small step from this week.", n = k => Math.max(2, Math.min(6, w.hits[k] + 2)), out = [];
   if (pat?.k === "weekend" && wkWeekend(w) > w.cal + 150) out.push({ k: "weekend", n: 0, base: Math.round(wkWeekend(w)), why: "A little less on Saturday and Sunday, and weekdays stay as they are." });
   w.keys.filter(k => w.hits[k] < Math.min(6, w.n)).sort((a, b) => w.hits[a] - w.hits[b] || ["protein", "fiber", "fluids", "cal"].indexOf(a) - ["protein", "fiber", "fluids", "cal"].indexOf(b)).forEach(k => out.push({ k, n: n(k), base: w.hits[k], why: got(k) + (k === "protein" || k === "fiber" ? staple(k) : k === "fluids" ? " A glass with each meal goes a long way." : " Within 15% counts.") }));
@@ -5541,7 +5541,7 @@ function wkOpen(mon) {
   const dots = () => { const L = ["M", "T", "W", "T", "F", "S", "S"], F = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]; return h("div", { class: "wkdots", role: "table", "aria-label": "Goals hit each day" }, h("div", { role: "row" }, h("span"), ...L.map(x => h("span", { "aria-hidden": "true" }, x)), h("span")),
     ...w.keys.map(k => h("div", { role: "row", style: `--c:${WK_COL[k]}` }, h("b", { role: "rowheader" }, WK_NAME[k]), ...w.all.map((x, i) => h("i", { role: "cell", class: x ? (x.hit[k] ? "on" : "") : "none", "aria-label": `${F[i]}: ${x ? (x.hit[k] ? "hit" : "logged") : "not logged"}` })), h("span", { class: "wkn" }, String(w.hits[k]))))); };
   const cards = opts.map(o => h("button", { type: "button", class: "qzopt wkfoc", "aria-pressed": String(pick === o), onclick: e => { pick = o; cards.forEach(c => c.setAttribute("aria-pressed", String(c === e.currentTarget))); go.disabled = false; go.textContent = mon === mondayOf(todayStr()) ? "Start Monday with this" : "Go with this"; } }, h("span", {}, h("b", {}, focName(o)), h("small", {}, o.why))));
-  const go = h("button", { type: "button", class: "btn", disabled: !pick, onclick: () => { wkSave(next, pick); closeSheet("wkSheet"); renderWeekBanner(); renderRevPrompt(); say(pick.k === "keep" ? "Keep it going it is. Have a good week." : `“${focName(pick)}” is set. I’ll keep count on Today.`); } }, pick ? "Keep this one" : "Choose one to finish");
+  const go = h("button", { type: "button", class: "btn", disabled: !pick, onclick: () => { wkSave(next, pick); closeSheet("wkSheet"); renderWeekBanner(); renderRevPrompt(); say(pick.k === "keep" ? "Keep it going it is. Have a good week." : `“${focName(pick)}” is set. I’ll keep count on My Day.`); } }, pick ? "Keep this one" : "Choose one to finish");
   const res = had ? wkFocusResult(had, w) : null, goal = some && full ? wkGoal(w, g) : null;
   $("wkRev").replaceChildren(...[head,
     res && w.n ? sec(`Your focus: ${focName(had)}`, h("p", {}, h("b", {}, res[0] + " "), res[1])) : null,
@@ -5883,14 +5883,14 @@ const mswitch = (icon, label, id, on, change) => h("label", { class: "mbtn switc
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
-  grp("Library", mbtn("bowl", "My foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
+  grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
     mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); renderSupNow(); renderWeigh(); renderRevPrompt(); renderWeekBanner(); say(e.target.checked ? "Brimlet is back. He’ll bring your reminders and cheer you on." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
-    mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on Today each day." : "Daily tips are off."); })),
+    mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on My Day each day." : "Daily tips are off."); })),
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: () => {
     if (Q.length && !confirm(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`)) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
