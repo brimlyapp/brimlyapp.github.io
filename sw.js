@@ -51,7 +51,7 @@ self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(caches.open("brimly-prefs").then((c) => c.match("/brimlet-off")).catch(() => null).then((off) => {
     const his = d.tag === "supps" && !off, [title, body] = his ? brimSays(d.title || "", d.body || "") : [d.title || "Brimly", d.body || ""];
-    return self.registration.showNotification(title, { body, tag: d.tag || "brimly", icon: his ? (d.title === "Before bed" ? "./brimlet-bed.png?v=3" : "./brimlet-hi.png?v=1") : "./icon-192.png?v=3", badge: "./icon-192.png?v=3", data: { url: d.url || "./" } });
+    return self.registration.showNotification(title, { body, tag: d.tag || "brimly", icon: his ? (d.title === "Before bed" ? "./brimlet-bed.png?v=4" : "./brimlet-hi.png?v=2") : "./icon-192.png?v=3", badge: "./icon-192.png?v=3", data: { url: d.url || "./" } });
   }));
 });
 self.addEventListener("notificationclick", (e) => {
