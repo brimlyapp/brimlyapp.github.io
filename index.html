@@ -943,7 +943,7 @@ html.nolift #tabs button[data-tab=lift],html.nolift #liftMenu,html.nolift #liftT
 .raibox{background:var(--tint);border-radius:16px;padding:0 14px}
 .raibox summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer}
 .raibox summary::-webkit-details-marker{display:none}
-.raibox textarea{width:100%;font-size:16px}
+.raibox textarea,#fbText{width:100%;font:16px/1.45 Outfit,sans-serif;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical}
 .raibox[open] .nchev{transform:rotate(225deg);margin-bottom:-4px}
 html.desk .tsum{padding:20px 22px;gap:10px}
 html.desk .tsum .bar{display:none}
@@ -1244,6 +1244,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Invite family and friends</h1></div>
   <div id="invBox" class="stack" style="gap:14px"></div>
 </section>
+<section id="s-feedback" class="screen" data-screen hidden>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:28px">Feedback</h1></div>
+  <div id="fbList" class="stack" style="gap:14px"></div>
+</section>
 <section id="s-quiz" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Quiz with Brimlet</h1></div>
   <div id="quizBody" class="stack"></div>
@@ -1527,6 +1531,15 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="pfoot"><b id="mbSum" style="font-size:14px"></b><button class="btn">Save meal</button></div>
 </form></div>
 
+<div class="sheet" id="fbSheet" hidden><form class="panel" id="fbForm" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fbTitle" style="margin:0">Send feedback</h2><button type="button" class="round" data-close="fbSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
+  <div class="chipwrap" id="fbKinds" role="group" aria-label="What kind of feedback"></div>
+  <label>Your message<textarea id="fbText" rows="5" maxlength="2000" required></textarea></label>
+  <p class="mute" id="fbWith" style="margin:0;font-size:13px"></p>
+  <div class="pfoot"><button class="btn" id="fbSend">Send</button></div>
+</form></div>
+
 <div class="sheet" id="ideaSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="idTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="idTitle" style="margin:0"></h2><button type="button" class="round" data-close="ideaSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="idBody" class="stack" style="gap:16px"></div>
@@ -1550,7 +1563,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-81";
+const APP_VERSION = "2026.12.23-82";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1913,6 +1926,7 @@ const ICON = {
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0"/>',
   lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
   refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12l2.2 2.2L15.5 9.5"/>',
@@ -4159,15 +4173,18 @@ function setLift(on) {
 }
 function show(id) {
   if (!liftOn() && (id === "lift" || id === "liftplan")) id = "today";
+  if (S.tab !== "menu" && S.tab !== "feedback") S.lastTab = S.tab; // where you were before Menu, sent with feedback
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz"].includes(id) ? "menu" : id;
+  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz", "feedback"].includes(id) ? "menu" : id;
   if (id === "supps") renderSuppScreen();
   if (id === "foods") { S.ftab ||= "all"; loadIdeas(); renderFoods(); } else if (S.scanTo) { stopScan(); scanHome(); }
   id === "quiz" ? qzHome() : fxStop();
   if (id === "nutr") renderNutrScreen();
   if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
   if (id === "invite") renderInvite();
+  if (id === "feedback") renderFeedback();
+  if (id === "menu") fbCount();
   if (id === "liftplan") renderLiftPlan();
   if (id === "clear") renderClear();
   if (id === "theme") renderTheme();
@@ -6123,6 +6140,41 @@ function qzDone() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return chime(); const o = h("div", { class: "fxover" }); document.body.append(o); revFx("Excellent", o); }, 300);
 }
 
+/* ---------- Feedback: anyone sends it from Menu; the owner reads it there too ---------- */
+const FB_KINDS = [["problem", "Something’s wrong", "What happened, and what did you expect?"], ["idea", "An idea", "What would make Brimly better for you?"], ["like", "Something I like", "What’s working well?"]];
+let fbKind = "problem";
+const fbScreen = () => document.querySelector(`#s-${S.lastTab || "today"} h1`)?.textContent.trim().slice(0, 60).replace(/^Today$/, "My Day") || "My Day";
+const fbDevice = () => { const u = navigator.userAgent, os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Other"; return `${os}, ${matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "installed app" : "browser"}, ${innerWidth}×${innerHeight}`; };
+function fbKindsDraw() {
+  $("fbKinds").replaceChildren(...FB_KINDS.map(([k, l]) => h("button", { type: "button", class: "chip", "aria-pressed": String(k === fbKind), onclick: () => { fbKind = k; fbKindsDraw(); } }, l)));
+  $("fbText").placeholder = FB_KINDS.find(x => x[0] === fbKind)[2];
+}
+function openFeedback() { fbKindsDraw(); $("fbWith").textContent = `Sent with it: your email, build ${APP_VERSION}, the screen you were on (${fbScreen()}) and your device (${fbDevice()}). Nothing from your food log.`; openSheet("fbSheet"); }
+$("fbForm").onsubmit = async ev => {
+  ev.preventDefault(); const body = $("fbText").value.trim(); if (!body) return say("Write a few words first.");
+  $("fbSend").disabled = true; const { error, queued } = await write({ t: "feedback", op: "insert", row: { id: uuid(), kind: fbKind, body, build: APP_VERSION, screen: fbScreen(), device: fbDevice() } }); $("fbSend").disabled = false;
+  if (error) return fail("Not sent", error); // the text stays, so it can be tried again
+  $("fbText").value = ""; closeSheet("fbSheet"); toast(queued ? "Saved. It’s sent when you’re back online." : "Thank you. Your feedback was sent."); if (S.role === "owner") fbCount();
+};
+async function fbCount() { // the number of unread ones, on the owner's Menu row
+  if (S.role !== "owner") return; const { count, error } = await db.from("feedback").select("id", { count: "exact", head: true }).eq("done", false);
+  const n = error ? 0 : count || 0; $("fbNew").hidden = !n; $("fbNew").textContent = `${n} new`;
+}
+async function renderFeedback() {
+  const box = $("fbList"); box.replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Loading…"));
+  const { data, error } = await db.from("feedback").select("*").order("created_at", { ascending: false }).limit(200);
+  if (error) return box.replaceChildren(h("p", { style: "margin:0" }, isNet(error) ? "You’re offline. Feedback needs a connection." : `Couldn’t load feedback: ${error.message}`));
+  const open = data.filter(x => !x.done), done = data.filter(x => x.done), kind = k => FB_KINDS.find(x => x[0] === k)?.[1] || k, at = x => new Date(x.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const card = x => h("section", { class: "card stack", style: "gap:8px" }, h("b", {}, kind(x.kind)), h("p", { style: "margin:0;white-space:pre-wrap;overflow-wrap:anywhere" }, x.body),
+    h("p", { class: "mute", style: "margin:0;font-size:13px;overflow-wrap:anywhere" }, [x.who || "Unknown", at(x), x.screen, x.device, x.build && `build ${x.build}`].filter(Boolean).join(" · ")),
+    h("button", { type: "button", class: "btn soft", onclick: async () => { const { error } = await db.from("feedback").update({ done: !x.done }).eq("id", x.id); if (error) return fail("Not saved", error); renderFeedback(); fbCount(); } }, x.done ? "Move back to new" : "Mark as done"));
+  const text = open.map(x => `[${kind(x.kind)}] ${x.body}\n(${[at(x), x.screen, x.device, x.build].filter(Boolean).join(", ")})`).join("\n\n");
+  box.replaceChildren(...[!data.length && h("p", { class: "mute", style: "margin:0" }, "Nothing yet. When someone sends feedback from Menu, it shows up here."),
+    data.length && !open.length && h("p", { class: "mute", style: "margin:0" }, "Nothing new. You’re all caught up."),
+    open.length && h("button", { type: "button", class: "btn soft", onclick: () => copyText(text, "Copied, without names or emails.") }, "Copy new feedback"), ...open.map(card),
+    done.length && h("details", { class: "raibox" }, h("summary", {}, h("span", { class: "ntop" }, h("b", {}, `Done (${done.length})`)), h("span", { class: "nchev", "aria-hidden": "true" })), h("div", { class: "stack", style: "gap:12px;padding:0 0 12px" }, ...done.map(card)))].filter(Boolean));
+}
+
 /* ---------- Menu ---------- */
 function mbtn(icon, label, o = {}) {
   return h("button", { type: "button", class: "mbtn", disabled: !!o.soon, onclick: o.go }, h("span", { class: "ico" }, ic(ICON[icon])), h("span", { class: "lbl" }, label, o.soon ? h("span", { class: "tag" }, "Coming later") : null), o.soon ? null : h("span", { class: "ch" }, ic(ICON.chev)));
@@ -6134,7 +6186,7 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "all"; show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
+  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback }), Object.assign(mbtn("clip", h("span", {}, "Read feedback ", h("span", { class: "btag", id: "fbNew", hidden: true })), { go: () => show("feedback") }), { id: "fbMenu", hidden: true }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
@@ -6552,7 +6604,7 @@ async function renderInvite() {
 async function loadRole() {
   const { data, error } = await db.from("app_members").select("role").eq("user_id", S.uid).maybeSingle();
   S.role = error ? "owner" : (data?.role || "member");
-  $("invMenu").hidden = S.role !== "owner";
+  $("invMenu").hidden = S.role !== "owner"; $("fbMenu").hidden = data?.role !== "owner"; fbCount();
 }
 
 /* ---------- sign-in ---------- */
