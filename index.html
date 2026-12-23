@@ -776,7 +776,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .onbrim{display:flex;align-items:center;gap:14px;margin-bottom:2px}.onbrim p{margin:0;background:var(--card);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4}
 .celeflip{--brR:#fff;--brI:#fff;--brG:rgba(10,40,52,.28);--brS:rgba(10,40,52,.35);--brE:transparent}.celeflip>.brimlet{position:absolute;left:14px;top:50%;transform:translateY(-50%);height:82%;aspect-ratio:120/112;width:auto!important}.celeflip>.brimlet svg{height:100%;width:100%}
 .nrow .celeflip>.brimlet{left:8px;height:94%}
-#tour{position:fixed;inset:0;z-index:120;cursor:pointer}
+html.touring{overflow:hidden}
+#tour{position:fixed;inset:0;z-index:120;cursor:pointer;touch-action:none;overscroll-behavior:none}
 .tourhole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px rgba(4,10,18,.72),0 0 0 3px var(--green);transition:top .35s,left .35s,width .35s,height .35s}
 .tourbub{position:absolute;display:flex;align-items:center;gap:12px;background:var(--solid);color:var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 .tourbub p{margin:0;font:600 17px/1.35 Outfit,sans-serif}.tourdots{display:flex;gap:5px;margin-top:8px}.tourdots i{width:18px;height:4px;border-radius:2px;background:var(--track)}.tourdots i.on{background:var(--green)}
@@ -1539,7 +1540,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-78";
+const APP_VERSION = "2026.12.23-79";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3299,36 +3300,45 @@ async function obFinish() {
   if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); });
   if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
 }
-/* ---------- Show me around: five short highlights on Today (about 20 seconds) for people new to tracking ----------
-   Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. */
+/* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu (about 30 seconds) ----------
+   Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. The page can't be scrolled meanwhile. */
 const TOUR = [
   [".tsum", "Your calories and macros add up here."],
   ["#find", "Add food here: type, speak or scan."],
   ["#meals > :first-child", "Or tap + to add straight to a meal."],
   ["#fluCard", "Track your drinks here. One tap adds water."],
   ["#nutCard,#fibCard", "Vitamins, minerals and fiber fill in on their own."],
+  ["#mfTabs", "What you scan or save lives here, plus recipe ideas to try.", "foods"], // third value: the screen it's on
+  ["#s-progress > .seg4", "Your trends build here as you log.", "progress"],
+  ["#menuBox > :first-child", "Your targets and weight check are here. You can replay this tour from Menu, too.", "menu"],
 ];
 let tourT = 0;
 function startTour(done = () => {}) {
   show("today"); if (S.day !== todayStr()) goDay(todayStr());
   $("tour")?.remove(); clearTimeout(tourT);
-  const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false;
+  const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false, iv = 0;
   const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
   const bub = h("div", { class: "tourbub" }, brimletOn() ? brimlet("hello", 0.6, 62) : null, h("div", {}, text, dots));
-  const end = () => { if (over) return; over = true; clearTimeout(tourT); el.remove(); removeEventListener("keydown", key); scrollTo(0, 0); done(); };
+  const end = () => { if (over) return; over = true; clearTimeout(tourT); clearInterval(iv); el.remove(); removeEventListener("keydown", key, true); document.documentElement.classList.remove("touring"); show("today"); scrollTo(0, 0); done(); };
   const el = h("div", { id: "tour", role: "dialog", "aria-label": "Show me around", onclick: e => { if (!e.target.closest(".tourskip")) next(); } }, hole, bub, h("button", { type: "button", class: "tourskip", onclick: end }, "Skip"));
-  const key = e => { if (e.key === "Escape") end(); };
+  const skip = el.querySelector(".tourskip"), hold = e => { if (e.cancelable) e.preventDefault(); };
+  const key = e => { if (e.key === "Escape") return end(); if ((e.key === "Enter" || e.key === " ") && document.activeElement === skip) return; if (["Enter", " ", "Tab", "ArrowRight", "ArrowDown", "ArrowUp", "ArrowLeft", "PageDown", "PageUp", "Home", "End"].includes(e.key)) { hold(e); e.stopPropagation(); if (["Enter", " ", "ArrowRight"].includes(e.key)) next(); } };
+  for (const t of ["touchmove", "wheel"]) el.addEventListener(t, hold, { passive: false }); // no scrolling underneath
   function next() {
     clearTimeout(tourT); if (++i >= stops.length) return end();
-    const els = [...document.querySelectorAll(stops[i][0])]; els[0].scrollIntoView({ block: "center", behavior: "auto" });
-    const rs = els.map(x => x.getBoundingClientRect()), pad = 8, t = Math.max(4, Math.min(...rs.map(r => r.top)) - pad), l = Math.max(4, Math.min(...rs.map(r => r.left)) - pad), r = Math.min(innerWidth - 4, Math.max(...rs.map(r => r.right)) + pad), b = Math.min(innerHeight - 4, Math.max(...rs.map(r => r.bottom)) + pad, t + innerHeight * 0.5);
-    Object.assign(hole.style, { top: t + "px", left: l + "px", width: r - l + "px", height: b - t + "px" });
+    const tab = stops[i][2] || "today"; if (S.tab !== tab) { if (tab === "foods") S.ftab = "all"; show(tab); }
+    document.querySelector(stops[i][0]).scrollIntoView({ block: "center", behavior: "auto" }); place();
     text.textContent = stops[i][1]; [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
-    const w = Math.min(360, innerWidth - 32), below = innerHeight - b > 150; bub.style.width = w + "px"; bub.style.left = Math.max(16, Math.min(innerWidth - w - 16, (l + r) / 2 - w / 2)) + "px";
-    bub.style.top = below ? b + 14 + "px" : "auto"; bub.style.bottom = below ? "auto" : innerHeight - t + 14 + "px";
     if (auto) tourT = setTimeout(next, i ? 4100 : 4400);
   }
-  document.body.append(el); addEventListener("keydown", key); next();
+  function place() { // measured again while a stop is showing, so the frame stays right if the page loads something or the phone turns
+    const els = [...document.querySelectorAll(stops[i][0])]; if (!els.length) return;
+    const rs = els.map(x => x.getBoundingClientRect()), pad = 8, t = Math.max(4, Math.min(...rs.map(r => r.top)) - pad), l = Math.max(4, Math.min(...rs.map(r => r.left)) - pad), r = Math.min(innerWidth - 4, Math.max(...rs.map(r => r.right)) + pad), b = Math.min(innerHeight - 4, Math.max(...rs.map(r => r.bottom)) + pad, t + innerHeight * 0.5);
+    Object.assign(hole.style, { top: t + "px", left: l + "px", width: r - l + "px", height: b - t + "px" });
+    const w = Math.min(360, innerWidth - 32), below = innerHeight - b > 150; bub.style.width = w + "px"; bub.style.left = Math.max(16, Math.min(innerWidth - w - 16, (l + r) / 2 - w / 2)) + "px";
+    bub.style.top = below ? b + 14 + "px" : "auto"; bub.style.bottom = below ? "auto" : innerHeight - t + 14 + "px";
+  }
+  document.documentElement.classList.add("touring"); document.body.append(el); addEventListener("keydown", key, true); skip.focus({ preventScroll: true }); next(); iv = setInterval(place, 250);
 }
 /* ---------- The end of the first day: an offer to see how it added up (evening, or the next morning) ---------- */
 const firstGet = () => { try { return JSON.parse(localStorage.getItem("brimly.first") || "null"); } catch { return null; } };
