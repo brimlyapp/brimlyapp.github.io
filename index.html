@@ -281,7 +281,6 @@ body.syncbar{padding-top:44px}
 .pitem .chg{color:var(--link);font-weight:600;font-size:14px;flex:none}
 html:not(.desk){touch-action:manipulation}
 html:not(.desk) input,html:not(.desk) select,html:not(.desk) textarea{font-size:16px}
-html.desk #foodHint{text-align:left!important}
 .tcol{display:contents}
 .tmac{display:none}
 html.desk .tmac{display:flex;flex-direction:column;gap:10px;margin-top:4px}
@@ -324,9 +323,8 @@ html.desk #s-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))
 html.desk #s-progress>div:first-child,html.desk #s-progress>.seg,html.desk #s-progress>.streak{grid-column:1/-1}
 html.desk #s-progress>.seg{max-width:360px}
 html.desk #s-progress .card{margin:0}
-html.desk #s-foods>.seg{max-width:480px}
+html.desk #s-foods>.seg,html.desk #s-foods>.mfsearch{max-width:560px}
 html.desk #foodList{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-html.desk #newItem{max-width:320px}
 html.desk #s-menu,html.desk #s-targets,html.desk #s-weight,html.desk #s-backup,html.desk #s-theme{max-width:760px}
 html.desk #toast{bottom:24px;left:calc(50% + 110px)}
 html.desk #updBar{bottom:24px;left:252px;right:32px}
@@ -679,6 +677,22 @@ html:has(.sheet:not([hidden])){overflow:hidden}
 .panel>.row:first-child:has(>.round[data-close]){position:sticky;top:-20px;z-index:4;background:var(--bg);margin:-20px -20px 0;padding:14px 20px 10px}
 .pfoot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
 #recipeForm>*,#foodForm>*{flex-shrink:0}
+.seg.seg5 button{font-size:14px;padding:0 4px}
+.mfsearch{gap:10px}.mfsearch input{flex:1;min-width:0}.mfsearch .btn{width:52px;height:52px;padding:0;flex:none;display:grid;place-items:center}
+.mflist{display:grid;gap:22px}.mflist>section{display:grid;gap:10px;min-width:0}.mflist h2{font-size:17px;margin:0}
+.mfh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.mfh button{color:var(--green);font-weight:600;font-size:14px;min-height:32px;padding:0 2px}
+.mfc{background:var(--card);border-radius:18px;padding:2px 14px}
+.mfr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.mfr:first-child{border-top:0}
+#mfScanAt:empty,#mfRes:empty{display:none}
+.mfr>button:first-child{padding:0;height:auto;flex:1;min-width:0;text-align:left;line-height:1.35}.mfr b{display:block;font-size:15.5px;font-weight:600}.mfr small{font-weight:500;display:block;font-size:13px;color:var(--mute)}
+.mfr .mflog{height:40px;padding:0 15px;flex:none}
+.mfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mfi{background:var(--card);border-radius:18px;padding:12px;text-align:left;display:grid;gap:5px;align-content:start;line-height:1.3;height:auto}.mfi i{font-style:normal;font-size:24px;line-height:1}.mfi b{font-size:15px;font-weight:600}.mfi small{font-weight:500;font-size:12.5px;color:var(--mute)}
+.chipwrap{display:flex;flex-wrap:wrap;gap:8px}#mbLogList{padding:2px 0 12px}.chipwrap .chip[aria-pressed=true]{background:var(--green);color:var(--on)}
+.mfe{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:start}.mfe p{margin:0}
+.steps{margin:0;padding:0 0 12px 20px;display:grid;gap:8px;line-height:1.45}
+.idn{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.idn div{background:var(--card);border-radius:14px;padding:9px 2px;font-size:12px;color:var(--mute)}.idn b{display:block;font-size:17px;color:var(--ink)}
+.idl{margin:0;padding:0;list-style:none}.idl li{padding:7px 0;border-top:1px solid var(--line)}.idl li:first-child{border-top:0}
 .ing{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);line-height:1.3}
 .ing>div{min-width:0;flex:1}.ing button{width:40px;height:40px;flex:none;color:var(--mute);border-radius:12px}
 details summary{cursor:pointer;font-weight:600;padding:10px 0}
@@ -1103,11 +1117,11 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- MY FOODS -->
 <section id="s-foods" class="screen" data-screen hidden>
-  <div><h1>My Foods</h1><div class="mute">Foods and recipes you made</div></div>
-  <div class="seg" role="group" aria-label="Show"><button id="fFoods" aria-pressed="true">Foods</button><button id="fRecipes" aria-pressed="false">Recipes</button><button id="fMeals" aria-pressed="false">Meals</button></div>
-  <div id="foodList" class="stack"></div>
-  <button class="btn" id="newItem"></button>
-  <p class="mute" id="foodHint" style="text-align:center;margin:0"></p>
+  <h1>My Foods</h1>
+  <div class="row mfsearch"><input id="mfQ" type="search" placeholder="Search everything you’ve saved" aria-label="Search My Foods"><button type="button" class="btn" id="mfScan" aria-label="Scan a barcode into My Foods"></button></div>
+  <div id="mfScanAt"></div><ul id="mfRes" class="results"></ul>
+  <div class="seg seg5" role="group" aria-label="Show" id="mfTabs"></div>
+  <div id="foodList" class="mflist"></div>
 </section>
 
 <!-- PROGRESS -->
@@ -1481,6 +1495,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="row"><label style="flex:1">Name<input id="rName" required></label><label style="width:110px">Servings<input id="rServ" type="number" min="0.25" step="any" inputmode="decimal" value="1" required></label></div>
   <label>One serving is<input id="rServDesc" placeholder="e.g. 1 bowl, 1 cup, 1 slice, 1/8 of the pan" maxlength="60"></label>
   <p id="rAiNote" class="mute" style="margin:0;font-size:13px" hidden></p>
+  <details id="rHow" class="raibox" hidden><summary><span class="ntop"><b>How to make it</b></span><span class="nchev" aria-hidden="true"></span></summary><ol id="rHowList" class="steps"></ol></details>
   <div><b>Ingredients</b><div id="rIngs"></div></div>
   <input id="rQ" type="search" placeholder="Search an ingredient" aria-label="Search an ingredient">
   <ul id="rResults" class="results"></ul>
@@ -1489,6 +1504,23 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <button type="button" class="btn danger" id="rDelete" hidden>Delete recipe</button>
   <div class="pfoot"><b id="rPer" style="font-size:14px"></b><button class="btn" id="rSave">Save recipe</button></div>
 </form></div>
+
+<div class="sheet" id="mealSheet" hidden><form class="panel" id="mealForm" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="mbTitle" style="margin:0">New meal</h2><button type="button" class="round" data-close="mealSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
+  <label>Name<input id="mbName" maxlength="80" placeholder="For example, Weekday breakfast" required></label>
+  <div><b>What’s in it</b><div id="mbItems"></div></div>
+  <details id="mbLog" class="raibox"><summary><span class="ntop"><b>Add from your log</b><span class="msum" id="mbLogSum"></span></span><span class="nchev" aria-hidden="true"></span></summary><div id="mbLogList" class="chipwrap"></div></details>
+  <input id="mbQ" type="search" placeholder="Search a food to add" aria-label="Search a food to add"><ul id="mbRes" class="results"></ul>
+  <button type="button" class="btn danger" id="mbDelete" hidden>Delete meal</button>
+  <div class="pfoot"><b id="mbSum" style="font-size:14px"></b><button class="btn">Save meal</button></div>
+</form></div>
+
+<div class="sheet" id="ideaSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="idTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="idTitle" style="margin:0"></h2><button type="button" class="round" data-close="ideaSheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><div id="idBody" class="stack" style="gap:16px"></div>
+  <div class="pfoot"><div class="row"><button type="button" class="btn" style="flex:1;padding:0 8px" id="idLog">Log 1 serving</button><button type="button" class="btn alt" style="flex:1;padding:0 8px" id="idSave">Save to my recipes</button></div></div>
+</div></div>
 
 <div class="sheet top" id="entrySheet" hidden><form class="panel" id="entryForm" role="dialog" aria-modal="true" aria-labelledby="eTitle">
   <h2 id="eTitle">Add food</h2><p class="smsg" role="status"></p>
@@ -1507,7 +1539,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-77";
+const APP_VERSION = "2026.12.23-78";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2245,7 +2277,7 @@ setInterval(flush, 30000);
 
 /* ---------- state ---------- */
 const DEFAULT_T = { calories: 2200, protein: 160, carbs: 220, fat: 70 };
-const S = { dayRow: null, savedMeals: [], uid: null, day: todayStr(), entries: [], recent: [], targets: { ...DEFAULT_T }, foods: [], recipes: [], weights: [], meals: savedMeals, open: new Set(), meal: mealFor(savedMeals), tab: "today", ftab: "foods", range: 7 };
+const S = { dayRow: null, savedMeals: [], uid: null, day: todayStr(), entries: [], recent: [], targets: { ...DEFAULT_T }, foods: [], recipes: [], weights: [], meals: savedMeals, open: new Set(), meal: mealFor(savedMeals), tab: "today", ftab: "all", range: 7 };
 
 async function loadEntries() {
   const day = S.day;
@@ -2269,7 +2301,7 @@ async function loadRecent() {
   const cut = addDays(todayStr(), -60);
   S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderChips(); renderProgress(); if (!chipsTimer) chipsShow();
 }
-async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My Foods", error); S.foods = data; renderFoods(); }
+async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My Foods", error); S.foods = overlay(data, "foods"); if (!error) importScans(); renderFoods(); }
 async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
 async function loadWeights() { const { data, error } = await readOr(db.from("weights").select("*").gte("weighed_on", addDays(todayStr(), -120)).order("weighed_on"), d => C.weights = d, () => C.weights); if (error) return fail("Couldn’t load weights", error); S.weights = overlay(data, "weights", () => true, "weighed_on").sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1); renderProgress(); renderWeight(); renderWeigh(); }
 async function loadTargets() {
@@ -3383,13 +3415,9 @@ async function loadSavedMeals() {
   S.savedMeals = error ? [] : data; if (error) need6(error);
   renderChips(); renderFoods();
 }
-async function saveMealFrom(m) {
+function saveMealFrom(m) {
   const rows = S.entries.filter(x => mealOf(x) === m); if (!rows.length) return;
-  const name = (prompt(`Name this meal so you can log it again in one tap:`, `My ${MEAL_TXT[m] ? mealTxt(m) + " usual" : m.toLowerCase()}`) || "").trim(); if (!name) return;
-  const items = rows.map(x => ({ name: x.name, calories: num(x.calories), protein: num(x.protein), carbs: num(x.carbs), fat: num(x.fat), ...(hasMicro(x.micros) ? { micros: x.micros } : {}) }));
-  const { error } = await db.from("saved_meals").insert({ name, items });
-  if (error) { if (!need6(error)) fail("Not saved", error); return; }
-  await loadSavedMeals(); say(`Saved “${name}”. It’s in your quick picks with 🍽.`);
+  openMeal(null, { name: `My ${MEAL_TXT[m] ? mealTxt(m) + " usual" : m.toLowerCase()}`, items: rows.map(mealItem) });
 }
 async function logSavedMeal(sm) {
   const m = S.meal, rows = (sm.items || []).map(i => ({ ...i, id: uuid(), meal: m, eaten_on: S.day }));
@@ -3405,7 +3433,7 @@ async function logSavedMeal(sm) {
 async function deleteSavedMeal(sm) {
   if (!confirm(`Delete the saved meal “${sm.name}”? Items you already logged stay.`)) return;
   const { error } = await db.from("saved_meals").delete().eq("id", sm.id); if (error) return fail("Couldn’t delete", error);
-  loadSavedMeals();
+  closeSheet("mealSheet"); loadSavedMeals();
 }
 
 /* ---------- voice: fills the search box (works where the browser offers speech recognition) ---------- */
@@ -4111,6 +4139,7 @@ function show(id) {
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
   const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz"].includes(id) ? "menu" : id;
   if (id === "supps") renderSuppScreen();
+  if (id === "foods") { S.ftab ||= "all"; loadIdeas(); renderFoods(); } else if (S.scanTo) { stopScan(); scanHome(); }
   id === "quiz" ? qzHome() : fxStop();
   if (id === "nutr") renderNutrScreen();
   if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
@@ -4130,9 +4159,11 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-go]"
 /* ---------- sheets ---------- */
 function openSheet(id) { $(id).hidden = false; say(); }
 function closeSheet(id) { $(id).hidden = true; if (id === "supEd") seStop(); if (id === "revSheet" && S.revBack) { S.revBack = false; goDay(todayStr()); } say(); }
-// Closing a recipe with unsaved changes takes a second tap, so a stray one can't lose the work.
+// Closing a recipe or meal with unsaved changes takes a second tap, so a stray one can't lose the work.
+const DIRTY = { recipeSheet: () => [R, recipeSig()], mealSheet: () => [MB, mealSig()] };
 function askClose(id) {
-  if (id === "recipeSheet" && recipeSig() !== R.was && R.warned !== recipeSig()) { R.warned = recipeSig(); $("recipeForm").scrollTop = 0; return say("You have changes that aren’t saved. Save below, or close again to leave without them."); }
+  const [o, now] = DIRTY[id]?.() || [];
+  if (o && now !== o.was && o.warned !== now) { o.warned = now; $(id).querySelector(".panel").scrollTop = 0; return say("You have changes that aren’t saved. Save below, or close again to leave without them."); }
   closeSheet(id);
 }
 if (window.visualViewport) { // keyboard open: keep sheets inside what's left of the screen
@@ -4161,11 +4192,13 @@ const usdaToFood = f => {
     sub: sv ? servingLine(sv.household, f.per100, sv.size / 100) : "Pick medium, cup, slice and more"
   };
 };
-const customToFood = c => ({
-  name: c.name, unit: "serving", denom: 1, serving: c.serving || "1 serving", amount: 1, tag: "My food", barcode: c.barcode, micro: hasMicro(c.micros) ? c.micros : null,
-  per: { calories: num(c.calories), protein: num(c.protein), carbs: num(c.carbs), fat: num(c.fat) },
-  sub: servingLine(c.serving, { calories: num(c.calories), protein: num(c.protein), carbs: num(c.carbs), fat: num(c.fat) }, 1)
-});
+// "1 bar (60 g)" on a saved food keeps both ways of measuring it: bars and grams.
+const customToFood = c => {
+  const sv = c.serving || "1 serving", m = sv.match(/^(.*?)\(?\s*([\d.]+)\s*(?:g|ml)\)?\s*$/i), g = m ? num(m[2]) : 0, lab = m ? m[1].replace(/[\s(,]+$/, "").replace(/^1\s+/, "") : "";
+  const per = { calories: num(c.calories), protein: num(c.protein), carbs: num(c.carbs), fat: num(c.fat) };
+  return { name: c.name, tag: "My food", mine: c.id, barcode: c.barcode, per, micro: hasMicro(c.micros) ? c.micros : null, usual: usualOf(c.name), sub: servingLine(c.serving, per, 1),
+    ...(g > 0 ? { unit: "g", denom: g, amount: g, portions: [{ label: lab || "serving", grams: g }] } : { unit: "serving", denom: 1, serving: sv, amount: 1 }) };
+};
 const ingTotals = ings => ({ calories: sum(ings, "calories"), protein: sum(ings, "protein"), carbs: sum(ings, "carbs"), fat: sum(ings, "fat") });
 function recipePer(r) { const t = ingTotals(r.ingredients || []), s = num(r.servings) || 1; return { calories: r1(t.calories / s), protein: r1(t.protein / s), carbs: r1(t.carbs / s), fat: r1(t.fat / s) }; }
 const recipeToFood = r => { const p = recipePer(r), mt = addMicros(r.ingredients || []); return { name: r.name, unit: "serving", denom: 1, serving: r.serving ? `1 serving (${r.serving})` : "1 serving", amount: 1, tag: "Recipe", per: p, micro: hasMicro(mt) ? scaleMicro(mt, 1 / (num(r.servings) || 1)) : null, sub: servingLine("1 serving", p, 1) }; };
@@ -4304,6 +4337,10 @@ function openEntry(o) {
     } else {
       E.units = [{ label: "serving", grams: 1, serv: true }]; fillUnits(); $("eAmt").value = f.amount;
     }
+    if (f.usual) { // start at the amount you usually have
+      const at = E.units.findIndex(u => f.usual.unit === "g" ? u.g : f.usual.unit === "serving" ? u.serv || u.label === "serving" : u.label === f.usual.unit);
+      if (at >= 0) { $("eUnit").value = String(at); $("eAmt").value = f.usual.n; E.touched = true; }
+    }
     scaleEntry();
   }
   $("eSave").textContent = o.saveLabel || "Add to log";
@@ -4361,6 +4398,10 @@ $("entryForm").onsubmit = async ev => {
 // Remember a fiber correction: on this device (recent and scanned foods) and, for a barcode, in the shared product.
 function fixFoodFiber(food, perDenom) {
   const v = Math.round(perDenom * 1000) / 1000;
+  if (food.mine) { // a food you saved: the correction stays with it
+    const f = S.foods.find(x => x.id === food.mine); if (!f) return;
+    f.micros = { ...(f.micros || {}), fiber: v, est: (f.micros?.est || []).filter(k => k !== "fiber") }; write({ t: "foods", op: "update", id: f.id, row: { micros: f.micros } }); return;
+  }
   if (food.micro) food.micro.fiber = v; else food.micro = { fiber: v };
   const hk = food.name.toLowerCase(), hh = HIST.find(x => x.k === hk);
   if (hh) { hh.f.micro = { ...(hh.f.micro || {}), fiber: v }; try { localStorage.setItem("brimly.hist", JSON.stringify(HIST)); } catch {} }
@@ -4413,7 +4454,7 @@ $("eFav").onclick = () => {
   else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. It stays at the front of your quick picks.`); }
   saveFavs(); favLabel();
 };
-const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async (...a) => { remember(f); return addToLog(...a); } });
+const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async row => { remember(f); const ok = await addToLog(row); if (ok && f.scan) saveScan(f); return ok; } });
 const editEntry = e => openEntry({
   title: "Edit entry", meal: mealOf(e), name: e.name, macros: e, saveLabel: "Save changes", deleteLabel: "Delete entry", favable: true,
   onSave: async row => { const { error } = await write({ t: "entries", op: "update", id: e.id, row }); if (error) { fail("Not saved", error); return false; } await Promise.all([loadEntries(), loadRecent()]); return true; },
@@ -5035,6 +5076,28 @@ function validBarcode(code) {
   return (10 - (d.reverse().reduce((s, n, i) => s + n * (i % 2 === 0 ? 3 : 1), 0) % 10)) % 10 === check;
 }
 let lastCode = "", BC = {}; try { BC = JSON.parse(localStorage.getItem("brimly.bc") || "{}"); } catch {}
+// A scan on My Day logs it (and keeps it in My Foods). A scan on My Foods only saves it, then opens it so you can check or adjust it.
+function gotScan(f) {
+  if (!S.scanTo) return pickFood(f);
+  scanHome(); const have = f.mine && S.foods.find(x => x.id === f.mine);
+  openFood(have || saveScan(f)); say(have ? "Already in My Foods. Change anything you like." : "Saved to My Foods. Check the numbers against the label, and change anything you like.");
+}
+const scanHome = () => { S.scanTo = null; $("results").before($("scanner")); };
+// Turns a scanned product into one of your foods: one serving, with everything the label or database had.
+function saveScan(f) {
+  const bare = x => String(x || "").replace(/\D/g, "").replace(/^0+/, ""), had = S.foods.find(x => x.barcode && bare(x.barcode) === bare(f.barcode)); if (had) return had;
+  const po = f.portions?.[0], g = po?.grams || f.denom, k = f.unit === "g" ? g / f.denom : 1, mi = scaleMicro(f.micro, k);
+  const row = { id: uuid(), name: f.name, serving: f.unit === "g" ? (po ? `1 ${po.label} (${r1(g)} g)` : `${r1(g)} g`) : f.serving || "1 serving", barcode: String(f.barcode).replace(/\D/g, "") || null,
+    calories: Math.round(f.per.calories * k), protein: r1(f.per.protein * k), carbs: r1(f.per.carbs * k), fat: r1(f.per.fat * k), micros: hasMicro(mi) ? mi : null };
+  S.foods = [...S.foods, { ...row, created_at: new Date().toISOString() }]; C.foods = S.foods; saveCache(); renderFoods();
+  write({ t: "foods", op: "insert", row }).then(({ error }) => { if (error) { S.foods = S.foods.filter(x => x.id !== row.id); renderFoods(); fail("Couldn’t save it to My Foods", error); } });
+  return row;
+}
+// Once per device: products you scanned and logged before this existed.
+function importScans() {
+  try { if (localStorage.getItem("brimly.scansIn")) return; localStorage.setItem("brimly.scansIn", "1"); } catch { return; }
+  HIST.filter(x => x.f?.barcode && x.f.per).slice(0, 60).forEach(x => saveScan(x.f));
+}
 async function lookupBarcode(raw) {
   const code = String(raw).replace(/\D/g, ""); lastCode = code; $("notFoundBtn").hidden = true;
   if (![8, 12, 13, 14].includes(code.length)) return say(`That’s ${code.length} digits. Barcodes have 8, 12, 13 or 14, so a digit may be missing.`);
@@ -5042,10 +5105,10 @@ async function lookupBarcode(raw) {
   say(`Looking up ${code}…`);
   const norm = s => String(s || "").replace(/\D/g, "").replace(/^0+/, "");
   const mine = S.foods.find(f => f.barcode && norm(f.barcode) === norm(code));
-  if (mine) { $("scanner").hidden = true; say(`Found in My Foods: ${mine.name}.`); return pickFood(customToFood(mine)); }
+  if (mine) { $("scanner").hidden = true; say(`Found in My Foods: ${mine.name}.`); return gotScan(customToFood(mine)); }
   // Scanned before on this device: instant.
   const hit = BC[norm(code)];
-  if (hit && Date.now() - hit.t < 30 * 864e5) { $("scanner").hidden = true; say(`Found: ${hit.f.name}. Check the amount below.`); return pickFood(usdaToFood(hit.f)); }
+  if (hit && Date.now() - hit.t < 30 * 864e5) { $("scanner").hidden = true; say(`Found: ${hit.f.name}. Check the amount below.`); return gotScan({ ...usdaToFood(hit.f), barcode: code, scan: true }); }
   // One trip to food-search: shared scanned products, else USDA Branded + Open Food Facts together (fiber and all).
   try {
     const { data, error } = await db.functions.invoke("food-search", { body: { barcode: code } });
@@ -5053,7 +5116,7 @@ async function lookupBarcode(raw) {
       BC[norm(code)] = { t: Date.now(), f: data.food }; const ks = Object.keys(BC); if (ks.length > 300) delete BC[ks[0]];
       try { localStorage.setItem("brimly.bc", JSON.stringify(BC)); } catch {}
       $("scanner").hidden = true; say(`Found: ${data.food.name}. Check the amount below.`);
-      return pickFood(usdaToFood(data.food));
+      return gotScan({ ...usdaToFood(data.food), barcode: code, scan: true });
     }
     if (!error && data?.notfound) { say(`Barcode ${code} isn’t in any database yet. Save it as your own food, so you only enter it once.`); $("notFoundBtn").hidden = false; return; }
   } catch (e) { console.log("Barcode lookup via food-search failed", e); }
@@ -5067,8 +5130,8 @@ async function lookupBarcode(raw) {
       if (j.status === 1 && p.product_name && Number.isFinite(kcal)) {
         const sq = Number(p.serving_quantity);
         $("scanner").hidden = true; say(`Found: ${p.product_name}. Check the amount below.`);
-        return pickFood(usdaToFood({ name: p.product_name, brand: (p.brands || "").split(",")[0].trim(), serving: sq > 0 ? { size: sq, unit: "g" } : null,
-          per100: { calories: r1(kcal), protein: r1(num(n.proteins_100g)), carbs: r1(num(n.carbohydrates_100g)), fat: r1(num(n.fat_100g)) }, micro: offMicro(n) }));
+        return gotScan({ ...usdaToFood({ name: p.product_name, brand: (p.brands || "").split(",")[0].trim(), serving: sq > 0 ? { size: sq, unit: "g" } : null,
+          per100: { calories: r1(kcal), protein: r1(num(n.proteins_100g)), carbs: r1(num(n.carbohydrates_100g)), fat: r1(num(n.fat_100g)) }, micro: offMicro(n) }), barcode: code, scan: true });
       }
     }
   } catch (e) { console.log("Open Food Facts lookup failed", e); }
@@ -5076,7 +5139,7 @@ async function lookupBarcode(raw) {
     const { data } = await db.functions.invoke("food-search", { body: { query: c } });
     if (Array.isArray(data?.foods) && data.foods.length) {
       $("scanner").hidden = true; say("Matched in USDA. Pick the right item.");
-      return renderResults($("results"), data.foods.map(usdaToFood), pickFood);
+      return renderResults($(S.scanTo ? "mfRes" : "results"), data.foods.map(f => ({ ...usdaToFood(f), barcode: code, scan: true })), f => { $("mfRes").replaceChildren(); gotScan(f); });
     }
   }
   say(`Barcode ${code} isn’t in either database. Save it as your own food, so you only enter it once.`);
@@ -5136,7 +5199,7 @@ $("scan").onclick = async () => {
     scanner = stop; say(SCAN_TIP);
   } catch (e) { if (mine === scanId) say("Couldn’t start the camera (" + (e?.message || e) + "). Take a photo or type the number below."); }
 };
-$("scanStop").onclick = () => stopScan();
+$("scanStop").onclick = () => { stopScan(); scanHome(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) { stopScan(); seStop(); } });
 addEventListener("pagehide", stopScan);
 $("codeForm").onsubmit = async ev => { ev.preventDefault(); const c = $("code").value; await stopScan(false); $("code").value = ""; lookupBarcode(c); };
@@ -5161,40 +5224,135 @@ $("photo").onchange = async () => {
   } catch { say("Couldn’t read a barcode in that photo. Fill the frame with the barcode, hold steady, avoid glare, or type the number."); }
   try { reader.clear(); } catch {}
 };
-$("notFoundBtn").onclick = async () => { const c = lastCode; await stopScan(); openFood(null, c, { thenLog: true }); };
+$("notFoundBtn").onclick = async () => { const c = lastCode, only = !!S.scanTo; await stopScan(); scanHome(); openFood(null, c, { thenLog: !only }); };
 
 /* ---------- My Foods ---------- */
-$("fFoods").onclick = () => { S.ftab = "foods"; renderFoods(); };
-$("fRecipes").onclick = () => { S.ftab = "recipes"; renderFoods(); };
-$("fMeals").onclick = () => { S.ftab = "meals"; renderFoods(); };
-$("newItem").onclick = () => S.ftab === "foods" ? openFood(null, "") : openRecipe();
-function renderFoods() {
-  $("fMeals").setAttribute("aria-pressed", S.ftab === "meals");
-  if (S.ftab === "meals") {
-    $("fFoods").setAttribute("aria-pressed", false); $("fRecipes").setAttribute("aria-pressed", false);
-    $("newItem").hidden = true;
-    $("foodHint").textContent = "To save a meal, open a meal on My Day and tap “Save these as a meal”. Saved meals sit at the front of your quick picks.";
-    const list = S.savedMeals || [];
-    return $("foodList").replaceChildren(...(list.length ? list.map(sm => h("div", { class: "item" },
-      h("div", { style: "flex:1;min-width:0" }, h("b", {}, sm.name), h("span", { class: "mute", style: "display:block" }, `${(sm.items || []).length} items · ${fmt(sum(sm.items || [], "calories"))} kcal`),
-        h("span", { class: "mute", style: "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" }, (sm.items || []).map(i => splitEntry(i.name).name).join(", "))),
-      h("button", { type: "button", class: "btn soft", style: "height:40px;padding:0 16px;flex:none", onclick: () => logSavedMeal(sm) }, "Log"),
-      h("button", { type: "button", class: "del", "aria-label": `Delete ${sm.name}`, onclick: () => deleteSavedMeal(sm) }, "−")))
-      : [h("p", { class: "mute", style: "text-align:center;margin:12px 0" }, "No saved meals yet.")]));
+const MF_TABS = [["all", "All"], ["foods", "Foods"], ["recipes", "Recipes"], ["meals", "Meals"], ["ideas", "Ideas"]], IDEA_TAGS = [["protein", "High protein"], ["fiber", "High fiber"], ["quick", "20 min or less"]];
+const mfGo = t => { S.ftab = t; renderFoods(); scrollTo({ top: 0 }); };
+$("mfScan").replaceChildren($("scan").querySelector("svg").cloneNode(true));
+$("mfScan").onclick = () => { if (S.scanTo) { stopScan(); return scanHome(); } S.scanTo = "foods"; $("mfScanAt").append($("scanner")); $("scan").onclick(); };
+$("mfQ").addEventListener("input", () => renderFoods());
+// How you usually log a food, read from your last 60 days: "Oatmeal, 80 g" -> 80 g, "Bar, 1 bar (60 g)" -> 1 bar, "Shake × 2" -> 2 servings.
+const AMT_RE = [[/^(.*) × ([\d.]+)$/, m => ({ n: num(m[2]), unit: "serving" })], [/^(.*?), ([\d.]+) g$/, m => ({ n: num(m[2]), unit: "g" })], [/^(.*?), ([\d.]+) ([^,]*?) \([\d.]+ g\)$/, m => ({ n: num(m[2]), unit: m[3] })]];
+let useIx = { of: null, map: new Map() };
+function useMap() {
+  if (useIx.of === S.recent) return useIx.map;
+  const map = new Map();
+  for (const r of S.recent || []) {
+    let base = r.name, amt = { n: 1, unit: "serving" }; for (const [re, f] of AMT_RE) { const m = r.name.match(re); if (m) { base = m[1]; amt = f(m); break; } }
+    const k = base.toLowerCase(), o = map.get(k) || { n: 0, last: "", amts: {} }, a = JSON.stringify(amt);
+    o.n++; if ((r.created_at || "") > o.last) o.last = r.created_at; o.amts[a] = (o.amts[a] || 0) + 1; map.set(k, o);
   }
-  $("newItem").hidden = false;
-  const isF = S.ftab === "foods";
-  $("fFoods").setAttribute("aria-pressed", isF); $("fRecipes").setAttribute("aria-pressed", !isF);
-  $("newItem").replaceChildren(ic(ICON.plus), isF ? " New food" : " New recipe");
-  $("newItem").style.cssText = "height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px";
-  $("foodHint").textContent = isF ? "Foods you save here also show up when you search." : "A recipe adds up its ingredients and divides by servings, so one tap logs a single serving. Save a regular meal as a recipe with 1 serving.";
-  const list = isF ? S.foods.map(c => ({ name: c.name, l1: c.serving || "1 serving", l2: `${num(c.calories)} kcal · P ${num(c.protein)} · C ${num(c.carbs)} · F ${num(c.fat)}`, food: customToFood(c), edit: () => openFood(c) }))
-    : S.recipes.map(r => { const p = recipePer(r); return { name: r.name, l1: `Makes ${num(r.servings)} ${num(r.servings) === 1 ? "serving" : "servings"}${r.serving ? ` · 1 serving = ${r.serving}` : ""}`, l2: `${fmt(Math.round(p.calories))} kcal each · P ${p.protein} · C ${p.carbs} · F ${p.fat}`, food: recipeToFood(r), edit: () => openRecipe(r) }; });
-  $("foodList").replaceChildren(...(list.length ? list.map(x => h("div", { class: "item" },
-    h("button", { type: "button", style: "text-align:left;flex:1;min-width:0", onclick: x.edit }, h("b", {}, x.name), h("span", { class: "mute", style: "display:block" }, x.l1), h("span", { class: "mute", style: "display:block" }, x.l2)),
-    h("button", { type: "button", class: "btn soft", style: "height:40px;padding:0 16px;flex:none", onclick: () => openEntry({ title: "Add food", meal: S.meal, name: x.food.name, food: x.food, onSave: addToLog }) }, "Log")))
-    : [h("p", { class: "mute", style: "text-align:center;margin:12px 0" }, isF ? "No foods yet. Add one, or save a scanned barcode that isn’t in the databases." : "No recipes yet.")]));
+  useIx = { of: S.recent, map }; return map;
 }
+const useOf = name => useMap().get(String(name).toLowerCase());
+const usualOf = name => { const o = useOf(name); return o ? JSON.parse(Object.entries(o.amts).sort((a, b) => b[1] - a[1])[0][0]) : null; };
+const usualTxt = u => !u ? "" : u.unit === "g" ? `${u.n} g` : `${u.n} ${u.unit}${u.n > 1 && u.unit === "serving" ? "s" : ""}`;
+const logFood = food => openEntry({ title: "Add food", meal: S.meal, name: food.name, food, onSave: addToLog });
+const macroLine = p => `${fmt(Math.round(num(p.calories)))} kcal · P ${Math.round(num(p.protein))} · C ${Math.round(num(p.carbs))} · F ${Math.round(num(p.fat))}`;
+const mealTotals = sm => ingTotals(sm.items || []);
+// Recipe ideas: read-only library, kept on the device for offline use.
+let ideasAt = 0;
+async function loadIdeas() {
+  if (S.ideas?.length && Date.now() - ideasAt < 36e5) return;
+  const { data, error } = await readOr(db.from("recipe_ideas").select("*").order("sort"), d => C.ideas = d, () => C.ideas || []);
+  if (error || !Array.isArray(data)) return; // library not set up yet: the tab says so
+  ideasAt = Date.now(); S.ideas = data.filter(r => r.ingredients?.length); if (S.tab === "foods") renderFoods();
+}
+const ideaStats = r => r._s ||= (() => { const p = recipePer(r), f = Math.round(num(addMicros(r.ingredients).fiber) / num(r.servings)); return { ...p, fiber: f, tags: [p.protein >= 30 && "protein", f >= 8 && "fiber", r.minutes <= 20 && "quick"].filter(Boolean) }; })();
+const ideaCard = r => { const p = ideaStats(r); return h("button", { type: "button", class: "mfi", onclick: () => openIdea(r) }, h("i", { "aria-hidden": "true" }, r.icon || "🍽"), h("b", {}, r.name), h("small", {}, `${fmt(Math.round(p.calories))} kcal · P ${Math.round(p.protein)} · fiber ${p.fiber}`), h("small", {}, `${r.minutes} min`)); };
+const mfRow = o => h("div", { class: "mfr" }, h("button", { type: "button", onclick: o.open, "aria-label": `${o.name}: open` }, h("b", {}, o.name), o.sub ? h("small", {}, o.sub) : null, h("small", {}, o.nums)), h("button", { type: "button", class: "btn soft mflog", onclick: o.log, "aria-label": `Log ${o.name}` }, "Log"));
+const foodRow = c => { const f = customToFood(c); return mfRow({ name: c.name, sub: [c.serving || "1 serving", f.usual && `usually ${usualTxt(f.usual)}`].filter(Boolean).join(" · "), nums: macroLine(c), open: () => openFood(c), log: () => logFood(f) }); };
+const recipeRow = r => mfRow({ name: r.name, sub: `Makes ${num(r.servings)}${r.serving ? ` · 1 serving = ${r.serving}` : ""}`, nums: macroLine(recipePer(r)), open: () => openRecipe(r), log: () => logFood(recipeToFood(r)) });
+const mealRow = sm => mfRow({ name: sm.name, sub: (sm.items || []).map(i => splitEntry(i.name).name).join(", "), nums: macroLine(mealTotals(sm)), open: () => openMeal(sm), log: () => logSavedMeal(sm) });
+// What still fits today: ranked by how much of the missing protein (and fiber) one serving covers, without going over your calories.
+function fitsToday() {
+  const T = S.targets, now = (S.recent || []).filter(r => r.eaten_on === todayStr()), left = num(T?.calories) - sum(now, "calories"), pLeft = Math.max(0, num(T?.protein) - sum(now, "protein"));
+  if (!(num(T?.calories) > 0) || left < 200) return null;
+  const fLeft = Math.max(0, nutTarget(NUTS[0]) - num(addMicros(now).fiber)), mine = new Set(S.recipes.map(r => r.name.toLowerCase()));
+  const all = [...S.recipes.map(r => ({ r, own: true })), ...(S.ideas || []).filter(r => !mine.has(r.name.toLowerCase())).map(r => ({ r }))];
+  const got = all.map(o => { const p = o.own ? { ...recipePer(o.r), fiber: num(addMicros(o.r.ingredients || []).fiber) / (num(o.r.servings) || 1) } : ideaStats(o.r);
+    return { ...o, p, v: (pLeft > 0 ? Math.min(1, p.protein / Math.min(pLeft, 45)) * 2 : 0) + (fLeft > 0 ? Math.min(1, p.fiber / Math.min(fLeft, 12)) : 0) }; }).filter(o => o.p.calories > 80 && o.p.calories <= left).sort((a, b) => b.v - a.v).slice(0, 4);
+  return got.length ? { left, pLeft, got } : null;
+}
+function renderFoods() {
+  const tab = S.ftab || "all", box = $("foodList"), q = $("mfQ").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), hit = (...t) => { const x = t.join(" ").toLowerCase(); return words.every(w => x.includes(w)); };
+  if (S.tab !== "foods") return; // drawn when you open the screen
+  $("mfTabs").replaceChildren(...MF_TABS.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === tab), onclick: () => mfGo(k) }, l)));
+  const foods = S.foods.filter(c => hit(c.name)).map(c => ({ c, at: [useOf(c.name)?.last || "", c.created_at || ""].sort()[1] })).sort((a, b) => b.at.localeCompare(a.at)).map(o => o.c);
+  const recipes = S.recipes.filter(r => hit(r.name, ...(q ? (r.ingredients || []).map(i => i.name) : []))), meals = (S.savedMeals || []).filter(m => hit(m.name, ...(q ? (m.items || []).map(i => i.name) : [])));
+  const ideas = (S.ideas || []).filter(r => hit(r.name, r.meal || "", ...(q ? r.ingredients.map(i => i.name) : [])) && (tab !== "ideas" || !S.ideaTag || ideaStats(r).tags.includes(S.ideaTag)));
+  const sec = (t, act, ...kids) => h("section", {}, h("div", { class: "mfh" }, h("h2", {}, t), act ? h("button", { type: "button", onclick: act[1] }, act[0]) : null), ...kids);
+  const list = (rows, one) => h("div", { class: "mfc" }, ...rows.map(one)), empty = (t, ...btns) => h("div", { class: "mfe" }, h("p", { class: "mute" }, t), ...btns), btn = (t, go) => h("button", { type: "button", class: "btn soft", onclick: go }, t);
+  const grid = rs => h("div", { class: "mfg" }, ...rs.map(ideaCard)), newFood = () => openFood(null, ""), newRecipe = () => openRecipe(), newMeal = () => openMeal();
+  if (q) {
+    const out = [foods.length && sec("Foods", null, list(foods, foodRow)), recipes.length && sec("Recipes", null, list(recipes, recipeRow)), meals.length && sec("Meals", null, list(meals, mealRow)), ideas.length && sec("Ideas", null, grid(ideas))].filter(Boolean);
+    return box.replaceChildren(...(out.length ? out : [empty(`Nothing here matches “${q}”. To look in the food database, search on My Day.`, btn("Add it as a food", () => openFood(null, "", { name: $("mfQ").value.trim() })))]));
+  }
+  if (tab === "foods") return box.replaceChildren(sec(foods.length ? `${foods.length} ${foods.length === 1 ? "food" : "foods"}` : "Foods", ["+ New food", newFood], foods.length ? list(foods, foodRow) : empty("Everything you scan lands here, ready to edit. Your version is the one Brimly uses the next time you scan it.", btn("Scan something", () => $("mfScan").click()))));
+  if (tab === "recipes") return box.replaceChildren(sec(recipes.length ? `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}` : "Recipes", ["+ New recipe", newRecipe], recipes.length ? list(recipes, recipeRow) : empty("Paste a recipe and Brimly works out one serving, or save one from Ideas.", btn("See ideas", () => mfGo("ideas")))));
+  if (tab === "meals") return box.replaceChildren(sec(meals.length ? `${meals.length} ${meals.length === 1 ? "meal" : "meals"}` : "Meals", ["+ New meal", newMeal], meals.length ? list(meals, mealRow) : empty("Things you eat together, logged in one tap. Pick them from your day, or search for them.", btn("Build a meal", newMeal))));
+  if (tab === "ideas") return box.replaceChildren(h("section", {}, h("div", { class: "chipwrap" }, ...IDEA_TAGS.map(([k, l]) => h("button", { type: "button", class: "chip", "aria-pressed": String(S.ideaTag === k), onclick: () => { S.ideaTag = S.ideaTag === k ? "" : k; renderFoods(); } }, l))),
+    ideas.length ? grid(ideas) : empty(S.ideas ? "Nothing fits that filter yet." : navigator.onLine ? "Loading ideas…" : "Ideas need a connection the first time.")));
+  // All: what you use most, then a bit of everything
+  const by = new Map(); for (const r of S.recent || []) if (r.name !== "Quick add") { const o = by.get(r.name) || { r, n: 0 }; o.n++; by.set(r.name, o); }
+  const usual = [...by.values()].filter(o => o.n > 1).sort((a, b) => b.n - a.n).slice(0, 6), fit = fitsToday();
+  const more = (n, k) => n ? [`See all`, () => mfGo(k)] : null;
+  box.replaceChildren(...[
+    usual.length && sec("Your usuals", null, h("div", { class: "chipwrap" }, ...usual.map(o => h("button", { type: "button", class: "chip", title: o.r.name, onclick: () => openEntry({ title: "Add again", meal: S.meal, name: o.r.name, macros: o.r, onSave: addToLog, favable: true }) }, o.r.name)))),
+    fit && sec("Fits what you have left", null, h("p", { class: "mute", style: "margin:-6px 0 0;font-size:14px" }, `${fmt(Math.round(fit.left))} kcal${fit.pLeft > 0 ? ` and ${Math.round(fit.pLeft)} g protein` : ""} to go today`),
+      h("div", { class: "mfg" }, ...fit.got.map(o => o.own ? h("button", { type: "button", class: "mfi", onclick: () => logFood(recipeToFood(o.r)) }, h("i", { "aria-hidden": "true" }, "📖"), h("b", {}, o.r.name), h("small", {}, `${fmt(Math.round(o.p.calories))} kcal · P ${Math.round(o.p.protein)} · fiber ${Math.round(o.p.fiber)}`), h("small", {}, "Your recipe")) : ideaCard(o.r)))),
+    sec("Foods", more(foods.length, "foods"), foods.length ? list(foods.slice(0, 4), foodRow) : empty("Scan a product and it’s saved here.", btn("Scan something", () => $("mfScan").click()))),
+    sec("Recipes", more(recipes.length, "recipes"), recipes.length ? list(recipes.slice(0, 3), recipeRow) : empty("No recipes of your own yet.", btn("New recipe", newRecipe))),
+    sec("Meals", more(meals.length, "meals"), meals.length ? list(meals.slice(0, 3), mealRow) : empty("Group things you eat together and log them in one tap.", btn("Build a meal", newMeal)))].filter(Boolean));
+}
+/* ---------- recipe ideas ---------- */
+const ideaText = r => `${r.name}\nMakes ${num(r.servings)}${r.serving ? ` (${r.serving} each)` : ""}\n${r.ingredients.map(i => i.name).join("\n")}\n\nMethod\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}`;
+function openIdea(r) {
+  const p = ideaStats(r), have = S.recipes.find(x => x.name.toLowerCase() === r.name.toLowerCase()), n = num(r.servings);
+  $("idTitle").textContent = r.name;
+  $("idBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, `${r.minutes} minutes · makes ${n} · 1 serving is ${r.serving}`),
+    h("div", { class: "idn" }, ...[["kcal", p.calories], ["protein", p.protein, "g"], ["carbs", p.carbs, "g"], ["fat", p.fat, "g"], ["fiber", p.fiber, "g"]].map(([l, v, u]) => h("div", {}, h("b", {}, `${fmt(Math.round(v))}${u ? " g" : ""}`), l))),
+    h("div", {}, h("b", {}, "Ingredients"), h("ul", { class: "idl" }, ...r.ingredients.map(i => h("li", {}, i.name)))),
+    h("div", {}, h("b", {}, "How to make it"), h("ol", { class: "steps", style: "margin-top:8px" }, ...r.steps.map(x => h("li", {}, x)))),
+    ...[r.note, "Numbers are for one serving, added up from USDA data. Brands differ a little, so check labels if you have an allergy or a sodium limit."].filter(Boolean).map(t => h("p", { class: "mute", style: "margin:0;font-size:13px" }, t)));
+  $("idLog").onclick = () => { closeSheet("ideaSheet"); logFood(recipeToFood(r)); };
+  $("idSave").textContent = have ? "Open my version" : "Save to my recipes";
+  $("idSave").onclick = async () => {
+    if (have) { closeSheet("ideaSheet"); return openRecipe(have); }
+    $("idSave").disabled = true;
+    const { error } = await db.from("recipes").insert({ name: r.name, servings: n, serving: r.serving, source: ideaText(r), ingredients: r.ingredients.map(i => ({ ...i, ai: true })) });
+    $("idSave").disabled = false; if (error) return fail("Not saved", error);
+    await loadRecipes(); openIdea(r); say("Saved to your recipes. Open your version to change anything.");
+  };
+  openSheet("ideaSheet"); $("ideaSheet").querySelector(".panel").scrollTop = 0;
+}
+/* ---------- meals: things you eat together ---------- */
+let MB = { id: null, items: [] };
+const mealItem = x => ({ name: x.name, calories: num(x.calories), protein: num(x.protein), carbs: num(x.carbs), fat: num(x.fat), ...(hasMicro(x.micros) ? { micros: x.micros } : {}) });
+const mealSig = () => JSON.stringify([MB.items, $("mbName").value]);
+const mealSearch = makeSearcher($("mbQ"), $("mbRes"), f => openEntry({ title: "Add to meal", meal: null, name: f.name, food: f, saveLabel: "Add to meal", onSave: async row => { MB.items.push(mealItem(row)); mealSearch.clear(); renderMeal(); return true; } }));
+function openMeal(sm, from = {}) {
+  MB = { id: sm?.id || null, items: (sm?.items || from.items || []).map(i => ({ ...i })), sm };
+  $("mbTitle").textContent = sm ? "Edit meal" : "New meal"; $("mbName").value = sm?.name || from.name || ""; $("mbDelete").hidden = !sm; $("mbLog").open = !sm && !MB.items.length;
+  mealSearch.clear(); renderMeal(); openSheet("mealSheet"); $("mealForm").scrollTop = 0; MB.was = from.items ? "" : mealSig(); if (from.items) MB.warned = mealSig(); // nothing typed yet: closing is fine
+}
+function renderMeal() {
+  $("mbItems").replaceChildren(...(MB.items.length ? MB.items.map((i, ix) => h("div", { class: "ing" }, h("div", {}, i.name, h("small", { class: "mute", style: "display:block" }, macroLine(i))),
+    h("button", { type: "button", "aria-label": `Remove ${i.name}`, onclick: () => { MB.items.splice(ix, 1); renderMeal(); } }, "✕"))) : [h("p", { class: "mute", style: "margin:6px 0" }, "Nothing yet. Tap foods from your log, or search.")]));
+  const log = [...new Map((S.recent || []).filter(r => r.name !== "Quick add").slice(0, 120).map(r => [r.name, r])).values()].slice(0, 24), inM = new Set(MB.items.map(i => i.name));
+  $("mbLogSum").textContent = log.length ? "What you had lately. Tap to add or remove" : "Nothing logged yet";
+  $("mbLogList").replaceChildren(...log.map(r => h("button", { type: "button", class: "chip", "aria-pressed": String(inM.has(r.name)), title: r.name, onclick: () => { inM.has(r.name) ? MB.items = MB.items.filter(i => i.name !== r.name) : MB.items.push(mealItem(r)); renderMeal(); } }, r.name)));
+  $("mbSum").textContent = MB.items.length ? `${MB.items.length} ${MB.items.length === 1 ? "item" : "items"}: ${macroLine(ingTotals(MB.items))}` : "";
+}
+$("mealForm").onsubmit = async ev => {
+  ev.preventDefault(); const row = { name: $("mbName").value.trim(), items: MB.items };
+  if (!row.name) return say("Give it a name."); if (!row.items.length) return say("Add at least one food.");
+  const { error } = await (MB.id ? db.from("saved_meals").update(row).eq("id", MB.id) : db.from("saved_meals").insert(row));
+  if (error) { if (!need6(error)) fail("Not saved", error); return; }
+  closeSheet("mealSheet"); await loadSavedMeals(); say(`Saved “${row.name}”. Log it from My Foods or your quick picks.`);
+};
+$("mbDelete").onclick = () => deleteSavedMeal(MB.sm);
 $("fMicro").replaceChildren(...LABEL_MICRO.map(([k, l]) => h("label", {}, l, h("input", { id: "fm_" + k, type: "number", min: "0", step: "any", inputmode: "decimal" }))));
 let foodThen = null;
 function openFood(c, barcode, o = {}) {
@@ -5247,8 +5405,9 @@ $("foodForm").onsubmit = async ev => {
     calories: num($("fCal").value), protein: num($("fP").value), carbs: num($("fC").value), fat: num($("fF").value) };
   if (!row.name) return say("Enter a name.");
   const mi = Object.fromEntries(LABEL_MICRO.filter(([k]) => $("fm_" + k).value.trim() !== "").map(([k]) => [k, num($("fm_" + k).value)]));
-  row.micros = hasMicro(mi) ? mi : null;
-  const id = $("foodForm").dataset.id;
+  const id = $("foodForm").dataset.id, was = S.foods.find(f => f.id === id)?.micros || {}, lbl = new Set(LABEL_MICRO.map(([k]) => k)); // keep what isn't on the form (water, vitamins, food type)
+  const all = { ...Object.fromEntries(Object.entries(was).filter(([k]) => !lbl.has(k))), ...mi }; if (was.est) all.est = was.est.filter(k => !lbl.has(k) || was[k] === mi[k]);
+  row.micros = hasMicro(all) ? all : null;
   const { data, error } = await tryMicro(r => id ? db.from("foods").update(r).eq("id", id) : db.from("foods").insert(r).select(), row);
   if (error) return fail("Not saved", error);
   closeSheet("foodSheet"); await loadFoods(); say("Saved to My Foods.");
@@ -5292,6 +5451,7 @@ function openRecipe(r) {
   $("rTitle").textContent = r ? "Edit recipe" : "New recipe";
   $("rName").value = r?.name || ""; $("rServ").value = r ? num(r.servings) : 1; $("rDelete").hidden = !r;
   $("rServDesc").value = r?.serving || ""; $("rAiText").value = r?.source || ""; $("rAiBox").open = !r; $("rAiNote").hidden = true;
+  const how = (r?.source || "").split(/\nMethod\n/)[1]; $("rHow").hidden = !how; $("rHow").open = false; $("rHowList").replaceChildren(...(how || "").split("\n").filter(Boolean).map(x => h("li", {}, x.replace(/^\d+\.\s*/, ""))));
   $("rAiGo").textContent = r?.source ? "Recalculate" : "Calculate nutrition";
   recipeSearch.clear(); renderRecipe(); openSheet("recipeSheet"); $("recipeForm").scrollTop = 0; R.was = recipeSig(); R.warned = "";
 }
@@ -5923,7 +6083,7 @@ const mswitch = (icon, label, id, on, change) => h("label", { class: "mbtn switc
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
-  grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "foods"; renderFoods(); show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; renderFoods(); show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
+  grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "all"; show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
