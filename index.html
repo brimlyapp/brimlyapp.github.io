@@ -779,6 +779,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0
 .qztop{display:flex;justify-content:space-between;align-items:center;font-size:14px}.qzdots{display:flex;gap:6px}.qzdots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.qzdots i.done{background:var(--green)}.qzdots i.now{background:var(--green);opacity:.5}
 .qzopts{display:grid;gap:9px}.qzopt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:52px;padding:12px 16px;text-align:left;border-radius:16px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;line-height:1.35}
 .qzopt small{font-size:13px;font-weight:500;color:var(--mute);flex:none}.qzopt svg{flex:none;width:22px;height:22px}.qzopt.right{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}.qzopt.off{opacity:.5}.qzopt.mine{border-color:var(--mute)}.qzopt[aria-disabled]{cursor:default}
+.qzmode{min-height:64px}.qzmode span{display:grid;gap:1px}.qzmode b{font:600 17px Outfit,sans-serif}.qzmode small{font-size:14px;font-weight:400}.qzmode svg{color:var(--mute);width:18px}
 .qznote:empty{display:none}.qznote{text-align:left;background:var(--tint);border-radius:16px;padding:12px 16px;display:grid;gap:4px}.qznote b{font:600 17px Outfit,sans-serif}.qznote p{margin:0;font-size:15px;line-height:1.5}.qznote small{font-size:13px}.qzup{color:var(--link);font-weight:600}
 .qzrem{display:grid;gap:2px}.qzrem .mute{font-size:14px;line-height:1.4}.qzall{box-shadow:0 0 0 2px var(--lemon),var(--elev)}
 .seq{font:600 16px Outfit,sans-serif;margin-top:4px}.semsg{margin:0;font-size:14px;color:var(--link)}.semsg:empty{display:none}
@@ -1491,7 +1492,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-69";
+const APP_VERSION = "2026.12.23-70";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -5613,8 +5614,10 @@ async function delWeight(w) {
 
 /* ---------- Quiz with Brimlet (Menu): five questions a round, one right answer each ----------
    QUIZ rows: [level, topic, question, right answer, three others, why, source]. Fixed and checked by hand, so it works offline and never makes things up.
-   A perfect run of five leaves easy, three in a row leaves moderate; two misses in a row ease it back, without saying so. Missed questions return after two days.
-   Progress stays on this device: brimly.quiz = { lvl, up, down, rounds, best, seen: { index: [day, 1 right | 0 missed] } }. */
+   Three kinds: Easy and Moderate stay at their level. Dynamic adapts: five right in a row leaves easy, three leaves moderate, and two misses in a row
+   ease it back without saying so. Missed questions return after two days in any kind that includes them.
+   Progress stays on this device: brimly.quiz = { lvl, up, down (Dynamic only), rounds, best, seen: { index: [day, 1 right | 0 missed] } }. */
+const QZ_MODES = [["easy", "Easy", "The basics, one step at a time", 1], ["moderate", "Moderate", "For when you know your macros", 2], ["dynamic", "Dynamic", "Gets harder as you do well", 0]];
 const QUIZ = [
   [1,"Basics","What are “macros”?","Protein, carbs and fat",["Vitamins and minerals","Extra-large portions","Types of exercise"],"Short for macronutrients. They’re the three main nutrients that give you calories, and you need them in larger amounts.",""],
   [1,"Basics","What are “micros”?","Vitamins and minerals",["Protein, carbs and fat","Very small meals","Low-calorie snacks"],"Short for micronutrients. You need only tiny amounts, but they keep everything running, from your bones to your blood.",""],
@@ -5706,30 +5709,29 @@ let QZ = null;
 const qzState = () => { try { return { lvl: 1, up: 0, down: 0, rounds: 0, best: 0, seen: {}, ...JSON.parse(localStorage.getItem("brimly.quiz") || "{}") }; } catch { return { lvl: 1, up: 0, down: 0, rounds: 0, best: 0, seen: {} }; } };
 const qzSave = s => { try { localStorage.setItem("brimly.quiz", JSON.stringify(s)); } catch {} };
 const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// Next question. On easy, the Basics come first and in order, so a beginner learns the words before anything uses them. Otherwise: a missed one
-// that's due (one a round), then a new one at this level, then the one answered longest ago, avoiding the same topic twice in a row.
+// Next question. At the easy level the Basics come first and in order, so a beginner learns the words before anything uses them. Otherwise: a missed
+// one that's due (one a round), then a new one at this level, then the one answered longest ago, avoiding the same topic twice in a row.
 function qzPick() {
-  const s = qzState(), last = QZ.asked.at(-1), day = todayStr(), age = i => Math.max(0, (Date.parse(day) - Date.parse(s.seen[i][0])) / 864e5), basic = i => QUIZ[i][1] === "Basics";
-  const due = i => !QZ.again && s.seen[i] && !s.seen[i][1] && age(i) >= 2 && QUIZ[i][0] <= s.lvl, free = QUIZ.map((q, i) => i).filter(i => !QZ.asked.includes(i) && (!QZ.basics || basic(i)));
-  const rank = i => due(i) ? 0 : basic(i) && !s.seen[i] && (QZ.basics || s.lvl === 1) ? 1 + i / 100 : (QZ.basics ? 0 : Math.abs(QUIZ[i][0] - s.lvl) * 1000) + (s.seen[i] ? 300 + Math.max(0, 200 - age(i)) : 100) + (!QZ.basics && last != null && QUIZ[i][1] === QUIZ[last][1] ? 50 : 0);
+  const s = qzState(), lvl = QZ.fixed || s.lvl, last = QZ.asked.at(-1), day = todayStr(), age = i => Math.max(0, (Date.parse(day) - Date.parse(s.seen[i][0])) / 864e5);
+  const due = i => !QZ.again && s.seen[i] && !s.seen[i][1] && age(i) >= 2 && QUIZ[i][0] <= lvl, free = QUIZ.map((q, i) => i).filter(i => !QZ.asked.includes(i) && (!QZ.fixed || QUIZ[i][0] === lvl));
+  const rank = i => due(i) ? 0 : lvl === 1 && QUIZ[i][1] === "Basics" && !s.seen[i] ? 1 + i / 100 : Math.abs(QUIZ[i][0] - lvl) * 1000 + (s.seen[i] ? 300 + Math.max(0, 200 - age(i)) : 100) + (last != null && QUIZ[i][1] === QUIZ[last][1] ? 50 : 0);
   const best = shuf(free).sort((a, b) => rank(a) - rank(b))[0]; if (due(best)) QZ.again = true;
   return best;
 }
 function qzHome() {
   QZ = null; const s = qzState(), n = Object.values(s.seen).filter(x => x[1]).length;
   $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, brimlet("hello", Math.max(0.15, n / QUIZ.length), 120), h("h2", {}, s.rounds ? "Up for another round?" : "Got a minute?"),
-    h("p", { class: "mute" }, s.rounds ? (n >= 10 ? `You know ${n} of my ${QUIZ.length} questions so far.` : "Pick up where you left off. The ones you missed will come back around.") : "Five quick questions about food, starting with the basics. No need to know anything yet. I fill up as you go."),
-    h("button", { type: "button", class: "btn", onclick: () => qzStart() }, s.rounds ? "Play a round" : "Let’s play"),
-    s.rounds ? h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => qzStart(true) }, "Go over the basics") : ""));
+    h("p", { class: "mute" }, !s.rounds ? "Five quick questions about food. New to this? Start with Easy. I fill up as you go." : n >= 10 ? `You know ${n} of my ${QUIZ.length} questions so far.` : "Pick up where you left off. The ones you missed will come back around."),
+    h("div", { class: "qzopts" }, ...QZ_MODES.map(([k, t, d]) => h("button", { type: "button", class: "qzopt qzmode", onclick: () => qzStart(k) }, h("span", {}, h("b", {}, t), h("small", {}, d)), ic(ICON.chev))))));
 }
-function qzStart(basics = false) { QZ = { asked: [], right: 0, miss: [], basics }; qzAsk(); } // a basics round never changes the level
+function qzStart(mode) { QZ = { mode, fixed: QZ_MODES.find(m => m[0] === mode)[3], asked: [], right: 0, miss: [] }; qzAsk(); }
 function qzAsk() {
   const i = qzPick(), [, topic, q, ans, rest, why, src] = QUIZ[i], n = QZ.asked.push(i), from = (n - 1 ? QZ.right : 0) / QZ_N;
   const host = h("div", { class: "qzhost" }, brimlet("idle", Math.max(0.06, from), 84, Math.max(0.06, from))), note = h("div", { class: "qznote", role: "status" }), next = h("button", { type: "button", class: "btn", hidden: true }, n === QZ_N ? "See how I did" : "Next question");
   const opts = shuf([ans, ...rest]).map(t => h("button", { type: "button", class: "qzopt", onclick: e => pick(e.currentTarget, t) }, h("span", {}, t)));
   const pick = (btn, t) => {
     if (!next.hidden) return; const ok = t === ans, s = qzState(), lvl = s.lvl; s.seen[i] = [todayStr(), ok ? 1 : 0];
-    if (ok) { QZ.right++; s.up++; s.down = 0; if (!QZ.basics && s.lvl < 3 && s.up >= (s.lvl === 1 ? 5 : 3)) { s.lvl++; s.up = 0; } } else { QZ.miss.push(i); s.down++; s.up = 0; if (!QZ.basics && s.down >= 2 && s.lvl > 1) { s.lvl--; s.down = 0; } }
+    if (ok) { QZ.right++; if (!QZ.fixed) { s.up++; s.down = 0; } if (!QZ.fixed && s.lvl < 3 && s.up >= (s.lvl === 1 ? 5 : 3)) { s.lvl++; s.up = 0; } } else { QZ.miss.push(i); if (!QZ.fixed) { s.down++; s.up = 0; } if (!QZ.fixed && s.down >= 2 && s.lvl > 1) { s.lvl--; s.down = 0; } }
     qzSave(s);
     opts.forEach(o => { const right = o.textContent === ans; o.setAttribute("aria-disabled", "true"); o.classList.add(right ? "right" : o === btn ? "mine" : "off"); if (right) o.append(ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')); else if (o === btn) o.append(h("small", {}, "Your pick")); });
     host.replaceChildren(brimlet(ok ? "cheer" : "idle", Math.max(0.06, QZ.right / QZ_N), 84, Math.max(0.06, from)));
@@ -5737,13 +5739,13 @@ function qzAsk() {
     next.hidden = false; next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   next.onclick = () => QZ.asked.length === QZ_N ? qzDone() : qzAsk();
-  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, h("div", { class: "qztop" }, h("div", { class: "qzdots", role: "img", "aria-label": `Question ${n} of ${QZ_N}` }, ...Array.from({ length: QZ_N }, (_, k) => h("i", { class: k < n - 1 ? "done" : k === n - 1 ? "now" : "" }))), h("span", { class: "mute" }, topic)), host, h("h2", { tabindex: "-1" }, q), h("div", { class: "qzopts" }, ...opts), note, next));
+  $("quizBody").replaceChildren(h("section", { class: "card stack qzcard" }, h("div", { class: "qztop" }, h("div", { class: "qzdots", role: "img", "aria-label": `Question ${n} of ${QZ_N}` }, ...Array.from({ length: QZ_N }, (_, k) => h("i", { class: k < n - 1 ? "done" : k === n - 1 ? "now" : "" }))), h("span", { class: "mute" }, `${QZ_MODES.find(m => m[0] === QZ.mode)[1]} · ${topic}`)), host, h("h2", { tabindex: "-1" }, q), h("div", { class: "qzopts" }, ...opts), note, next));
   $("quizBody").querySelector("h2").focus({ preventScroll: true }); scrollTo(0, 0);
 }
 function qzDone() {
   const r = QZ.right, s = qzState(), all = r === QZ_N; s.rounds++; s.best = Math.max(s.best, r); qzSave(s); if (all) chime();
-  $("quizBody").replaceChildren(h("section", { class: `card stack qzcard${all ? " qzall" : ""}` }, brimlet(r >= 3 ? "cheer" : "hello", Math.max(0.12, r / QZ_N), 130, all ? 0.5 : 0), h("h2", {}, all ? "Full to the brim!" : r >= 3 ? "Nicely done." : "Every round teaches something."), h("p", { class: "mute" }, `${r} of ${QZ_N} right.`),
-    h("button", { type: "button", class: "btn", onclick: () => qzStart(QZ.basics) }, "Another round"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => show("menu") }, "That’s enough for now")),
+  $("quizBody").replaceChildren(h("section", { class: `card stack qzcard${all ? " qzall" : ""}` }, brimlet(r >= 3 ? "cheer" : "hello", Math.max(0.12, r / QZ_N), 130, all ? 0.5 : 0), h("h2", {}, all ? "Full to the brim!" : r >= 3 ? "Nicely done." : "Every round teaches something."), h("p", { class: "mute" }, r ? `${r} of ${QZ_N} right.` : "Five new things to know."),
+    h("button", { type: "button", class: "btn", onclick: () => qzStart(QZ.mode) }, "Another round"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: qzHome }, "Switch level"), h("button", { type: "button", class: "linkb", style: "align-self:center", onclick: () => show("menu") }, "That’s enough for now")),
     QZ.miss.length ? h("section", { class: "card stack", style: "gap:12px" }, h("h2", { style: "font-size:19px" }, "Worth remembering"), ...QZ.miss.map(i => h("div", { class: "qzrem" }, h("span", { class: "mute" }, QUIZ[i][2]), h("b", {}, QUIZ[i][3])))) : "");
   scrollTo(0, 0);
 }
