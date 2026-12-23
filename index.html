@@ -1481,7 +1481,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-67";
+const APP_VERSION = "2026.12.23-68";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3412,7 +3412,9 @@ async function runHealth() {
   const row = (ok, title, detail) => h("div", { class: "item" }, h("span", {}, h("b", {}, title), h("small", { class: "mute", style: "display:block" }, detail)), h("span", { class: ok ? "xok" : "hbad", "aria-label": ok ? "Working" : "Not working" }, ok ? "✓" : "!"));
   $("hlList").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Checking…"));
   let data, error;
+  const nihP = db.functions.invoke("supp-barcode", { body: { check: 1 } }).then(r => r.data, () => null);
   try { ({ data, error } = await db.functions.invoke("food-search", { body: { health: true } })); } catch (e) { error = e; }
+  const nih = await nihP;
   const app = row(true, `App version ${APP_VERSION}`, "The version this device is running.");
   if (error || !data) return $("hlList").replaceChildren(app, row(false, "Food search function", `Couldn’t reach it: ${error?.message || "no reply"}. Check that food-search is deployed.`));
   if (!data.version) return $("hlList").replaceChildren(app, row(false, "Food search function is out of date", "Your deployed food-search is older than this app. Paste the latest food-search.ts into Supabase and deploy."));
@@ -3427,7 +3429,7 @@ async function runHealth() {
       : !data.fsTest ? "Keys found. Deploy the latest food-search.ts to test them."
       : !data.fsTest.search ? `Keys found, but fatsecret said no (${data.fsTest.searchWhy}). Code 8 or 9 usually means FATSECRET_SECRET is the Client Secret instead of the Consumer Secret.`
       : `Working: search${data.fsTest.barcode ? " and barcodes" : " (barcodes need Premier)"}.`),
-    row(!!data.suppTest?.barcode, "Supplement barcodes (NIH)", !data.suppTest ? "Deploy the latest food-search.ts to test this." : data.suppTest.barcode ? `Working. Test product: ${data.suppTest.name}.` : `Not working yet${data.suppTest.why ? ` (${data.suppTest.why})` : ""}. Typing a name and label photos still work.`));
+    row(!!nih?.ok, "Supplement barcodes (NIH)", nih?.ok ? `Working. Test product: ${nih.name}.` : `Not working (${!nih ? "supp-barcode didn’t answer" : nih.error || (nih.hits ? `found ${nih.hits.join("/")}, matched ${nih.matched}` : "no details")}). Typing a name and label photos still work.`));
 }
 $("hlRun").onclick = runHealth;
 /* ---------- Food library: build it once (owner). Resumable: each step imports 200 foods. ---------- */
