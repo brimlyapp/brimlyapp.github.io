@@ -247,8 +247,6 @@ html.desk .prow.two{flex-wrap:nowrap}html.desk .prow.two .pmain{flex:1}
 .results button{width:100%;text-align:left;border-radius:0;padding:10px 0;font-weight:500}
 .results small,.mrow small{display:block;color:var(--mute);font-weight:400}
 .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--lemon);color:#4A3F00;border-radius:8px;padding:1px 6px;margin-left:6px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex-wrap:nowrap}
-.chips>*{flex:none}
 .qbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 6px 0 12px;color:var(--mute);transition:border-color .15s}
 .qbox:focus-within{border-color:var(--green)}
 #find .qbox #q{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0;height:46px}
@@ -317,7 +315,6 @@ html.desk .tleft{grid-area:left;padding:2px}
 html.desk .tmid{grid-area:mid}
 html.desk .tright{grid-area:right;position:sticky;top:20px;align-self:start}
 html.desk .tsum{background:var(--card);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-html.desk .chips{flex-wrap:wrap;overflow:visible}
 html.desk .chip{max-width:100%}
 @media (max-width:1279px){html.desk #s-today{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}}
 html.desk #s-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
@@ -574,8 +571,6 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nainfo{margin:6px 0 0;font-size:13px;color:var(--mute);background:var(--tint);border-radius:10px;padding:8px 10px}
 .nrow.naok .nb i{background:var(--lemon)}
 .mxnote{margin:6px 0 0;font-size:14px}
-#chips{transition:opacity .5s ease,max-height .5s ease,margin .5s ease;max-height:200px}
-#chips.away{opacity:0;max-height:0;margin:0!important;padding:0!important;border:0!important;overflow:hidden;pointer-events:none}
 .mtodayh{display:flex;align-items:center;gap:8px;width:100%;background:none;padding:2px 0;height:auto;color:var(--ink);font-size:14px;text-align:left}
 .mtodayh .mute{flex:1;font-size:13px;text-align:right}
 .mtodayh svg{transition:transform .15s;flex:none;color:var(--mute)}
@@ -1074,7 +1069,6 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <button type="button" class="btn alt" id="scanStop">Cancel</button>
   </div>
   <ul id="results" class="results"></ul>
-  <div id="chips" class="chips" aria-label="Recent foods"></div>
   <p class="kbd">Shortcuts: / search · ← → change day · N quick add</p>
   </div>
   <div class="tcol tmid">
@@ -1592,7 +1586,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-89";
+const APP_VERSION = "2026.12.24-90";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2356,7 +2350,7 @@ async function loadRecent() {
   }
   if (navigator.onLine) { C.recent = out.slice(0, 3000); saveCache(); }
   const cut = addDays(todayStr(), -60);
-  S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderChips(); renderProgress(); if (!chipsTimer) chipsShow();
+  S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderProgress();
 }
 async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My Foods", error); S.foods = overlay(data, "foods"); if (!error) importScans(); renderFoods(); }
 async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
@@ -2364,7 +2358,7 @@ async function loadWeights() { const { data, error } = await readOr(db.from("wei
 async function loadTargets() {
   const { data, error } = await readOr(db.from("profiles").select("*"), d => C.profiles = d, () => C.profiles);
   if (error) return fail("Couldn’t load targets", error);
-  if (Array.isArray(data[0]?.favorites)) { FAVS = data[0].favorites; try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {} renderChips(); }
+  if (Array.isArray(data[0]?.favorites)) { FAVS = data[0].favorites; try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {} }
   if (num(data[0]?.water_goal) > 0) { WATER_GOAL = num(data[0].water_goal); WATER_SET = true; try { localStorage.setItem("brimly.water", WATER_GOAL); } catch {} if (S.dayRow) renderDay(); }
   if (data[0]?.custom_targets && typeof data[0].custom_targets === "object") { CT = data[0].custom_targets; try { localStorage.setItem("brimly.ct", JSON.stringify(CT)); } catch {} }
   if (["dv", "m", "f"].includes(data[0]?.micro_basis)) { BASIS = data[0].micro_basis; try { localStorage.setItem("brimly.basis", BASIS); } catch {} }
@@ -3488,7 +3482,7 @@ $("dayNote").addEventListener("input", () => { if (!S.dayRow) return; S.dayRow.n
 async function loadSavedMeals() {
   const { data, error } = await readOr(db.from("saved_meals").select("*").order("name"), d => C.saved = d, () => C.saved);
   S.savedMeals = error ? [] : data; if (error) need6(error);
-  renderChips(); renderFoods();
+  renderFoods();
 }
 function saveMealFrom(m) {
   const rows = S.entries.filter(x => mealOf(x) === m); if (!rows.length) return;
@@ -3628,7 +3622,7 @@ async function estimateMeal(text) {
   setTimeout(() => say(`AI estimate, ${it.confidence} confidence. ${it.basis} Adjust the numbers if you know better.`), 50);
 }
 async function parseMeal(text) {
-  if (!navigator.onLine) return say("Logging a whole meal needs a connection. Search one food at a time, or use quick picks.");
+  if (!navigator.onLine) return say("Logging a whole meal needs a connection. Search one food at a time, or pick one from My Foods.");
   say("Reading your meal…");
   let data, error;
   try { ({ data, error } = await db.functions.invoke("food-search", { body: { parse: text } })); } catch (e) { error = e; }
@@ -4694,7 +4688,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const loc = local(q);
     renderResults(list, loc, onPick);
     if (q.length < 3) return say(loc.length ? "" : "Type at least 3 letters to search the food database.");
-    if (!navigator.onLine) return say(loc.length ? "Offline: showing My Foods and recipes. The food database needs a connection; quick picks and Quick add work offline." : "You’re offline. The food database needs a connection. Use your quick picks, saved meals or Quick add.");
+    if (!navigator.onLine) return say(loc.length ? "Offline: showing My Foods and recipes. The food database needs a connection; My Foods and Quick add work offline." : "You’re offline. The food database needs a connection. Use My Foods or Quick add.");
     const key = q.toLowerCase(), mine = ++seq;
     let foods = cache.get(key);
     if (!foods) { const x = lsGet(key); if (x) { foods = x.foods.map(usdaToFood); foods.brands = x.brands; cache.set(key, foods); } }
@@ -4882,7 +4876,7 @@ async function addToLog(row) {
   const { error } = await write({ t: "entries", op: "insert", row: { ...row, id: uuid(), eaten_on: S.day } });
   if (error) { fail("Not saved", error); return false; }
   await Promise.all([loadEntries(), loadRecent()]);
-  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); chipsShow(); setTimeout(() => say(`Added to ${mealTxt(row.meal)}.`), 0);
+  S.open.delete(row.meal); renderToday(); todaySearch.clear(); S.meal = row.meal; renderAdding(); setTimeout(() => say(`Added to ${mealTxt(row.meal)}.`), 0);
   return true;
 }
 /* ---------- favorites (snapshots of logged items; one tap to log again) ---------- */
@@ -4892,13 +4886,13 @@ const isFav = name => FAVS.some(f => f.name === name);
 function favLabel() { $("eFav").textContent = isFav($("eName").value.trim() || E?.name) ? "★ Remove from favorites" : "☆ Add to favorites"; }
 function saveFavs() {
   try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {}
+  if (S.tab === "foods") renderFoods();
   db.from("profiles").upsert({ user_id: S.uid, favorites: FAVS }, { onConflict: "user_id" }).then(() => {}, () => {});
-  renderChips();
 }
 $("eFav").onclick = () => {
   const name = $("eName").value.trim() || E?.name; if (!name) return say("Enter a name first.");
   if (isFav(name)) { FAVS = FAVS.filter(f => f.name !== name); say(`Removed ${name} from favorites.`); }
-  else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. It stays at the front of your quick picks.`); }
+  else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. Find it at the top of My Foods.`); }
   saveFavs(); favLabel();
 };
 const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async row => { remember(f); const ok = await addToLog(row); if (ok && f.scan) saveScan(f); return ok; } });
@@ -4952,7 +4946,7 @@ function renderToday() {
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, mealTxt(m))));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
-    const goAdd = () => { S.meal = m; renderAdding(); chipsShow(); scrollTo(0, 0); $("q").focus(); };
+    const goAdd = () => { S.meal = m; renderAdding(); scrollTo(0, 0); $("q").focus(); };
     const mac = (c, l, v) => h("span", {}, h("i", { style: `background:${c}` }), `${l} ${fmt(v)}`);
     const left = rows.length
       ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${mealTxt(m)}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
@@ -5497,24 +5491,6 @@ async function copyYesterday(m) {
 }
 // Recent foods under the search bar: there when you're adding (search focused, a meal's +, just added),
 // then they fade away after a minute of not being used, to keep Today clean. Tapping the search bar brings them back.
-let chipsTimer = null, chipsAway = false;
-function chipsShow(ms = 60000) {
-  chipsAway = false; $("chips").classList.remove("away"); clearTimeout(chipsTimer);
-  chipsTimer = setTimeout(() => { if (document.activeElement === $("q") || $("chips").matches(":hover")) return chipsShow(15000); chipsAway = true; $("chips").classList.add("away"); }, ms);
-}
-$("q").addEventListener("focus", () => chipsShow());
-$("chips").addEventListener("click", () => chipsShow());
-function renderChips() {
-  const by = new Map();
-  S.recent.filter(r => r.name !== "Quick add").forEach((r, i) => { const o = by.get(r.name) || { row: r, n: 0, first: i }; o.n++; by.set(r.name, o); });
-  const meals = (S.savedMeals || []).map(sm => ({ sm }));
-  const favs = FAVS.map(f => ({ row: f, fav: true }));
-  const top = [...favs, ...[...by.values()].filter(o => !isFav(o.row.name)).sort((a, b) => b.n - a.n || a.first - b.first)].slice(0, Math.max(8, favs.length));
-  $("chips").hidden = !top.length && !meals.length;
-  $("chips").replaceChildren(...meals.map(o => h("button", { type: "button", class: "chip smeal", title: `Log ${o.sm.name}`, onclick: () => logSavedMeal(o.sm) }, o.sm.name)), ...top.map(o => h("button", { type: "button", class: o.fav ? "chip fav" : "chip", title: o.row.name,
-    onclick: () => openEntry({ title: o.fav ? "Log favorite" : "Add again", meal: S.meal, name: o.row.name, macros: o.row, onSave: addToLog, favable: true }) }, o.row.name)));
-}
-
 /* ---------- barcode scanning ---------- */
 function validBarcode(code) {
   if (![8, 12, 13, 14].includes(code.length)) return false;
@@ -5743,10 +5719,10 @@ function renderFoods() {
     ideas.length ? grid(ideas) : empty(S.ideas ? "Nothing fits that filter yet." : navigator.onLine ? "Loading ideas…" : "Ideas need a connection the first time.")));
   // All: what you use most, then a bit of everything
   const by = new Map(); for (const r of S.recent || []) if (r.name !== "Quick add") { const o = by.get(r.name) || { r, n: 0 }; o.n++; by.set(r.name, o); }
-  const usual = [...by.values()].filter(o => o.n > 1).sort((a, b) => b.n - a.n).slice(0, 6), fit = fitsToday();
+  const usual = [...FAVS.map(r => ({ r, fav: true })), ...[...by.values()].filter(o => o.n > 1 && !isFav(o.r.name)).sort((a, b) => b.n - a.n).slice(0, 6)], fit = fitsToday();
   const more = (n, k) => n ? [`See all`, () => mfGo(k)] : null;
   box.replaceChildren(...[
-    usual.length && sec("Your usuals", null, h("div", { class: "chipwrap" }, ...usual.map(o => h("button", { type: "button", class: "chip", title: o.r.name, onclick: () => openEntry({ title: "Add again", meal: S.meal, name: o.r.name, macros: o.r, onSave: addToLog, favable: true }) }, o.r.name)))),
+    usual.length && sec("Your usuals", null, h("div", { class: "chipwrap" }, ...usual.map(o => h("button", { type: "button", class: o.fav ? "chip fav" : "chip", title: o.r.name, onclick: () => openEntry({ title: "Add again", meal: S.meal, name: o.r.name, macros: o.r, onSave: addToLog, favable: true }) }, o.r.name)))),
     fit && sec("Fits what you have left", null, h("p", { class: "mute", style: "margin:-6px 0 0;font-size:14px" }, `${fmt(Math.round(fit.left))} kcal${fit.pLeft > 0 ? ` and ${Math.round(fit.pLeft)} g protein` : ""} to go today`),
       h("div", { class: "mfg" }, ...fit.got.map(o => o.own ? h("button", { type: "button", class: "mfi", onclick: () => logFood(recipeToFood(o.r)) }, h("i", { "aria-hidden": "true" }, "📖"), h("b", {}, o.r.name), h("small", {}, `${fmt(Math.round(o.p.calories))} kcal · P ${Math.round(o.p.protein)} · fiber ${Math.round(o.p.fiber)}`), h("small", {}, "Your recipe")) : ideaCard(o.r)))),
     sec("Foods", more(foods.length, "foods"), foods.length ? list(foods.slice(0, 4), foodRow) : empty("Scan a product and it’s saved here.", btn("Scan something", () => $("mfScan").click()))),
@@ -5797,7 +5773,7 @@ $("mealForm").onsubmit = async ev => {
   if (!row.name) return say("Give it a name."); if (!row.items.length) return say("Add at least one food.");
   const { error } = await (MB.id ? db.from("saved_meals").update(row).eq("id", MB.id) : db.from("saved_meals").insert(row));
   if (error) { if (!need6(error)) fail("Not saved", error); return; }
-  closeSheet("mealSheet"); await loadSavedMeals(); say(`Saved “${row.name}”. Log it from My Foods or your quick picks.`);
+  closeSheet("mealSheet"); await loadSavedMeals(); say(`Saved “${row.name}”. Log it from My Foods.`);
 };
 $("mbDelete").onclick = () => deleteSavedMeal(MB.sm);
 $("fMicro").replaceChildren(...LABEL_MICRO.map(([k, l]) => h("label", {}, l, h("input", { id: "fm_" + k, type: "number", min: "0", step: "any", inputmode: "decimal" }))));
