@@ -1156,7 +1156,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <h2 style="font-size:19px">Days on track</h2>
     <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Other days</div></div>
     <div id="dayGrid" class="dgrid" role="list"></div>
-    <p class="mute" style="margin:0">On track is within 15% of your calorie target, and Close is within 30%. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
+    <p class="mute" style="margin:0">On track is 90% to 105% of your calorie target, and Close is within 30% either way. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
   </section>
   <section class="card pv-range" aria-label="Calories by day">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Calories by day</h2><span class="mute" id="calAvg"></span></div>
@@ -1563,7 +1563,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-82";
+const APP_VERSION = "2026.12.23-83";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2061,10 +2061,13 @@ function hitsAdd(d, k) {
   const all = hitsGet(), o = {}; Object.keys(all).sort().slice(-14).forEach(x => o[x] = all[x]);
   o[d] = [...new Set([...(o[d] || []), k])]; try { localStorage.setItem("brimly.hits", JSON.stringify(o)); } catch {}
 }
-// One rule for "goal hit" everywhere: within 15% counts. Protein and fiber: 85% or more (over is fine). Calories: 15% either side. Hydration: 90%.
-const HIT = 0.15, hitUp = (v, goal) => goal > 0 && v >= goal * (1 - HIT) - 1e-6, hitCal = (v, goal) => v > 0 && goal > 0 && Math.abs(v / goal - 1) <= HIT + 1e-6;
-const hitFlu = (v, goal) => goal > 0 && v >= goal * 0.9 - 1e-6;
-const goalHit = x => x[0] === "fluids" ? hitFlu(x[2], x[3]) : hitUp(x[2], x[3]);
+// Two rules. While you log, a goal is hit (and celebrated) at 100%. Looking back (daily and weekly review, Insights), close counts as on target:
+// protein, fiber and hydration from 90% (over is fine), calories from 90% to 105%.
+const NEAR = { lo: 0.9, hi: 1.05 }, hitUp = (v, goal) => goal > 0 && v >= goal * NEAR.lo - 1e-6, hitCal = (v, goal) => v > 0 && goal > 0 && v / goal >= NEAR.lo - 1e-6 && v / goal <= NEAR.hi + 1e-6;
+const goalHit = x => x[3] > 0 && (x[0] === "fluids" ? x[2] >= x[3] * 0.995 : Math.round(x[2]) >= Math.round(x[3])); // as shown on screen: "180 of 180" is a hit
+const goalNear = x => hitUp(x[2], x[3]);
+// Points (0-1) for calories: full inside the range above, then easing off with distance from the plan; moving toward your goal eases off more slowly.
+const calPts = (diff, target, toward) => toward ? lerp(Math.abs(diff), GR.toward) : lerp(Math.abs(diff), [[target * (diff < 0 ? 1 - NEAR.lo : NEAR.hi - 1), 1], ...GR.away]);
 function goalVals() {
   const e = S.entries || [], fx = fluidStats();
   return [["protein", "Protein", e.reduce((a, x) => a + num(x.protein), 0), num(S.targets?.protein), "g"],
@@ -2391,7 +2394,7 @@ function renderFluids() {
   const foodMl = e.filter(x => !isDrink(x)).reduce((a, x) => a + num(x.micros?.water), 0);
   $("wSum").textContent = `${volTxt(total)} of ${volTxt(goal)}`;
   $("wFill").style.width = Math.min(100, total / goal * 100) + "%";
-  const thirst = hitFlu(total, goal) && total < goal ? `Goal hit. If you’re still thirsty, ${volTxt(goal - total)} more reaches your full total.` : ""; // a nudge, never a must
+  const thirst = hitUp(total, goal) && !goalHit(["fluids", "", total, goal]) ? `Almost there: ${volTxt(goal - total)} to go` : ""; // a nudge, never a must
   $("wGoalBtn").textContent = thirst ? `${thirst} ›` : `Goal ${volTxt(goal)} · tap for breakdown ›`;
   const sg = fluidSuggest();
   $("fluGoalBox").replaceChildren(...[
@@ -2798,12 +2801,12 @@ const lerp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1;
 // Curves are [share of target, points 0-1]. Never eased: the fat floor, very deep deficits, and what counts as hitting a goal (100%).
 const GRADE_LITE = {
   bands: [[80, "Excellent"], [65, "Good"], [50, "Fair"], [35, "Getting there"], [0, "Tough day"]],
-  toward: [[400, 1], [1000, 0.35]], away: [[300, 1], [800, 0.1]], // kcal from plan
+  toward: [[400, 1], [1000, 0.35]], away: [[800, 0.1]], // kcal from plan; "away" starts where the on-target range ends (calPts)
   protein: [[0.3, 0.2], [0.5, 0.5], [0.65, 0.8], [0.8, 1]], fiber: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.7, 1]], fluids: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.75, 1]],
   proteinShare: 0.4,
   micros: 0.65, // share of a nutrient's target that earns full points
-  rate: { kcal: [0.15, 0.25, 0.4], protein: [0.85, 0.7, 0.5], fiber: [0.8, 0.6, 0.4], fluids: [0.8, 0.65, 0.4], cap: [1.3, 1.8], micros: [0.6, 0.4, 0.25] }, // Great, Good, Fair
-  onTrack: { day: 250, week: 0.35 }, suggest: { protein: 0.85, fiber: 0.8, fluids: 0.7, kcal: 400 },
+  rate: { kcal: [[0.9, 1.05], [0.8, 1.15], [0.65, 1.3]], protein: [0.9, 0.75, 0.5], fiber: [0.9, 0.65, 0.4], fluids: [0.9, 0.7, 0.4], cap: [1.3, 1.8], micros: [0.6, 0.4, 0.25] }, // Great, Good, Fair
+  onTrack: { day: 150, week: 0.35 }, suggest: { protein: 0.85, fiber: 0.8, fluids: 0.7, kcal: 400 },
 };
 const GR = GRADE_LITE, REV_BANDS = GR.bands;
 // Good sources, with USDA amounts per common serving. Used in "Going forward".
@@ -2853,7 +2856,7 @@ function buildReview() {
   const parts = [];
   // Eased so a sensible day scores well: going a little further toward your goal costs little; drifting away costs more.
   const toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0);
-  parts.push({ k: "goal", label: "Goal pace", w: 30, s: hitCal(kcal, num(T.calories)) ? 1 : lerp(Math.abs(g.diff), toward ? GR.toward : GR.away) });
+  parts.push({ k: "goal", label: "Goal pace", w: 30, s: hitCal(kcal, num(T.calories)) ? 1 : calPts(g.diff, num(T.calories), toward) });
   const pShare = kcal > 0 ? P * 4 / kcal : 0, pTop = pShare >= GR.proteinShare; // 40% of calories or more from protein is Excellent, whatever the gram target
   if (num(T.protein)) parts.push({ k: "protein", label: "Protein", w: 20, s: pTop ? 1 : lerp(P / num(T.protein), GR.protein) });
   if (fibT) parts.push({ k: "fiber", label: "Fiber", w: 15, s: lerp(fib / fibT, GR.fiber) });
@@ -2884,8 +2887,8 @@ function buildReview() {
   // One rating scale everywhere: Great (on the mark), Good (almost there), Fair, Low. An optional short note explains it.
   const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
   const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * GR.rate.cap[0] ? 1 : v <= L * GR.rate.cap[1] ? 2 : 3;
-  const dev = kc ? Math.abs(kcal - kc) / kc : 0;
-  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - GR.rate.kcal.filter(x => dev <= x).length, dev > GR.rate.kcal[0] ? (kcal > kc ? "over target" : "under target") : "")]);
+  const rk = kc ? kcal / kc : 1, inR = GR.rate.kcal.filter(([a, b]) => rk >= a - 1e-6 && rk <= b + 1e-6).length;
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - inR, inR < 3 ? (kcal > kc ? "over target" : "under target") : "")]);
   if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, pTop ? ["g", "Excellent", `${Math.round(pShare * 100)}% of your calories`] : RT(up(P / pc, ...GR.rate.protein), `${Math.round(pShare * 100)}% of your calories`)]);
   if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
   if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.75 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
@@ -2952,7 +2955,7 @@ function renderReview() {
   const C = 2 * Math.PI * 27, col = R.score >= 65 ? "var(--green)" : R.score >= 50 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
   const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
-    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(goalHit) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
+    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(goalNear) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
   const row = (a, b, c) => h("div", { class: "rvrow" }, h("span", {}, a), h("span", { class: "rvval" }, b, c ? chip(c) : null));
   const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
   const row2 = (a, sub, c) => h("div", { class: "rvrow" }, h("span", {}, a, h("small", { class: "mute rvsub" }, sub)), c ? chip(c) : null);
@@ -4826,7 +4829,7 @@ function renderMacro() {
   $("mxBody").replaceChildren(...[
     h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(tot)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
       h("div", { class: "fbar", style: "margin-top:10px" }, h("i", { style: `width:${pct}%;background:${color}` })),
-      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : tot >= goal ? "Target reached today." : k === "protein" && hitUp(tot, goal) ? `Goal hit. ${nfmt(goal - tot)} g more reaches the full target.` : `${nfmt(goal - tot)} g to go.`),
+      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : Math.round(tot) >= Math.round(goal) ? "Target reached today." : k === "protein" && hitUp(tot, goal) ? `Almost there: ${nfmt(goal - tot)} g to go.` : `${nfmt(goal - tot)} g to go.`),
       macroNote(k, tot, goal) ? h("p", { class: "mxnote" }, macroNote(k, tot, goal)) : null),
     ...parts,
     ...tipsFor(k).slice(0, k === "carbs" ? 3 : 2).concat(k === "carbs" ? tipsFor("fiber").slice(0, 1) : []).map(([, t]) => h("div", { class: "tipmini" }, h("span", {}, "💡"), h("p", {}, t))),
@@ -5004,7 +5007,7 @@ function renderFiber() {
   card.replaceChildren(...[
     h("div", { class: "fhead" }, h("span", { class: "mute" }, "Today"), h("span", { class: "fnum" }, nfmt(f), h("small", {}, ` / ${goal} g`))),
     h("div", { class: "fbar", role: "img", "aria-label": `${nfmt(f)} of ${goal} grams of fiber` }, h("i", { style: `width:${pct}%` })),
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, f >= goal ? "Goal reached today." : hitUp(f, goal) ? `Goal hit. ${nfmt(goal - f)} g more reaches the full target.` : `${nfmt(Math.max(0, goal - f))} g to go.`),
+    h("p", { class: "mute", style: "margin:0;font-size:13px" }, Math.round(f) >= Math.round(goal) ? "Goal reached today." : hitUp(f, goal) ? `Almost there: ${nfmt(goal - f)} g to go.` : `${nfmt(Math.max(0, goal - f))} g to go.`),
     f > 0 ? h("div", { class: "fsplit" },
       h("div", { class: "fseg" }, h("span", { class: "fsol", style: `flex:${sol || 0.0001}` }), h("span", { class: "fins", style: `flex:${Math.max(ins - rs, 0) || 0.0001}` }), rs > 0.05 ? h("span", { class: "frs", style: `flex:${rs}` }) : null),
       h("div", { class: "fleg" },
@@ -5619,8 +5622,8 @@ function renderJourney() {
     row("Days since you started", fmt(span)), row("Days logged", fmt(days.length), `${Math.round(days.length / span * 100)}%`),
     row("Longest streak", `${longest} ${longest === 1 ? "day" : "days"}`), row("Current streak", `${cur} ${cur === 1 ? "day" : "days"}`),
     row("Days on track", `${ok} of ${done.length}`, done.length ? `${Math.round(ok / done.length * 100)}%` : ""),
-    row("Protein target hit", `${done.filter(d => hitUp(by[d].p, t.protein)).length} days`, done.length ? `${Math.round(done.filter(d => hitUp(by[d].p, t.protein)).length / done.length * 100)}%` : ""),
-    (() => { const fd = done.filter(d => by[d].fibN > 0), fh = fd.filter(d => hitUp(by[d].fib, nutTarget(NUTS[0]))).length; return fd.length ? row("Fiber goal hit", `${fh} days`, `${Math.round(fh / fd.length * 100)}%`) : null; })());
+    row("Protein on target", `${done.filter(d => hitUp(by[d].p, t.protein)).length} days`, done.length ? `${Math.round(done.filter(d => hitUp(by[d].p, t.protein)).length / done.length * 100)}%` : ""),
+    (() => { const fd = done.filter(d => by[d].fibN > 0), fh = fd.filter(d => hitUp(by[d].fib, nutTarget(NUTS[0]))).length; return fd.length ? row("Fiber on target", `${fh} days`, `${Math.round(fh / fd.length * 100)}%`) : null; })());
   const fibDays = done.filter(d => by[d].fibN > 0);
   const avgs = sec("Average per logged day",
     row("Calories", `${fmt(Math.round(avg("cal")))} kcal`, `target ${fmt(t.calories)}`), row("Protein", `${r1(avg("p"))} g`, `target ${fmt(t.protein)} g`),
@@ -5711,7 +5714,7 @@ function wkDay(d) {
   const cal = sum("calories"); if (!(cal >= num(T.calories) * (d === today ? 0.8 : 0.5)) || !cal) return null;
   const sup = (row?.supps || []).map(x => ({ micros: x.micro || {} })), t = addMicros([...e, ...sup]), protein = sum("protein"), ml = num(row?.water_oz) * ML_OZ + e.filter(isDrink).reduce((a, x) => a + (drinkFluid(x)?.ml || 0), 0), first = MEALS.map(m => e.filter(x => mealOf(x) === m)).find(x => x.length) || [];
   return { d, cal, protein, fiber: t.fiber === undefined ? null : num(t.fiber), fluids: ml, first: first.reduce((a, x) => a + num(x.protein), 0),
-    hit: { protein: hitUp(protein, num(T.protein)), fiber: t.fiber !== undefined && hitUp(num(t.fiber), nutTarget(NUTS[0])), fluids: hitFlu(ml, fluidGoal() * ML_OZ), cal: hitCal(cal, num(T.calories)) } };
+    hit: { protein: hitUp(protein, num(T.protein)), fiber: t.fiber !== undefined && hitUp(num(t.fiber), nutTarget(NUTS[0])), fluids: hitUp(ml, fluidGoal() * ML_OZ), cal: hitCal(cal, num(T.calories)) } };
 }
 function wkStats(mon) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), all = days.map(d => d > todayStr() ? null : wkDay(d)), on = all.filter(Boolean), n = on.length, avg = k => { const v = on.map(x => x[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
@@ -5721,7 +5724,7 @@ function wkStats(mon) {
   return { mon, days, all, on, n, keys, hits: Object.fromEntries(keys.map(k => [k, on.filter(x => x.hit[k]).length])), cal: avg("cal"), protein: avg("protein"), fiber: avg("fiber"), fluids: avg("fluids"), weighs: w.length, lb: w.length > 1 ? num(w.at(-1).pounds) - num(w[0].pounds) : null };
 }
 function wkBand(w) {
-  const g = goalMath(w.cal), toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0), parts = [[35, hitCal(w.cal, num(S.targets.calories)) && Math.abs(g.diff) <= 300 ? 1 : lerp(Math.abs(g.diff), toward ? GR.toward : GR.away)]];
+  const g = goalMath(w.cal), toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0), parts = [[35, hitCal(w.cal, num(S.targets.calories)) && Math.abs(g.diff) <= 300 ? 1 : calPts(g.diff, num(S.targets.calories), toward)]];
   if (w.keys.includes("protein")) parts.push([25, w.protein * 4 / w.cal >= GR.proteinShare ? 1 : lerp(w.protein / num(S.targets.protein), GR.protein)]);
   if (w.keys.includes("fiber")) parts.push([20, lerp(w.fiber / nutTarget(NUTS[0]), GR.fiber)]);
   if (w.keys.includes("fluids")) parts.push([20, lerp(w.fluids / (fluidGoal() * ML_OZ), GR.fluids)]);
@@ -5949,7 +5952,7 @@ function renderProgress() {
   };
   $("macroRows").replaceChildren(row("Protein", "p", t.protein, "var(--peach)"), row("Carbs", "c", t.carbs, "var(--lemon)"), row("Fat", "f", t.fat, "var(--leaf)"));
   const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && hitUp(by[d].p, t.protein)));
-  $("hitTxt").textContent = `Protein target hit on ${hit.filter(Boolean).length} of the last 7 days`;
+  $("hitTxt").textContent = `Protein was on target on ${hit.filter(Boolean).length} of the last 7 days`;
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
   const fibBy = {}; S.recent.forEach(r => { if (r.micros?.fiber != null) fibBy[r.eaten_on] = (fibBy[r.eaten_on] || 0) + num(r.micros.fiber); });
   const fGoal = nutTarget(NUTS[0]), fhit = w7.map(d => hitUp(fibBy[d] || 0, fGoal));
