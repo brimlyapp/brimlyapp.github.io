@@ -25,7 +25,7 @@ function brimlyTheme() {
   return { mode, light, dark, snow: p.snow !== false, theme: dark ? "midnight" : light };
 }
 document.documentElement.dataset.theme = brimlyTheme().theme;
-// Lifting is in beta: off unless turned on in Menu (saved per device).
+// Activity (called lift in the code and database) is in beta: off unless turned on in Menu (saved per device).
 function liftOn() { try { return localStorage.getItem("brimly.lift") === "on"; } catch (e) { return false; } }
 document.documentElement.classList.toggle("nolift", !liftOn());
 // Layout: Auto uses the desktop layout on wide screens (laptops, desktops); phones always get the app layout.
@@ -366,7 +366,7 @@ html.desk .kbd{display:inline}
 .xrow.next{background:var(--card);box-shadow:inset 0 0 0 2px var(--leaf)}.xrow.next .sdo{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 .xset{min-height:56px;height:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cdkinds{display:flex;flex-wrap:wrap;gap:8px}
+.cdkinds{display:flex;flex-wrap:wrap;gap:8px}.cdkinds .cdh{flex:0 0 100%;color:var(--mute);font-weight:600;margin-top:4px}
 .cdkinds button{height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-weight:500}
 .cdkinds button[aria-pressed=true]{background:var(--green);color:var(--on);font-weight:700}
 .lhist.cardio b::before{content:"🏃 "}
@@ -427,6 +427,27 @@ body.resting .screen{padding-bottom:260px}
 html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wstep{margin:0;color:var(--link);font-weight:600;font-size:14px}
 .wq{font-size:30px;line-height:1.15}
+.gyweek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.gyweek button{height:auto;min-height:72px;padding:7px 0;border-radius:15px;background:var(--card);border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-width:0}
+.gyweek small{font-size:11px;font-weight:500;color:var(--mute)}.gyweek b{font:600 17px Outfit,sans-serif}.gyweek .tr .gyw,.gyweek .dn .gyw,.gyweek .dn b{color:var(--link);font-weight:600}.gyweek .now>small:first-child{color:var(--ink);font-weight:700}.gyweek button[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
+.gyx{display:grid;margin:4px 0 8px}.gyx>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line);line-height:1.3}.gyx>div:first-child{border-top:0}.gyx small{color:var(--mute);font-size:13.5px}.gyx>div>small{flex:none}
+.gyc{display:flex;justify-content:space-between;align-items:center;gap:12px}.gyc>span{display:grid;gap:1px}.gyc small{color:var(--mute);font-size:13.5px}.gyc b{font:600 19px Outfit,sans-serif}.gyc.more{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.gytop{display:flex;align-items:center;gap:12px}.gytop .wbar2{flex:1;height:8px}
+.gyi{width:40px;height:40px;border-radius:13px;flex:none;display:grid!important;place-items:center;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}.gyi svg{width:22px;height:22px}
+.wopt.wic{flex-direction:row;align-items:center;gap:14px}.wopt>span:last-child{display:flex;flex-direction:column;gap:2px;line-height:1.35}.wopt .gytag{color:var(--link);font-weight:600;margin-top:2px}
+.wopts.gy2{display:grid;grid-template-columns:1fr 1fr}.wopts.gy2 .wopt{min-height:60px;justify-content:center}
+.gydays{display:grid;gap:8px}.gydays button{height:54px;padding:0 18px;border-radius:16px;background:var(--card);border:2px solid transparent;display:flex;justify-content:space-between;align-items:center;text-align:left}.gydays b{font-weight:600;font-size:16px}.gydays button[aria-pressed=true]{border-color:var(--green);background:var(--tint)}.gydays span{color:var(--green);font-weight:700}
+.gyrow,.gywk{line-height:1.35}.gyrow>span:nth-child(2),.gywk>span:nth-child(2){display:flex;flex-direction:column;gap:2px}.gyrow small,.gywk small{font-weight:500}
+#pickSheet .panel>*{flex-shrink:0}
+.gyrow{justify-content:flex-start;gap:14px}.gyrow>span:nth-child(2){flex:1;min-width:0}.gywk{justify-content:flex-start;gap:14px;min-height:60px}.gywk>span:nth-child(2){flex:1;min-width:0}.gywk .gywd{width:38px;flex:none;color:var(--mute);font-weight:600;font-size:15px}.gywk.rest b{color:var(--mute);font-weight:500}
+.wdset{border-left:2px solid var(--line);margin-top:12px;padding-left:12px;display:grid;gap:2px}.wdset small{color:var(--mute);margin-top:6px}
+.gysum{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.gysum:first-child{border-top:0}.gysum b{text-align:right;font-weight:600}.gysum b.mute{font-weight:400}
+.gyex{background:var(--card);border-radius:18px;padding:12px 14px;display:grid;gap:10px;border:1px solid var(--hair)}.gyex.opt{border-style:dashed}
+.gyexh{display:flex;align-items:flex-start;gap:8px}.gyexh>button:first-child{flex:1;min-width:0;text-align:left;padding:0;height:auto;line-height:1.3}.gyexh b{display:block;font:600 17px Outfit,sans-serif}.gyexh small{color:var(--mute);font-size:13px}
+.gyset{display:grid;grid-template-columns:1.25fr .8fr 1fr;gap:8px}.gyset>*{display:grid;gap:4px;min-width:0;font-size:inherit}.gyset small{font-size:12px;color:var(--mute);font-weight:500}.gyset input,.gyreps,.gystep{height:44px!important;border:1.5px solid var(--line)!important;border-radius:12px;background:var(--solid);text-align:center;padding:0 6px;font-size:16px;width:100%}
+.gystep{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;padding:0}.gystep button{height:41px;padding:0;font-size:20px;color:var(--link)}
+.gyfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:grid;margin-top:4px}.gyfoot .btn{box-shadow:0 8px 26px rgba(0,0,0,.35)}html.desk .gyfoot{bottom:20px}
+.gymus{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none;flex-shrink:0}.gymus .chip{flex:none}.gymus .chip[aria-pressed=true]{background:var(--green);color:var(--on)}
+.pkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;height:auto;padding:8px 14px;border-radius:14px;background:var(--card);text-align:left;border:1.5px solid transparent;line-height:1.3}.pkrow i{font-style:normal;font-weight:700;color:var(--green);font-size:18px}.pkrow[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
 .wopts{display:flex;flex-direction:column;gap:10px}
 .wopt{background:var(--card);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
 .wopt b{font:600 17px Outfit,sans-serif}.wopt small{color:var(--mute)}
@@ -1102,24 +1123,26 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- LIFT -->
 <section id="s-lift" class="screen" data-screen hidden>
+  <div id="gyHead" class="row" style="justify-content:space-between;align-items:center"><div><h1>Activity</h1><div class="mute" id="lhDate">Gym and outdoors, in one week</div></div><button type="button" class="btn soft" id="gyCustom" style="height:44px;flex:none">Customize</button></div>
   <div id="liftEmpty" class="stack" style="gap:14px" hidden>
-    <div><h1>Lift</h1><div class="mute">Your workouts, cardio and progress</div></div>
-    <section class="card lempty"><b>Set up your lifting plan</b><p class="mute" style="margin:0">Pick your goal, your split and your exercises once. After that, this page shows what’s next each day.</p>
-      <button type="button" class="btn" id="leSetup">Set up my plan · about 2 minutes</button></section>
-    <button type="button" class="btn soft" id="leCardio">+ Add cardio</button>
+    <section class="card lempty"><div id="leBrim"></div><b>Make this corner yours</b><p class="mute" style="margin:0">The gym, the outdoors, or both. Pick what you do and when, and this page shows what’s next. It takes about two minutes.</p>
+      <button type="button" class="btn" id="leSetup">Set up my activity plan</button></section>
+    <button type="button" class="btn soft" id="leCardio">+ Log an activity</button>
   </div>
   <div id="liftHome" class="stack" style="gap:16px">
-    <div class="head"><button class="round" id="lhPrev" aria-label="Previous day">‹</button><div><h1>Lift</h1><div class="mute" id="lhDate"></div></div><button class="round" id="lhNext" aria-label="Next day (plan ahead)">›</button></div>
+    <div id="gyWeek" class="gyweek" role="group" aria-label="This week"></div>
+    <button type="button" class="lrow" id="gyNoWeek" hidden><span><b>Choose your days</b><small>Then this page shows what’s planned each day.</small></span><span class="go">Set ›</span></button>
     <div id="lhTop" class="stack" style="gap:10px"></div>
     <section id="lhHero" class="lhero"></section>
-    <div><p class="lsec" id="lhAsk">Or pick another day</p><div id="lhDays" class="lrows"></div></div>
-    <button type="button" class="btn soft" id="lhCardio">+ Add cardio</button>
+    <button type="button" class="xadd" id="gyEditDay" style="margin-top:-8px"></button>
+    <div><p class="lsec" id="lhAsk"></p><div id="lhDays" class="lrows"></div></div>
+    <button type="button" class="btn soft" id="lhCardio">+ Log an activity</button>
     <div><p class="lsec">This week</p><div id="lhStats" class="lstats"></div></div>
     <div><div class="row" style="justify-content:space-between;align-items:baseline"><p class="lsec">Recent</p><span class="mute" id="lhAvg" style="font-size:13px"></span></div>
     <div id="lhHist" class="stack" style="gap:8px"></div></div>
   </div>
   <div id="liftWork" class="stack" style="gap:12px" hidden>
-    <div class="row" style="gap:12px"><button class="round" id="lwBack" aria-label="Back to Lift">‹</button><div style="flex:1;min-width:0"><h1 id="lwTitle" style="font-size:26px"></h1><div class="mute" id="lwSub"></div></div><b id="lwClock" class="lwclock" role="timer" aria-label="Workout time"></b></div>
+    <div class="row" style="gap:12px"><button class="round" id="lwBack" aria-label="Back to Activity">‹</button><div style="flex:1;min-width:0"><h1 id="lwTitle" style="font-size:26px"></h1><div class="mute" id="lwSub"></div></div><b id="lwClock" class="lwclock" role="timer" aria-label="Workout time"></b></div>
     <div class="wprog"><div class="wbar2"><i id="lwFill"></i></div><span id="lwPct"></span></div>
     <div id="lwList" class="xlist"></div>
     <button type="button" class="btn" id="lwFinish">Finish workout</button>
@@ -1236,7 +1259,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <p class="mute" style="margin:0">Falling snow, the sled, waves, the aurora and stars. Turned off automatically if your phone is set to reduce motion.</p></section>
 </section>
 <section id="s-liftplan" class="screen" data-screen hidden>
-  <div id="lpHead" class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Lifting plan</h1></div>
+  <div id="lpHead" class="row"><button type="button" class="backbtn" id="lpBack" aria-label="Back to Activity"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Activity</button><h1 style="font-size:28px">Customize</h1></div>
   <div id="lpSum" class="stack" style="gap:14px"></div>
   <div id="liftWiz" class="stack" style="gap:14px" hidden></div>
 </section>
@@ -1348,7 +1371,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <!-- BACKUP -->
 <section id="s-clear" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Clear logged data</h1></div>
-  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and lifting plan stay.</p>
+  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and activity plan stay.</p>
   <section class="card">
     <b>How far back</b>
     <div class="clrange" role="group" aria-label="How far back" id="clRange">
@@ -1408,14 +1431,14 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </div></div>
 <div class="sheet" id="cardioSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
   <form id="cdForm" class="stack" style="gap:12px">
-  <h2 id="cdTitle">Add cardio</h2><p class="smsg" role="status"></p>
-  <div class="cdkinds" id="cdKind" role="group" aria-label="Type of cardio"></div>
+  <h2 id="cdTitle">Log an activity</h2><p class="smsg" role="status"></p>
+  <div class="cdkinds" id="cdKind" role="group" aria-label="Activity"></div>
   <div class="grid2"><label>Minutes<input id="cdMin" type="number" min="1" inputmode="numeric" required></label><label>Distance (mi)<input id="cdDist" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label></div>
   <label>Date<input id="cdDay" type="date"></label>
   <div><span class="mute" style="font-size:14px">How hard</span><div class="rir" id="cdInt" role="group" aria-label="Intensity"></div></div>
   <label>Calories burned<input id="cdKcal" type="number" min="0" inputmode="numeric"></label>
   <p class="mute" style="margin:0;font-size:13px" id="cdNote"></p>
-  <div class="row"><button class="btn" style="flex:1">Save cardio</button><button type="button" class="btn alt" style="flex:1" data-close="cardioSheet">Cancel</button></div>
+  <div class="row"><button class="btn" style="flex:1">Save</button><button type="button" class="btn alt" style="flex:1" data-close="cardioSheet">Cancel</button></div>
   </form>
 </div></div>
 <div class="sheet" id="sumSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
@@ -1433,11 +1456,17 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div class="row"><button class="btn" style="flex:1">Save</button><button type="button" class="btn alt" style="flex:1" data-close="slotSheet">Cancel</button></div>
   </form>
 </div></div>
-<div class="sheet" id="pickSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Pick an exercise">
-  <h2>Pick an exercise</h2><p class="smsg" role="status"></p>
+<div class="sheet" id="pickSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="pkTitle" style="margin:0"></h2><button type="button" class="round" data-close="pickSheet" aria-label="Close">✕</button></div><p class="smsg" role="status"></p>
   <input id="pkQ" type="search" placeholder="Search, or type a new name" aria-label="Search exercises">
+  <div id="pkMus" class="gymus" role="group" aria-label="Muscle"></div>
   <div id="pkList" class="stack" style="gap:6px"></div>
-  <button type="button" class="btn alt" data-close="pickSheet">Close</button>
+  <div class="pfoot"><button type="button" class="btn" id="pkDone" data-close="pickSheet"></button></div>
+</div></div>
+<div class="sheet" id="wdSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="wdTitle" style="margin:0"></h2></div><p class="smsg" role="status"></p>
+  <div id="wdBody" class="stack" style="gap:18px"></div>
+  <div class="pfoot"><button type="button" class="btn" id="wdDone">Done</button></div>
 </div></div>
 <div class="sheet" id="parseSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <h2 id="pTitle">Log these?</h2><p class="smsg" role="status"></p>
@@ -1563,7 +1592,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-83";
+const APP_VERSION = "2026.12.23-84";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1924,7 +1953,7 @@ const ICON = {
   lift:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>',
   prog:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0"/>',
-  lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
+  move:'<path d="M3 12h4l3-8 4 16 3-8h4"/>', lift:'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>', bowl:'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM9 5c0 2 2 2 2 4M14 5c0 2 2 2 2 4"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
@@ -3203,6 +3232,8 @@ const OB_STEPS = [
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v }, true)))) },
   { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long, brisk walks all count.", ok: a => a.car != null,
     body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
+  { id: "gym", q: "Want to plan your activity too?", why: "Gym workouts, walks, rides: one week, all in one place.", ok: a => a.gym != null,
+    body: a => h("div", { class: "onbopts" }, opt(LP() ? "Yes, change my plan" : "Yes, set it up", "Right after this, about two minutes", a.gym === "now", () => obSet({ gym: "now" }, true)), opt("Later", LP() ? "Keep my activity plan as it is" : "Activity will be in the tabs when you’re ready", a.gym === "later", () => obSet({ gym: "later" }, true)), opt("No thanks", "Hide Activity. You can turn it on in Menu", a.gym === "no", () => obSet({ gym: "no" }, true))) },
   { id: "meals", q: "When do you usually eat?", why: "My Day will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
     body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, mealTxt(m)); return b; })) },
   { id: "bed", q: "When do you usually go to bed?", why: "This sets the time for your supplement reminder.", ok: () => true,
@@ -3250,7 +3281,7 @@ function obRender() {
   const st = OB_STEPS[OB.i];
   $("onbBar").style.width = `${Math.round((OB.i + 1) / OB_STEPS.length * 100)}%`;
   $("onbBack").style.visibility = OB.i ? "visible" : "hidden";
-  $("onbSkip").hidden = !["day", "steps", "lift", "cardio", "meals", "bed", "supps", "suppick"].includes(st.id); $("onbBody").scrollTop = 0; OB.at = performance.now();
+  $("onbSkip").hidden = !["day", "steps", "lift", "cardio", "gym", "meals", "bed", "supps", "suppick"].includes(st.id); $("onbBody").scrollTop = 0; OB.at = performance.now();
   const first = OB.i === 0, end = OB.i === OB_STEPS.length - 1;
   const guide = !brimletOn() ? null : h("div", { class: "onbrim" }, brimlet(first ? "hello" : end ? "cheer" : "idle", (OB.i + 0.6) / (OB_STEPS.length - 0.4), first || end ? 92 : 58), first ? h("p", {}, "Hi, I’m Brimlet. I’ll help you set your goals. It takes about two minutes.") : end ? h("p", {}, "All set. Here’s your plan.") : null);
   $("onbBody").replaceChildren(...[guide, h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
@@ -3269,7 +3300,7 @@ $("onbNext").onclick = () => obGo(1);
 $("onbBack").onclick = () => obGo(-1);
 $("onbSkip").onclick = () => {
   const id = OB_STEPS[OB.i].id, a = OB.a; clearTimeout(obT);
-  Object.assign(a, { day: { job: a.job || "sit" }, steps: { steps: a.steps ?? "" }, lift: { lift: a.lift ?? "0" }, cardio: { car: a.car ?? "0" }, meals: { meals: a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"] }, supps: { supps: false }, suppick: { pick: [], other: "" } }[id] || {});
+  Object.assign(a, { day: { job: a.job || "sit" }, steps: { steps: a.steps ?? "" }, lift: { lift: a.lift ?? "0" }, cardio: { car: a.car ?? "0" }, gym: { gym: a.gym ?? null }, meals: { meals: a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"] }, supps: { supps: false }, suppick: { pick: [], other: "" } }[id] || {});
   obMove(1);
 };
 // A repeat run can be closed at any point; nothing changes until "Start tracking".
@@ -3323,9 +3354,11 @@ async function obFinish() {
   }
   if (bad) fail("Couldn’t save every supplement", bad);
   const list = () => { if (!a.supps || !S.supps.length) return false; renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); return true; };
-  show("today");
-  if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); });
-  if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
+  const gym = a.gym; if (gym) setLift(gym !== "no", true);
+  const rest = () => { show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`); };
+  if (gym !== "now" || S.L.active) return rest();
+  const nL = Math.round(num(a.lift)), nC = Math.round(num(a.car)), L = spread(nL), free = [0, 1, 2, 3, 4, 5, 6].filter(d => !L.includes(d)); // the cardio answer covers walks, runs and rides: outdoors, on days without lifting first
+  startWizard({ after: rest, ...(LP()?.week ? {} : { where: nL && nC ? "both" : nL ? "gym" : nC ? "out" : null, focus: nL ? "lift" : null, lift: L, out: nL ? [...free, ...L].slice(0, nC).sort((x, y) => x - y) : spread(nC) }) });
 }
 /* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu with their tab lit up, then the tabs themselves (under 40 seconds) ----------
    Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. The page can't be scrolled meanwhile. */
@@ -3335,6 +3368,7 @@ const TOUR = [
   ["#meals > :first-child", "Or tap + to add straight to a meal."],
   ["#fluCard", "Track your drinks here. One tap adds water."],
   ["#nutCard,#fibCard", "Vitamins, minerals and fiber fill in on their own."],
+  ["#gyHead", "Your week of gym and outdoor activity lives here. Customize changes any part.", "lift"], // only when Activity is on
   ["#mfTabs", "What you scan or save lives here, plus recipe ideas to try.", "foods"], // third value: the screen it's on
   ["#s-progress > .seg4", "Your trends build here as you log.", "progress"],
   ["#menuBox > :first-child", "Your targets and weight check are here. So is this tour, if you want it again.", "menu"],
@@ -3344,7 +3378,7 @@ let tourT = 0;
 function startTour(done = () => {}) {
   show("today"); if (S.day !== todayStr()) goDay(todayStr());
   $("tour")?.remove(); clearTimeout(tourT);
-  const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q]) => document.querySelector(q)); let i = -1, over = false, iv = 0;
+  const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, stops = TOUR.filter(([q, , t]) => document.querySelector(q) && (t !== "lift" || liftOn())); let i = -1, over = false, iv = 0;
   const hole = h("div", { class: "tourhole" }), text = h("p", { role: "status" }), where = h("span", { class: "tourat", hidden: true }), lit = h("div", { class: "tourtab", "aria-hidden": "true", hidden: true }), dots = h("div", { class: "tourdots", "aria-hidden": "true" }, ...stops.map(() => h("i", {})));
   const bub = h("div", { class: "tourbub" }, brimletOn() ? brimlet("hello", 0.6, 62) : null, h("div", {}, where, text, dots));
   const end = () => { if (over) return; over = true; clearTimeout(tourT); clearInterval(iv); el.remove(); removeEventListener("keydown", key, true); document.documentElement.classList.remove("touring"); show("today"); scrollTo(0, 0); done(); };
@@ -3654,7 +3688,7 @@ const EX_LIB = [
   ["mts_crunch", "MTS Ab Crunch", "Abs", 100], ["captains_chair", "Captain’s Chair Leg Raise", "Abs", 100], ["cable_crunch", "Cable Crunch", "Abs", 100],
 ].map(([id, name, muscle, rest]) => ({ id, name, muscle, rest }));
 const MUSCLES = ["Chest", "Shoulders", "Triceps", "Back", "Traps", "Biceps", "Legs", "Calves", "Abs"];
-const exById = id => EX_LIB.find(e => e.id === id) || (LP()?.custom || []).find(e => e.id === id) || { id, name: id, muscle: "Other", rest: 120 };
+const exById = id => EX_LIB.find(e => e.id === id) || [...(S.L?.wiz?.plan?.custom || []), ...(LP()?.custom || [])].find(e => e.id === id) || { id, name: id, muscle: "Other", rest: 120 };
 let slotSeq = 0;
 const slot = (ex, sets, rmin, rmax, o = {}) => ({ id: "s" + Date.now().toString(36) + (slotSeq++), ex, sets, rmin, rmax, rir: 2, rest: exById(ex).rest, optional: false, alt: [], ...o });
 // Templates. PPL + Abs is your plan.
@@ -3704,7 +3738,7 @@ S.L = { plan: null, sessions: [], sets: [], view: "home", day: null, wiz: null, 
 const LP = () => S.L.plan;
 const fmtRest = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec}s`;
 let warned7 = false;
-const need7 = err => { if (!warned7 && err && /lift_|schema cache|does not exist|relation/i.test(err.message || "")) { warned7 = true; say("Lifting needs setup7.sql. Run it in Supabase, then reload."); return true; } return false; };
+const need7 = err => { if (!warned7 && err && /lift_|schema cache|does not exist|relation/i.test(err.message || "")) { warned7 = true; say("Activity needs setup7.sql. Run it in Supabase, then reload."); return true; } return false; };
 async function loadLift() {
   const since = addDays(todayStr(), -180);
   const [p, ss, st] = await Promise.all([
@@ -3738,55 +3772,71 @@ const shortDate = d => parseDay(d).toLocaleDateString("en-US", { weekday: "short
 function renderLift() {
   if (!$("s-lift")) return;
   const v = S.L.view === "work" && S.L.active ? "work" : !LP() ? "empty" : "home";
-  $("liftEmpty").hidden = v !== "empty"; $("liftHome").hidden = v !== "home"; $("liftWork").hidden = v !== "work";
+  $("liftEmpty").hidden = v !== "empty"; $("liftHome").hidden = v !== "home"; $("liftWork").hidden = v !== "work"; $("gyHead").hidden = v === "work"; $("gyCustom").hidden = v !== "home"; if (v === "empty") { $("lhDate").textContent = "Gym and outdoors, in one week"; $("leBrim").replaceChildren(...(brimletOn() ? [brimlet("hello", 0.6, 76)] : [])); }
   if (v === "work") renderWork(); else if (v === "home") renderLiftHome();
 }
 
-/* ---------- Lift (daily): what's next, today, this week, history ---------- */
+/* ---------- Activity (daily): your week, the chosen day, history ---------- */
+const WD = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], dow = d => (parseDay(d).getDay() + 6) % 7;
+const shortEx = id => exById(id).name.replace(/ \(.*\)$/, "");
+const repTxt = s => s.rmin === s.rmax ? `${s.rmin}` : `${s.rmin}–${s.rmax}`;
+const weekOf = (plan, i) => plan?.week?.[i] || { day: null, cardio: null, out: null }, planDay = (plan, key) => plan?.days.find(d => d.key === key) || null;
+const cardioTxt = c => `${c.kind}, ${c.minutes} min`;
+const dayParts = (plan, i) => { const w = weekOf(plan, i), c = x => [x.kind, `${x.minutes} min`], d = planDay(plan, w.day); return [d && [d.name, ""], w.cardio && c(w.cardio), w.out && c(w.out)].filter(Boolean); }; // [what, how long] for each thing planned that weekday
+const isOut = s => CAR_OUT.includes(s.choices?.cardio?.kind);
+// The weight a set starts from: what you set in Customize if that's newer than your last workout, else what you lifted last.
+function workWeight(exId, plan = LP()) {
+  const b = plan?.base?.[exId], l = lastSetsFor(exId), last = l?.sets.at(-1);
+  return b?.w && (!l || (b.at || "") > (last.created_at || "")) ? num(b.w) : last ? num(last.weight) : 0;
+}
 function renderLiftHome() {
-  if (!S.L.day) S.L.day = todayStr();
-  const day = S.L.day, isToday = day === todayStr(), plan = LP();
-  $("lhDate").textContent = isToday ? shortDate(day) + " · today" : shortDate(day);
-  const act = S.L.active, planned = S.L.sessions.find(s => s.day === day && s.status === "planned"), done = S.L.sessions.filter(s => s.day === day && s.status === "done");
-  const last = key => doneSessions().find(s => s.day_key === key);
-  const order = [...plan.days].sort((a, b) => (last(a.key)?.day || "0") < (last(b.key)?.day || "0") ? -1 : 1);
-  const sug = (planned && plan.days.find(d => d.key === planned.day_key)) || order[0];
-  const info = d => { const l = last(d.key), n = d.items.filter(s => !s.optional); return { l, txt: `${n.length} exercises · ${n.reduce((a, s) => a + s.sets, 0)} sets`, when: l ? `Last ${daysAgo(l.day)}` : "Not done yet" }; };
-  // status cards
+  const plan = LP(), today = todayStr(), mon = mondayOf(today); if (!S.L.day || S.L.day < mon || S.L.day > addDays(mon, 6)) S.L.day = today;
+  const day = S.L.day, isToday = day === today, W = weekOf(plan, dow(day)), act = S.L.active;
+  const on = d => S.L.sessions.filter(s => s.day === d && s.status === "done"), lifted = on(day).filter(s => s.day_key !== "cardio"), moved = on(day).filter(s => s.choices?.cardio);
+  $("lhDate").textContent = isToday ? `${shortDate(day)} · today` : shortDate(day);
+  // the week, one tap per day
+  $("gyWeek").hidden = !plan.week;
+  if (plan.week) $("gyWeek").replaceChildren(...WD.map((n, i) => {
+    const d = addDays(mon, i), w = weekOf(plan, i), pd = planDay(plan, w.day), all = dayParts(plan, i), dn = on(d).some(s => !pd || s.day_key !== "cardio"), what = dn ? "Done" : (pd ? pd.name.replace(/\s*(day|\+.*)$/i, "").trim() : w.out ? w.out.kind.replace(/ .*/, "") : w.cardio ? "Cardio" : "Rest").slice(0, 7) + (all.length > 1 ? "+" : "");
+    return h("button", { type: "button", class: (dn ? "dn" : all.length ? "tr" : "") + (d === today ? " now" : ""), "aria-pressed": String(d === day), "aria-label": `${n}: ${all.map(x => x.filter(Boolean).join(", ")).join(" and ") || "rest"}${dn ? ", done" : ""}`, onclick: () => { S.L.day = d; renderLiftHome(); } },
+      h("small", {}, n.slice(0, 3)), h("b", {}, dn ? "✓" : String(parseDay(d).getDate())), h("small", { class: "gyw" }, what));
+  }));
+  // in progress and done
   const blocks = [];
   if (act) {
-    const dd = plan.days.find(d => d.key === act.day_key), need = (dd?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), got = setsOf(act.id).length;
+    const need = (planDay(plan, act.day_key)?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), got = setsOf(act.id).length;
     blocks.push(h("button", { type: "button", class: "lact", onclick: () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); } },
-      h("span", {}, h("small", {}, "In progress"), h("b", {}, act.day_name), h("small", {}, `${Math.min(100, need ? Math.round(got / need * 100) : 0)}% done · ${got} sets`)), h("span", { class: "go" }, "Resume ›")));
+      h("span", {}, h("small", {}, "In progress"), h("b", {}, act.day_name), h("small", {}, `${Math.min(100, need ? Math.round(got / need * 100) : 0)}% done · ${got} ${got === 1 ? "set" : "sets"}`)), h("span", { class: "go" }, "Resume ›")));
   }
-  done.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, s.choices?.cardio ? cardioLine(s.choices.cardio) : `${setsOf(s.id).length} sets`))));
+  lifted.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, (n => `${n} ${n === 1 ? "set" : "sets"}`)(setsOf(s.id).length)))));
+  moved.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.choices.cardio.kind)), h("span", { class: "mute" }, cardioLine(s.choices.cardio)))));
   $("lhTop").replaceChildren(...blocks); $("lhTop").hidden = !blocks.length;
-  // hero: up next (or planned)
-  const I = info(sug);
-  $("lhHero").hidden = !!act;
-  $("lhHero").replaceChildren(
-    h("p", { class: "lsec", style: "margin:0" }, planned ? (isToday ? "Planned for today" : `Planned for ${shortDate(day)}`) : isToday ? "Up next" : `Plan for ${shortDate(day)}`),
-    h("div", { class: "lhname" }, sug.name),
-    h("p", { class: "lhmeta" }, `${I.txt} · ${I.when}`),
-    h("p", { class: "lhlist" }, sug.items.filter(s => !s.optional).map(s => exById(s.ex).name.replace(/ \(.*\)$/, "")).join(" · ")),
-    h("div", { class: "row", style: "gap:10px" },
-      isToday ? h("button", { type: "button", class: "btn", style: "flex:1", onclick: () => startWorkout(sug.key, planned) }, `Start ${sug.name}`)
-        : planned ? null : h("button", { type: "button", class: "btn", style: "flex:1", onclick: () => planAhead(sug) }, `Plan ${sug.name}`),
-      planned ? h("button", { type: "button", class: "btn alt", onclick: async () => { await write({ t: "lift_sessions", op: "delete", ids: [planned.id] }); await loadLift(); } }, isToday ? "Unplan" : "Remove plan") : null));
-  // other days, compact
-  const others = plan.days.filter(d => d.key !== sug.key);
-  $("lhAsk").parentElement.hidden = !!act || !others.length;
-  $("lhAsk").textContent = isToday ? "Or pick another day" : "Or plan another day";
-  $("lhDays").replaceChildren(...others.map(d => { const X = info(d); return h("button", { type: "button", class: "lrow", onclick: () => isToday ? startWorkout(d.key) : planAhead(d) },
-    h("span", {}, h("b", {}, d.name), h("small", {}, `${X.txt} · ${X.when}`)), h("span", { class: "go" }, isToday ? "Start ›" : "Plan ›")); }));
+  // the plan for this day. Without training days yet, the workout you did longest ago comes next.
+  const last = key => doneSessions().find(s => s.day_key === key), order = [...plan.days].sort((a, b) => (last(a.key)?.day || "0") < (last(b.key)?.day || "0") ? -1 : 1);
+  const D = plan.week ? planDay(plan, W.day) : order[0], cd = plan.week ? W.cardio : null, showD = D && !lifted.length && !act, out = plan.week ? W.out : null;
+  const kids = [];
+  if (showD) kids.push(h("p", { class: "lsec", style: "margin:0" }, plan.week ? (isToday ? "Today" : WD[dow(day)]) : "Up next"), h("div", { class: "lhname" }, D.name),
+    h("div", { class: "gyx" }, ...(D.items.length ? D.items.map(s => { const w = workWeight(s.ex); return h("div", {}, h("span", {}, shortEx(s.ex), s.optional ? h("small", {}, " optional") : null), h("small", {}, `${s.sets} × ${repTxt(s)}${w ? ` · ${r1(w)} lb` : ""}`)); }) : [h("p", { class: "mute", style: "margin:0" }, "No exercises yet. Add some in Customize.")])),
+    D.items.length ? h("button", { type: "button", class: isToday ? "btn" : "btn soft", onclick: () => startWorkout(D.key) }, isToday ? `Start ${D.name}` : `Do ${D.name} today instead`) : h("button", { type: "button", class: "btn soft", onclick: () => gyEdit("exercises", D.key) }, "Add exercises"));
+  [[cd, "Gym cardio", s => !isOut(s)], [out, "Outdoor", isOut]].forEach(([c, t, is]) => { if (!c || moved.some(is)) return;
+    kids.push(h("div", { class: "gyc" + (kids.length ? " more" : "") }, h("span", {}, h("small", {}, t), h("b", {}, c.kind), h("small", {}, `${c.minutes} min · ${INTS[c.int].toLowerCase()}`)), day <= today ? h("button", { type: "button", class: "btn soft", onclick: () => openCardio(c) }, "Log it") : null)); });
+  if (!kids.length && !act && !blocks.length) kids.push(h("div", { class: "revrow" }, brimletOn() ? brimlet("sleepy", 0.8, 64) : null, h("div", { style: "flex:1;min-width:0" }, h("b", { style: "font-size:18px" }, plan.week ? "Rest day" : "Nothing planned"), h("div", { class: "mute", style: "font-size:14px" }, "Muscles rebuild while you rest. Feel like moving anyway? Go for it."))));
+  $("lhHero").replaceChildren(...kids); $("lhHero").hidden = !kids.length;
+  $("gyEditDay").hidden = !plan.week; $("gyEditDay").textContent = `Change ${WD[dow(day)]}s`;
+  $("gyNoWeek").hidden = !!plan.week;
+  // anything else you'd rather do
+  const others = plan.where === "out" ? [] : plan.days.filter(d => d.items.length && !(showD && d.key === D.key));
+  $("lhAsk").parentElement.hidden = !!act || !others.length; $("lhAsk").textContent = "Do something else today";
+  $("lhDays").replaceChildren(...others.map(d => { const l = last(d.key), n = d.items.filter(s => !s.optional); return h("button", { type: "button", class: "lrow", onclick: () => startWorkout(d.key) },
+    h("span", {}, h("b", {}, d.name), h("small", {}, `${n.length} ${n.length === 1 ? "exercise" : "exercises"} · ${n.reduce((a, s) => a + s.sets, 0)} sets${l ? ` · last ${daysAgo(l.day)}` : ""}`)), h("span", { class: "go" }, "Start ›")); }));
   // this week
-  const mon = mondayOf(todayStr()), wk = S.L.sessions.filter(s => s.status === "done" && s.day >= mon && s.day <= addDays(mon, 6));
+  const wk = S.L.sessions.filter(s => s.status === "done" && s.day >= mon && s.day <= addDays(mon, 6));
   const lifts = wk.filter(s => s.day_key !== "cardio"), cmin = wk.filter(s => s.choices?.cardio).reduce((a, s) => a + num(s.choices.cardio.minutes), 0);
   const wsets = lifts.reduce((a, s) => a + setsOf(s.id).length, 0);
   $("lhStats").replaceChildren(
     h("div", {}, h("b", {}, String(lifts.length)), h("span", {}, lifts.length === 1 ? "workout" : "workouts")),
     h("div", {}, h("b", {}, String(wsets)), h("span", {}, "sets")),
-    h("div", {}, h("b", {}, `${cmin}`), h("span", {}, "cardio min")));
+    h("div", {}, h("b", {}, `${cmin}`), h("span", {}, "active min")));
   const timed = doneSessions().filter(s => s.day_key !== "cardio" && s.started_at && s.finished_at).slice(0, 10).map(s => (new Date(s.finished_at) - new Date(s.started_at)) / 6e4).filter(m => m >= 1 && m < 300);
   $("lhAvg").textContent = timed.length ? `Average workout ${Math.round(timed.reduce((a, b) => a + b, 0) / timed.length)} min` : "";
   // history
@@ -3797,30 +3847,18 @@ function renderLiftHome() {
     const open = S.L.open.has(s.id), byEx = {};
     st.forEach(x => (byEx[x.ex_name] ||= []).push(x));
     const cd = s.choices?.cardio, line = cd ? `${shortDate(s.day)} · ${cardioLine(cd)}` : `${shortDate(s.day)} · ${st.length} sets${mins ? ` · ${mins} min` : ""}`;
-    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Delete ${s.day_name} on ${shortDate(s.day)}?`, "Delete", true)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this cardio" : "Delete this workout");
+    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Delete ${s.day_name} on ${shortDate(s.day)}?`, "Delete", true)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this activity" : "Delete this workout");
     return h("div", { class: "lhist" + (cd ? " cardio" : "") }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
       h("span", {}, h("b", {}, s.day_name), h("small", {}, line)), h("span", { class: "nchev", "aria-hidden": "true" })),
       ...(open ? [...(cd ? [h("div", { class: "lhx" }, h("span", {}, "Effort"), h("small", {}, cd.intensity || ""))] : []), ...Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, xs.sort((a, b) => a.set_no - b.set_no).map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")))),
         ...(!cd && vol ? [h("div", { class: "lhx" }, h("span", {}, "Total lifted"), h("small", {}, `${fmt(Math.round(vol))} lb`))] : []), del] : []));
-  }) : [h("p", { class: "mute", style: "margin:0" }, "Finished workouts and cardio show up here.")]));
+  }) : [h("p", { class: "mute", style: "margin:0" }, "Finished workouts and activities show up here.")]));
 }
-$("lhPrev").onclick = () => { S.L.day = addDays(S.L.day, -1); if (S.L.day < todayStr()) S.L.day = todayStr(); renderLiftHome(); };
-$("lhNext").onclick = () => { S.L.day = addDays(S.L.day, 1); renderLiftHome(); };
-$("leSetup").onclick = () => startWizard();
 $("leCardio").onclick = () => openCardio();
-async function planAhead(d) {
-  const ex = S.L.sessions.find(s => s.day === S.L.day && s.status === "planned");
-  if (ex) await write({ t: "lift_sessions", op: "delete", ids: [ex.id] });
-  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day: S.L.day, day_key: d.key, day_name: d.name, status: "planned", choices: {} } });
-  if (error && !need7(error)) return fail("Not saved", error);
-  await loadLift(); say(`${d.name} planned for ${shortDate(S.L.day)}.`);
-}
-async function startWorkout(key, planned = null) {
+async function startWorkout(key) {
   const d = LP().days.find(x => x.key === key); if (!d) return;
   const now = new Date().toISOString();
-  const { error } = planned
-    ? await write({ t: "lift_sessions", op: "update", id: planned.id, row: { status: "active", started_at: now, day: todayStr() } })
-    : await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day: todayStr(), day_key: d.key, day_name: d.name, status: "active", started_at: now, choices: {} } });
+  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day: todayStr(), day_key: d.key, day_name: d.name, status: "active", started_at: now, choices: {} } });
   if (error && !need7(error)) return fail("Couldn’t start", error);
   if (error) return;
   S.L.view = "work"; S.L.tog = {}; await loadLift(); holdWake(); scrollTo(0, 0);
@@ -3851,7 +3889,7 @@ function renderWork() {
       mine.length ? h("p", { class: "xsum" }, mine.sort((a, b) => a.set_no - b.set_no).map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")) : s.optional ? h("p", { class: "xsum" }, "Optional · tap to do it") : null);
     if (s.alt?.length) kids.push(h("div", { class: "xalt", role: "group", "aria-label": "Machine" }, ...[s.ex, ...s.alt].map(id => h("button", { type: "button", "aria-pressed": id === exId,
       onclick: async () => { if (mine.length) return say("Sets are already logged on this machine. Finish this exercise on it, or delete those sets first."); act.choices = { ...choices, [s.id]: id }; await write({ t: "lift_sessions", op: "update", id: act.id, row: { choices: act.choices } }); renderWork(); } }, exById(id).name))));
-    kids.push(h("p", { class: "xlast" }, last ? `Last time (${shortDate(last.day)}): ${last.sets.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")}` : LP().base?.[exId]?.w ? `Starting point: ${LP().base[exId].w} lb × ${LP().base[exId].r || "?"}` : "First time: log what you lift and it’s tracked from here."));
+    kids.push(h("p", { class: "xlast" }, last ? `Last time (${shortDate(last.day)}): ${last.sets.map(x => `${r1(num(x.weight))}×${x.reps}`).join(", ")}` : LP().base?.[exId]?.w ? `Starting point: ${LP().base[exId].w} lb${LP().base[exId].r ? ` × ${LP().base[exId].r}` : ""}` : "First time: log what you lift and it’s tracked from here."));
     kids.push(h("button", { type: "button", class: "xnote", onclick: () => editNote(exId, note) }, note ? `📝 ${note}` : "+ Add a machine note (seat, pin, grip)"));
     const nextN = [...Array(total).keys()].map(k => k + 1).find(k => !mine.some(m => m.set_no === k));
     for (let n = 1; n <= total; n++) {
@@ -3888,7 +3926,8 @@ function prefillFor(s, exId, n) {
   const act = S.L.active, mine = setsOf(act.id).filter(x => x.slot_id === s.id).sort((a, b) => a.set_no - b.set_no);
   const last = lastSetsFor(exId, act.id), base = LP().base?.[exId];
   const prevHere = mine.filter(x => x.set_no < n).at(-1), prevLast = last?.sets.find(x => x.set_no === n) || last?.sets.at(-1);
-  const w = prevHere ? num(prevHere.weight) : prevLast ? num(prevLast.weight) : base?.w ? num(base.w) : "";
+  const newer = base?.w && (!last || (base.at || "") > (last.sets.at(-1)?.created_at || "")); // a weight set in Customize since the last workout wins
+  const w = prevHere ? num(prevHere.weight) : newer ? num(base.w) : prevLast ? num(prevLast.weight) : "";
   const r = prevLast?.reps || prevHere?.reps || base?.r || s.rmax;
   return { w, r, prevLast, last };
 }
@@ -3998,21 +4037,24 @@ $("rbPlus").onclick = () => { if (!REST) return; REST.end += 15000; REST.total +
 $("rbDone").onclick = () => stopRest();
 if (REST) tickRest();
 
-/* ---------- cardio: any day, gym or not (estimate = MET × body weight × hours) ---------- */
-const CARDIO = { Walk: [2.8, 3.5, 4.5], Run: [7, 9.8, 11.5], Bike: [4, 6.8, 10], Elliptical: [4.5, 5, 6], "Stair climber": [4, 8.8, 9], Rowing: [4.8, 7, 8.5], Swim: [5, 7, 9.8], Other: [3.5, 5, 7] };
+/* ---------- activities other than lifting: any day, gym or outdoors (estimate = MET × body weight × hours) ---------- */
+// MET values (easy, moderate, hard), based on the Compendium of Physical Activities. Bike is kept for older entries.
+const CARDIO = { Walk: [2.8, 3.5, 4.5], Run: [7, 9.8, 11.5], Hike: [3.8, 5.3, 7], Cycling: [4, 6.8, 10], Skating: [5, 7, 9.8], Swim: [5, 7, 9.8], Kayak: [2.8, 5, 9], "Ski (downhill)": [4.3, 5.3, 8], "Ski (cross-country)": [6.8, 9, 12.5], Snowshoe: [4.3, 5.3, 10],
+  "Treadmill walk": [2.8, 3.5, 4.5], "Treadmill run": [7, 9.8, 11.5], "Exercise bike": [4, 6.8, 8.8], Elliptical: [4.5, 5, 6], "Stair climber": [4, 8.8, 9], Rowing: [4.8, 7, 8.5], "Pool swim": [5, 7, 9.8], Bike: [4, 6.8, 10], Other: [3.5, 5, 7] };
+const CAR_OUT = ["Walk", "Run", "Hike", "Cycling", "Skating", "Swim", "Kayak", "Ski (downhill)", "Ski (cross-country)", "Snowshoe"], CAR_GYM = ["Treadmill walk", "Treadmill run", "Exercise bike", "Elliptical", "Stair climber", "Rowing", "Pool swim", "Other"];
 const INTS = ["Easy", "Moderate", "Hard"];
 const cardioLine = c => [`${c.minutes} min`, c.distance ? `${r1(c.distance)} mi` : "", c.kcal ? `${fmt(c.kcal)} kcal` : ""].filter(Boolean).join(" · ");
 let CD = null;
-function openCardio() {
-  CD = { kind: "Walk", int: 1, kcalTouched: false };
-  $("cdMin").value = ""; $("cdDist").value = ""; $("cdKcal").value = ""; $("cdDay").value = S.tab === "lift" && S.L.day ? S.L.day : todayStr(); $("cdDay").max = addDays(todayStr(), 30);
+function openCardio(o) { // o: the cardio planned for the day, if any
+  const pl = o?.kind ? o : null; CD = { kind: pl?.kind || "Walk", int: pl?.int ?? 1, kcalTouched: false };
+  $("cdMin").value = pl?.minutes || ""; $("cdDist").value = ""; $("cdKcal").value = ""; $("cdDay").value = S.tab === "lift" && S.L.day ? S.L.day : todayStr(); $("cdDay").max = addDays(todayStr(), 30);
   renderCardio(); openSheet("cardioSheet"); setTimeout(() => $("cdMin").focus(), 60);
 }
 // The weight given in setup or the calculator: a stand-in for estimates until there is a real weigh-in. Never shown as one.
 function setupLb() { try { return num(JSON.parse(localStorage.getItem("brimly.tdee") || "{}").xWt) || 0; } catch { return 0; } }
 function lastLb() { const w = [...(S.weights || [])].sort((a, b) => a.weighed_on < b.weighed_on ? 1 : -1)[0]; return w ? num(w.pounds) : null; }
 function renderCardio() {
-  $("cdKind").replaceChildren(...Object.keys(CARDIO).map(k => h("button", { type: "button", "aria-pressed": CD.kind === k, onclick: () => { CD.kind = k; renderCardio(); } }, k)));
+  $("cdKind").replaceChildren(...[["Outdoor", CAR_OUT], ["Gym", CAR_GYM]].flatMap(([t, l]) => [h("small", { class: "cdh" }, t), ...l.map(k => h("button", { type: "button", "aria-pressed": CD.kind === k, onclick: () => { CD.kind = k; renderCardio(); } }, k))]));
   $("cdInt").replaceChildren(...INTS.map((t, i) => h("button", { type: "button", "aria-pressed": CD.int === i, onclick: () => { CD.int = i; renderCardio(); } }, t)));
   const lb = lastLb() || 175, min = num($("cdMin").value), est = min > 0 ? Math.round(CARDIO[CD.kind][CD.int] * lb / 2.2046 * min / 60) : 0;
   if (!CD.kcalTouched) $("cdKcal").value = est || "";
@@ -4025,7 +4067,7 @@ $("cdForm").onsubmit = async e => {
   e.preventDefault();
   const min = Math.round(num($("cdMin").value)); if (!(min > 0)) return say("Enter how many minutes.");
   const day = $("cdDay").value || todayStr(), c = { kind: CD.kind, minutes: min, distance: num($("cdDist").value) || null, intensity: INTS[CD.int], kcal: Math.round(num($("cdKcal").value)) || null };
-  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day, day_key: "cardio", day_name: `Cardio · ${CD.kind}`, status: "done", finished_at: new Date().toISOString(), choices: { cardio: c } } });
+  const { error } = await write({ t: "lift_sessions", op: "insert", row: { id: uuid(), day, day_key: "cardio", day_name: CD.kind, status: "done", finished_at: new Date().toISOString(), choices: { cardio: c } } });
   if (error) return need7(error) || fail("Not saved", error);
   closeSheet("cardioSheet"); await loadLift(); say(`${CD.kind}, ${cardioLine(c)} saved${day === todayStr() ? "" : ` for ${shortDate(day)}`}.`);
 };
@@ -4045,87 +4087,214 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 /* ---------- Today: a small lifting card ---------- */
 function renderLiftToday() {
   const el = $("liftToday"); if (!el) return;
-  const act = S.L.active, planned = S.L.sessions.find(s => s.day === todayStr() && s.status === "planned"), done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done" && s.day_key !== "cardio");
+  const act = S.L.active, W0 = weekOf(LP(), dow(todayStr())), planned = [planDay(LP(), W0.day)].filter(Boolean).map(d => ({ day_name: d.name }))[0], done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done" && s.day_key !== "cardio");
   const cardio = S.L.sessions.filter(s => s.day === todayStr() && s.choices?.cardio);
-  if (!LP() && !cardio.length || (!act && !planned && !done && !cardio.length)) return el.hidden = true;
+  if (!act && !planned && !done && !cardio.length && !W0.cardio && !W0.out) return el.hidden = true;
   el.hidden = false;
-  const only = !act && !planned && !done;
-  const label = only ? "Cardio today" : act ? "Lifting now" : planned ? "Planned today" : "Lifted today";
-  const what = only ? cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", ")
-    : (act || planned || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : "");
+  const only = !act && !planned && !done, todo = only && !cardio.length; // todo: an activity is planned, not done yet
+  const label = act ? "Working out now" : done ? "Workout done" : todo || planned ? "Today’s plan" : "Activity done";
+  const what = todo ? [W0.cardio, W0.out].filter(Boolean).map(cardioTxt).join(" + ") : only ? cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", ")
+    : !act && !done ? [planned.day_name, ...[W0.cardio, W0.out].filter(c => c && !cardio.some(s => isOut(s) === CAR_OUT.includes(c.kind))).map(c => c.kind)].join(" + ") // what is still to do
+    : (act || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : "");
   let hid = false; try { hid = localStorage.getItem("brimly.liftHide") === todayStr(); } catch {}
   const setHid = v => { try { v ? localStorage.setItem("brimly.liftHide", todayStr()) : localStorage.removeItem("brimly.liftHide"); } catch {} renderLiftToday(); };
   if (hid) {
     el.className = "lmini ltoday";
     return el.replaceChildren(h("button", { type: "button", "aria-label": `${label}: ${what}. Show`, onclick: () => setHid(false) },
-      h("span", { class: "dot", "aria-hidden": "true" }), `${what}${act ? " · in progress" : planned ? " · planned" : ""}`));
+      h("span", { class: "dot", "aria-hidden": "true" }), `${what}${act ? " · in progress" : (planned || todo) && !done ? " · planned" : ""}`));
   }
   el.className = "lplan ltoday";
   el.replaceChildren(h("span", { style: "flex:1;min-width:0" }, h("small", {}, label), h("b", {}, what)),
-    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; show("lift"); } }, act ? "Resume" : planned ? "Open" : "View"),
+    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; S.L.day = todayStr(); show("lift"); } }, act ? "Resume" : (planned || todo) && !done ? "Open" : "View"),
     h("button", { type: "button", class: "lhide", "aria-label": "Hide for today", title: "Hide for today", onclick: () => setHid(true) }, ic('<path d="M6 6l12 12M18 6L6 18"/>')));
 }
 
-/* ---------- setup walkthrough and plan editor ---------- */
-function startWizard() { S.L.wiz = { step: 1, goal: "muscle", split: "pplabs", plan: null, di: 0 }; if (S.tab === "liftplan") renderLiftPlan(); else show("liftplan"); }
+/* ---------- Activity setup (gym, outdoor, or both): one question per screen; tapping an answer moves on. Customize opens the same screens one at a time. ----------
+   A plan is { where: gym | out | both, focus, goal, split, days: [{ key, name, items }], week: 7 × { day (gym workout), cardio (at the gym), out (outdoors) }, cardio, outdoor, base: starting weights, notes, custom }. */
+const WHERE = [["gym", "At the gym", "Lifting, machines, gym cardio", "lift"], ["out", "Outdoors", "Walking, cycling, skating, hiking and more", "sun"], ["both", "Both", "One week, planned together", "mix"]];
+const FOCUS = [["lift", "Lifting", "Build muscle and strength", "lift"], ["cardio", "Gym cardio", "Treadmill, bike, rower and more", "run"], ["mix", "Lifting and cardio", "On different days, or both in one visit", "mix"]];
+const GYI = { lift: ICON.lift, sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', run: '<path d="M3 13h4l2.5-7 4 13L16 13h5"/>', mix: '<path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3"/>' };
+const SPLITS = [["pplabs", "Push, Pull, Legs + Abs", "Chest and triceps, back and biceps, then legs, shoulders and abs"], ["ppl", "Push, Pull, Legs", "Pushing muscles, pulling muscles, then legs"], ["ul", "Upper / Lower", "Upper body one day, lower body the next"],
+  ["full", "Full body", "A bit of everything each time"], ["bro", "One muscle a day", "Chest, back, shoulders, arms, legs"], ["custom", "Build my own", "Name your own days and fill them"]];
+const CMIN = [15, 20, 30, 45, 60], hasGym = W => W.where !== "out", hasOut = W => W.where !== "gym", hasLift = W => hasGym(W) && W.focus !== "cardio", hasCar = W => hasGym(W) && W.focus !== "lift";
+const noDay = () => ({ day: null, cardio: null, out: null }), sameCar = (a, b) => ["kind", "minutes", "int"].every(k => a?.[k] === b?.[k]);
+const GY_STEPS = { // id: [question, help, applies?]
+  move: ["How do you like to move?", "You can change this any time.", () => true],
+  focus: ["What do you do at the gym?", "", hasGym],
+  goal: ["What’s your lifting goal?", "This sets your starting sets, reps and rest times.", hasLift],
+  liftDays: ["Which days do you lift?", "Pick the days that usually work. Two or three is a good start.", hasLift],
+  split: ["How do you want to split your workouts?", "", hasLift],
+  carKind: ["Which gym cardio do you like most?", "You can mix it up later, day by day.", hasCar],
+  carMin: ["How long, usually?", "", hasCar],
+  carDays: ["Which days do you do gym cardio?", "It can share a day with lifting.", hasCar],
+  outKinds: ["What do you like to do outdoors?", "Pick all that apply. They take turns over your week.", hasOut],
+  outMin: ["How long are you usually out?", "", hasOut],
+  outDays: ["Which days do you get out?", "It can share a day with the gym.", hasOut],
+  week: ["Your week", "Tap a day to change it.", () => true],
+  exercises: ["Your exercises", "Set your usual sets and weight. Leave a weight empty if you’re not sure; it fills in after your first workout.", hasLift],
+  done: ["Your plan is ready", "", () => true],
+};
+const spread = n => ({ 0: [], 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] })[n] || [0, 1, 2, 3, 4, 5, 6];
+// Usual sets and reps for an exercise, by goal.
+function slotFor(ex, goal) {
+  const e = exById(ex), big = e.rest >= 150, s = slot(ex, 3, big ? 8 : /Calves|Abs/.test(e.muscle) ? 12 : 10, big ? 12 : /Calves|Abs/.test(e.muscle) ? 15 : 12);
+  return applyGoal([{ items: [s] }], goal)[0].items[0];
+}
+function startWizard(o = {}) { // the full setup, start to finish. An existing plan pre-fills the answers and keeps weights, notes and your own exercises.
+  if (S.L.active) return say("Finish the workout you’re in first, then change your plan.");
+  const p = LP(), lift = o.lift ?? (p?.week ? p.week.flatMap((w, i) => w.day ? [i] : []) : []), car = o.car ?? (p?.week ? p.week.flatMap((w, i) => w.cardio ? [i] : []) : []), out = o.out ?? (p?.week ? p.week.flatMap((w, i) => w.out ? [i] : []) : []);
+  S.L.wiz = { ids: Object.keys(GY_STEPS), at: "move", di: 0, full: true, after: o.after, where: o.where || p?.where || (p ? "gym" : null), focus: o.focus || p?.focus || null, goal: p?.goal || null, split: p?.split || null, lift, car, out, cd: { kind: null, minutes: null, int: 1, ...(p?.cardio || {}) }, od: { kinds: [], minutes: null, int: 1, ...structuredClone(p?.outdoor || {}) },
+    plan: { base: {}, notes: {}, custom: [], ...structuredClone(p || {}), days: structuredClone(p?.days || []) } };
+  gyShow();
+}
+function gyEdit(what, key) { // Customize: just the part you tapped
+  if (S.L.active) return say("Finish the workout you’re in first, then change your plan.");
+  const p = structuredClone(LP()), week = p.week || WD.map(noDay);
+  const W = S.L.wiz = { ids: { move: ["move"], focus: ["focus", "goal"], week: ["liftDays", "carDays", "outDays", "week"], outdoor: ["outKinds", "outMin", "outDays"], split: ["split", "week", "exercises"], exercises: ["exercises"], cardio: ["carKind", "carMin", "carDays"] }[what], di: Math.max(0, p.days.findIndex(d => d.key === key)), full: false,
+    where: p.where || "gym", focus: p.focus || "lift", goal: p.goal, split: p.split, lift: week.flatMap((w, i) => w.day ? [i] : []), car: week.flatMap((w, i) => w.cardio ? [i] : []), out: week.flatMap((w, i) => w.out ? [i] : []), cd: { kind: null, minutes: null, int: 1, ...(p.cardio || {}) }, od: { kinds: [], minutes: null, int: 1, ...structuredClone(p.outdoor || {}) }, plan: p, was: "" };
+  if (what === "week" && p.week) W.ids = ["week"];
+  if (what === "split" && !W.lift.length) W.ids = ["liftDays", ...W.ids];
+  if (what === "cardio" && W.focus === "lift") W.focus = "mix"; // adding gym cardio to a lifting plan
+  if (what === "outdoor" && W.where === "gym" || ["focus", "split", "exercises", "cardio"].includes(what) && W.where === "out") W.where = "both"; // adding the other half
+  if (what === "focus" && !p.days.length && !W.car.length) { W.focus = null; W.ids = ["focus", "goal", "liftDays", "split", "carKind", "carMin", "carDays", "week", "exercises"]; } // first gym plan
+  W.at = W.ids.find(id => GY_STEPS[id][2](W)); W.was = gySig(W); gyShow();
+}
+const gySig = W => JSON.stringify([W.where, W.focus, W.goal, W.split, W.lift, W.car, W.out, W.cd, W.od, W.plan]);
+function gyShow() { if (S.tab === "liftplan") renderLiftPlan(); else show("liftplan"); scrollTo(0, 0); }
+const gyIds = W => W.ids.filter(id => GY_STEPS[id][2](W));
+function gyNext(W) { // what each answer changes, then the next screen
+  const P = W.plan, from = W.at;
+  if (["move", "focus"].includes(from) && !W.full) { // a new answer may need questions that weren't asked before
+    if (hasOut(W) && !W.out.length) W.ids = [...W.ids, "outKinds", "outMin", "outDays", "week"];
+    if (from === "move" && hasGym(W) && !P.days.length && !W.car.length) W.ids = [...W.ids, "focus", "goal"];
+    if (from === "move" && hasGym(W) && P.days.length && !W.lift.length && !W.car.length) W.ids = [...W.ids, "liftDays", "carDays", "week"];
+    if (from === "focus" && hasLift(W) && !P.days.length) W.ids = [...new Set([...W.ids, "liftDays", "split", "week", "exercises"])];
+    if (from === "focus" && hasCar(W) && !W.car.length) W.ids = [...new Set([...W.ids, "carKind", "carMin", "carDays", "week"])];
+    W.ids = Object.keys(GY_STEPS).filter(id => W.ids.includes(id));
+  }
+  if (["liftDays", "split", "carDays", "carMin", "carKind", "outKinds", "outMin", "outDays", "move", "focus"].includes(from) && !(from === "split" && !W.full && !W.re)) gyWeek(W, from);
+  const ids = gyIds(W), i = ids.indexOf(from); if (i >= ids.length - 1) return gySave(W);
+  W.at = ids[i + 1]; if (W.at === "exercises" && W.full) W.di = 0; renderWizard(); scrollTo(0, 0);
+}
+function gyWeek(W, from) { // lays the split and cardio over the chosen days, in order; days you changed by hand stay unless their question was answered again
+  const P = W.plan; P.week = (P.week || WD.map(noDay)).map(w => ({ ...noDay(), ...w }));
+  const both = ["move", "focus"].includes(from), lastOf = p => W.full || from === gyIds(W).filter(x => x.startsWith(p)).at(-1); // when changing one part, wait for its last question
+  if (both || ["liftDays", "split"].includes(from)) { const L = hasLift(W) ? [...W.lift].sort((a, b) => a - b) : []; P.week.forEach((w, i) => w.day = L.includes(i) && P.days.length ? (both && w.day) || P.days[L.indexOf(i) % P.days.length].key : null); }
+  // a day with its own cardio or activity keeps it; the rest follow the usual one
+  if (both || (from.startsWith("car") && lastOf("car"))) { const c = W.cd.kind && W.cd.minutes ? { kind: W.cd.kind, minutes: W.cd.minutes, int: W.cd.int } : null; P.week.forEach((w, i) => w.cardio = !hasCar(W) || !W.car.includes(i) ? null : w.cardio && P.cardio && !sameCar(w.cardio, P.cardio) ? w.cardio : c); }
+  if (both || (from.startsWith("out") && lastOf("out"))) { const D = [...W.out].sort((a, b) => a - b), o = W.od, was = P.outdoor; P.week.forEach((w, i) => { const own = w.out && was && (w.out.minutes !== was.minutes || w.out.int !== was.int || !was.kinds.includes(w.out.kind)); w.out = !hasOut(W) || !D.includes(i) || !o.kinds.length || !o.minutes ? null : own ? w.out : { kind: o.kinds[D.indexOf(i) % o.kinds.length], minutes: o.minutes, int: o.int }; }); }
+}
+// Whatever is in the week decides what the plan covers (adding a hike to a gym-only week makes it both).
+function gyCovers(P) {
+  const w = P.week || [], day = w.some(x => x.day), car = w.some(x => x.cardio), out = w.some(x => x.out);
+  if (out && P.where === "gym" || (day || car) && P.where === "out") P.where = "both"; if (day && P.focus === "cardio" || car && P.focus === "lift") P.focus = "mix"; return P;
+}
+function gyPickSplit(W, v) { // new days from a template; weights carry over because they belong to the exercise
+  const P = W.plan; if (v === W.split && P.days.length) return; W.split = v; W.di = 0;
+  P.days = applyGoal(TEMPLATES[v].days(), W.goal || "muscle"); W.re = true;
+}
+async function gySave(W) {
+  const P = W.plan, old = LP();
+  if (!W.full && old?.days.length && W.goal !== old.goal && P.days.length && await askOk("Update sets and reps to match your new goal? Your exercises and weights stay the same.", "Update them")) P.days.forEach(d => d.items.forEach(s => { const n = slotFor(s.ex, W.goal); Object.assign(s, { sets: n.sets, rmin: n.rmin, rmax: n.rmax, rir: n.rir, rest: n.rest }); }));
+  Object.assign(P, { v: 3, where: W.where, focus: W.focus || "lift", goal: W.goal || "muscle", split: W.split || "custom", cardio: W.cd.kind ? W.cd : null, outdoor: W.od.kinds.length ? W.od : null }); gyCovers(P);
+  await savePlan(P); S.L.wiz = null; S.L.view = "home"; S.L.day = todayStr(); renderLift(); renderLiftToday();
+  if (W.after) return W.after();
+  if (W.full) { show("lift"); toast("Your plan is saved."); } else { renderLiftPlan(); scrollTo(0, 0); toast("Saved."); }
+}
+async function gyQuit() {
+  const W = S.L.wiz; if (!W) return show("lift");
+  if ((W.full ? W.at !== "move" : gySig(W) !== W.was) && !await askOk("Leave without saving? Your current plan stays as it was.", "Leave", true)) return;
+  S.L.wiz = null; if (W.after) return W.after(); W.full ? show("lift") : renderLiftPlan(); scrollTo(0, 0);
+}
+/* Customize: every part of the plan, one card each */
 function renderLiftPlan() {
-  const W = S.L.wiz, plan = LP();
-  $("liftWiz").hidden = !W; $("lpSum").hidden = !!W; $("lpHead").hidden = !!W;
+  const W = S.L.wiz, p = LP(); $("liftWiz").hidden = !W; $("lpSum").hidden = $("lpHead").hidden = !!W;
   if (W) return renderWizard();
-  if (!plan) return $("lpSum").replaceChildren(h("section", { class: "card" }, h("b", {}, "No plan yet"), h("p", { class: "mute", style: "margin:0" }, "Set it up once: goal, split and exercises."), h("button", { type: "button", class: "btn", onclick: startWizard }, "Set up my plan")));
-  const G = GOALS.find(g => g[0] === plan.goal);
-  $("lpSum").replaceChildren(
-    h("section", { class: "card" }, h("p", { class: "lsec", style: "margin:0" }, "Your plan"), h("div", { class: "lhname" }, TEMPLATES[plan.split]?.name || "Custom"), h("p", { class: "lhmeta" }, `${G ? G[1] : "Custom goal"} · ${plan.days.length} ${plan.days.length === 1 ? "day" : "days"}`),
-      ...plan.days.map(d => h("div", { class: "lpday" }, h("b", {}, d.name), h("small", {}, d.items.map(s => exById(s.ex).name.replace(/ \(.*\)$/, "") + (s.optional ? " (optional)" : "")).join(" · "))))),
-    h("button", { type: "button", class: "btn", onclick: () => { S.L.wiz = { step: 3, plan: structuredClone(plan), edit: true, di: 0 }; renderLiftPlan(); scrollTo(0, 0); } }, "Change days and exercises"),
-    h("button", { type: "button", class: "btn alt", onclick: async () => { if (await askOk("Start the setup over (goal, split, exercises)? Your logged workouts and machine notes stay.", "Start over")) startWizard(); } }, "Start setup over"),
-    h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Setup is done once. Changes here apply to your next workout; finished workouts keep what you logged."));
+  if (!p) return $("lpSum").replaceChildren(h("section", { class: "card" }, h("b", {}, "No plan yet"), h("p", { class: "mute", style: "margin:0" }, "Answer a few questions and your week is set."), h("button", { type: "button", class: "btn", onclick: () => startWizard() }, "Set up my activity plan")));
+  const f = p.focus || "lift", at = p.where || "gym", wk = p.week || [], n = k => wk.filter(w => w[k]).length, nL = n("day"), nC = n("cardio"), nO = n("out"), nEx = p.days.reduce((a, d) => a + d.items.length, 0), plural = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
+  const row = (icon, t, sub, go) => h("button", { type: "button", class: "lrow gyrow", onclick: go }, h("span", { class: "gyi", "aria-hidden": "true" }, ic(icon)), h("span", {}, h("b", {}, t), h("small", {}, sub)), h("span", { class: "go", "aria-hidden": "true" }, "›"));
+  const group = (t, ...rows) => h("div", {}, h("p", { class: "lsec" }, t), h("div", { class: "lrows" }, ...rows.filter(Boolean)));
+  $("lpSum").replaceChildren(...[h("p", { class: "mute", style: "margin:0" }, "Tap anything to change it. Finished workouts keep what you logged."),
+    h("div", { class: "lrows" }, row(GYI.mix, "How you move", at === "both" ? "Gym and outdoors" : WHERE.find(x => x[0] === at)[1], () => gyEdit("move")),
+      row('<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', "My week", p.week ? [nL && plural(nL, "workout"), nC && `${nC} gym cardio`, nO && `${nO} outdoors`].filter(Boolean).join(" · ") || "Nothing planned yet" : "Choose your days", () => gyEdit("week"))),
+    group("Gym", ...(at === "out" ? [row(GYI.lift, "Add gym workouts", "Lifting, machines and gym cardio", () => gyEdit("focus"))] : [
+      row(ICON.target, "Focus and goal", [FOCUS.find(x => x[0] === f)[1], f !== "cardio" && GOALS.find(g => g[0] === p.goal)?.[1]].filter(Boolean).join(" · "), () => gyEdit("focus")),
+      f !== "cardio" ? row('<path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/>', "Workout split", `${SPLITS.find(x => x[0] === p.split)?.[1] || "Your own"} · ${plural(p.days.length, "workout")}`, () => gyEdit("split")) : null,
+      f !== "cardio" ? row(ICON.lift, "Exercises, sets and weights", plural(nEx, "exercise"), () => gyEdit("exercises")) : null,
+      row(GYI.run, "Gym cardio", nC && p.cardio ? `${cardioTxt(p.cardio)} · ${plural(nC, "day")} a week` : "Add gym cardio to your week", () => gyEdit("cardio"))])),
+    group("Outdoor", row(GYI.sun, at === "gym" ? "Add outdoor activities" : "Activities", at !== "gym" && p.outdoor ? `${p.outdoor.kinds.join(", ")} · ${p.outdoor.minutes} min · ${plural(nO, "day")} a week` : "Walking, cycling, skating and more", () => gyEdit("outdoor"))),
+    h("button", { type: "button", class: "btn alt", onclick: () => startWizard() }, "Go through the whole setup again")].filter(Boolean));
 }
 function renderWizard() {
-  const W = S.L.wiz; if (!W) return renderLiftPlan(); const steps = W.edit ? 1 : 4, el = $("liftWiz");
-  const head = (q, sub) => [h("p", { class: "wstep" }, W.edit ? "Edit your plan" : `Step ${W.step} of ${steps}`), h("h1", { class: "wq" }, q), sub ? h("p", { class: "mute", style: "margin:0" }, sub) : null];
-  const nav = (backOk, nextLabel, onNext) => h("div", { class: "wnav" },
-    backOk ? h("button", { type: "button", class: "btn alt", onclick: () => { W.step--; renderWizard(); scrollTo(0, 0); } }, "Back") : W.edit ? h("button", { type: "button", class: "btn alt", onclick: () => { S.L.wiz = null; renderLiftPlan(); scrollTo(0, 0); } }, "Cancel") : h("span"),
-    h("button", { type: "button", class: "btn", onclick: onNext }, nextLabel));
-  const opt = (sel, val, title, sub, onPick) => h("button", { type: "button", class: "wopt", "aria-pressed": sel === val, onclick: onPick }, h("b", {}, title), sub ? h("small", {}, sub) : null);
-  let kids = [];
-  if (W.step === 1) kids = [...head("What’s your goal?", "This sets your starting rep ranges and rest times. You can change anything later."),
-    h("div", { class: "wopts" }, ...GOALS.map(([v, t, s]) => opt(W.goal, v, t, s, () => { W.goal = v; renderWizard(); setTimeout(() => { W.step = 2; renderWizard(); scrollTo(0, 0); }, 220); })))];
-  else if (W.step === 2) kids = [...head("How do you like to split your training?", "You’ll pick which day you’re doing each time you train. No fixed calendar."),
-    h("div", { class: "wopts" }, ...[["pplabs", "Push, Pull, Legs + Abs", "Your plan: 3 days, abs and shoulder press with legs"], ["ppl", "Push, Pull, Legs", "3 days"], ["ul", "Upper / Lower", "2 days"], ["full", "Full body", "1 day, repeat"], ["bro", "Bro split", "5 days, one muscle group each"], ["custom", "Build my own", "Start empty and add days"]]
-      .map(([v, t, s]) => opt(W.split, v, t, s, () => { W.split = v; W.plan = null; renderWizard(); setTimeout(() => { W.plan = { goal: W.goal, split: W.split, days: applyGoal(TEMPLATES[W.split].days(), W.goal), base: {}, notes: {}, custom: [] }; W.step = 3; W.di = 0; renderWizard(); scrollTo(0, 0); }, 220); }))),
-    h("div", { class: "wnav one" }, h("button", { type: "button", class: "btn alt", onclick: () => { W.step = 1; renderWizard(); scrollTo(0, 0); } }, "Back"))];
-  else if (W.step === 3) {
-    const P = W.plan, D = P.days[W.di] || P.days[0];
-    kids = [...head(W.edit ? "Your days and exercises" : "Pick your exercises", "Tap an exercise to change sets, reps, rest, or add a machine it can swap with."),
-      h("div", { class: "wdays", role: "group", "aria-label": "Day" }, ...P.days.map((d, i) => h("button", { type: "button", "aria-pressed": i === W.di, onclick: () => { W.di = i; renderWizard(); } }, d.name)),
-        h("button", { type: "button", class: "wadd", onclick: async () => { const n = await askText("What’s the new day called? For example, Arms.", `Day ${P.days.length + 1}`); if (!n?.trim()) return; P.days.push({ key: "d" + Date.now().toString(36), name: n.trim(), items: [] }); W.di = P.days.length - 1; renderWizard(); } }, "+ Day")),
-      h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, D.name),
-        h("span", {}, h("button", { type: "button", class: "xadd", onclick: async () => { const n = await askText("Rename this day", D.name); if (n?.trim()) { D.name = n.trim(); renderWizard(); } } }, "Rename"),
-          P.days.length > 1 ? h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (await askOk(`Remove ${D.name} from your plan?`, "Remove", true)) { P.days.splice(W.di, 1); W.di = 0; renderWizard(); } } }, "Remove day") : null)),
-      h("div", { class: "stack", style: "gap:8px" }, ...(D.items.length ? D.items.map((s, i) => h("div", { class: "witem" + (s.optional ? " opt" : "") },
-        h("button", { type: "button", class: "wi", onclick: () => openSlot(D, i) }, h("b", {}, exById(s.ex).name + (s.alt?.length ? ` or ${s.alt.map(a => exById(a).name).join(" or ")}` : "")),
-          h("small", {}, `${s.sets} × ${s.rmin === s.rmax ? s.rmin : `${s.rmin}–${s.rmax}`} · ${s.rir} RIR · rest ${fmtRest(s.rest)}${s.optional ? " · optional" : ""}`)),
-        h("button", { type: "button", class: "wmv", "aria-label": "Move up", disabled: i === 0, onclick: () => { [D.items[i - 1], D.items[i]] = [D.items[i], D.items[i - 1]]; renderWizard(); } }, "↑"),
-        h("button", { type: "button", class: "del", "aria-label": `Remove ${exById(s.ex).name}`, onclick: () => { D.items.splice(i, 1); renderWizard(); } }, "−")))
-        : [h("p", { class: "mute", style: "margin:0" }, "No exercises yet.")])),
-      h("button", { type: "button", class: "btn soft", onclick: () => pickExercise(id => { D.items.push(slot(id, 3, 8, 12)); renderWizard(); }) }, "+ Add exercise"),
-      W.edit ? nav(false, "Save plan", async () => { await savePlan(W.plan); S.L.wiz = null; await loadLift(); renderLiftPlan(); scrollTo(0, 0); say("Plan saved."); })
-        : nav(true, "Next", () => { W.step = 4; renderWizard(); scrollTo(0, 0); }),
-      null];
-  } else if (W.step === 4) {
-    const P = W.plan, ids = [...new Set(P.days.flatMap(d => d.items.flatMap(s => [s.ex, ...(s.alt || [])])))];
-    kids = [...head("Starting weights", "If you know your recent working weight, add it so your first workout is pre-filled. Leave any blank and it’s tracked from the first time you log it."),
-      h("div", { class: "stack", style: "gap:8px" }, ...ids.map(id => h("div", { class: "wbase" }, h("span", {}, exById(id).name),
-        h("input", { type: "number", inputmode: "decimal", min: "0", step: "any", placeholder: "lb", "aria-label": `${exById(id).name} weight in pounds`, value: P.base[id]?.w ?? "", oninput: e => { (P.base[id] ||= {}).w = e.target.value; } }),
-        h("input", { type: "number", inputmode: "numeric", min: "0", placeholder: "reps", "aria-label": `${exById(id).name} reps`, value: P.base[id]?.r ?? "", oninput: e => { (P.base[id] ||= {}).r = e.target.value; } })))),
-      nav(true, "Finish setup", async () => {
-        Object.keys(P.base).forEach(k => { const b = P.base[k]; if (!num(b.w)) delete P.base[k]; else P.base[k] = { w: num(b.w), r: num(b.r) || null }; });
-        await savePlan(P); S.L.wiz = null; S.L.view = "home"; await loadLift(); show("lift"); say("Your plan is ready. Pick a day when you get to the gym.");
-      })];
+  const W = S.L.wiz; if (!W) return renderLiftPlan();
+  const P = W.plan, ids = gyIds(W), i = ids.indexOf(W.at), last = i === ids.length - 1, [q, help] = GY_STEPS[W.at];
+  const pick = (on, title, sub, go, o = {}) => h("button", { type: "button", class: "wopt" + (o.icon ? " wic" : ""), "aria-pressed": String(!!on), onclick: ev => { const me = ev.currentTarget; if (W.busy) return; W.busy = true; [...me.parentNode.children].forEach(x => x.setAttribute("aria-pressed", String(x === me))); go(); setTimeout(() => { W.busy = false; if (S.L.wiz === W) gyNext(W); }, 240); } },
+    o.icon ? h("span", { class: "gyi", "aria-hidden": "true" }, ic(o.icon)) : null, h("span", {}, h("b", {}, title), sub ? h("small", {}, sub) : null, o.tag ? h("small", { class: "gytag" }, o.tag) : null));
+  const cards = (...k) => h("div", { class: "wopts" }, ...k);
+  const dayPick = key => h("div", { class: "gydays" }, ...WD.map((n, d) => h("button", { type: "button", "aria-pressed": String(W[key].includes(d)), onclick: () => { W[key] = W[key].includes(d) ? W[key].filter(x => x !== d) : [...W[key], d]; renderWizard(); } }, h("b", {}, n), h("span", { "aria-hidden": "true" }, W[key].includes(d) ? "✓" : ""))));
+  let body = [], next = null, ok = true;
+  if (W.at === "move") body = [cards(...WHERE.map(([v, t, s, k]) => pick(W.where === v, t, s, () => W.where = v, { icon: GYI[k] })))];
+  else if (W.at === "focus") body = [cards(...FOCUS.map(([v, t, s, k]) => pick(W.focus === v, t, s, () => W.focus = v, { icon: GYI[k] })))];
+  else if (W.at === "goal") body = [cards(...GOALS.map(([v, t, s]) => pick(W.goal === v, t, s, () => { if (W.full && W.goal !== v) W.split = null; W.goal = v; })))];
+  else if (W.at === "liftDays") { body = [dayPick("lift")]; next = W.lift.length ? `Continue with ${W.lift.length} ${W.lift.length === 1 ? "day" : "days"}` : "Pick at least one day"; ok = W.lift.length > 0; }
+  else if (W.at === "split") { const n = W.lift.length; body = [cards(...SPLITS.map(([v, t, s]) => { const len = TEMPLATES[v].days().length, fits = n && v !== "custom" && (v === "full" ? n <= 4 : n % len === 0); return pick(W.split === v, t, `${s}${v === "custom" ? "" : ` · ${len} ${len === 1 ? "workout" : "workouts"}`}`, () => gyPickSplit(W, v), { tag: fits ? `Fits your ${n} ${n === 1 ? "day" : "days"}` : "" }); }))]; }
+  else if (W.at === "carKind") body = [h("div", { class: "wopts gy2" }, ...CAR_GYM.map(k => pick(W.cd.kind === k, k, "", () => W.cd.kind = k)))];
+  else if (W.at === "outKinds") { const o = W.od; body = [h("div", { class: "wopts gy2" }, ...CAR_OUT.map(k => h("button", { type: "button", class: "wopt", "aria-pressed": String(o.kinds.includes(k)), onclick: () => { o.kinds = CAR_OUT.filter(x => x === k ? !o.kinds.includes(k) : o.kinds.includes(x)); renderWizard(); } }, h("b", {}, k))))]; ok = o.kinds.length > 0; next = ok ? "Continue" : "Pick at least one"; }
+  else if (W.at === "carMin" || W.at === "outMin") { const o = W.at === "carMin" ? W.cd : W.od; body = [h("div", { class: "seg seg3", role: "group", "aria-label": "Effort" }, ...INTS.map((t, k) => h("button", { type: "button", "aria-pressed": String(o.int === k), onclick: () => { o.int = k; renderWizard(); } }, t))), h("div", { class: "wopts gy2" }, ...(o === W.od ? [...CMIN, 90] : CMIN).map(m => pick(o.minutes === m, `${m} minutes`, "", () => o.minutes = m)))]; }
+  else if (W.at === "outDays") { body = [dayPick("out")]; ok = W.out.length > 0; next = ok ? `Continue with ${W.out.length} ${W.out.length === 1 ? "day" : "days"}` : "Pick at least one day"; }
+  else if (W.at === "carDays") { body = [dayPick("car")]; next = W.car.length ? `Continue with ${W.car.length} ${W.car.length === 1 ? "day" : "days"}` : W.focus === "mix" ? "Continue without cardio days" : "Pick at least one day"; ok = W.car.length > 0 || W.focus === "mix"; }
+  else if (W.at === "week") { body = [h("div", { class: "lrows" }, ...WD.map((n, d) => { const x = dayParts(P, d); return h("button", { type: "button", class: "lrow gywk" + (x.length ? "" : " rest"), onclick: () => openWeekday(P, d, () => { gyCovers(Object.assign(P, { where: W.where, focus: W.focus || "lift" })); W.where = P.where; W.focus = P.focus; renderWizard(); }) }, h("span", { class: "gywd" }, n.slice(0, 3)), h("span", {}, h("b", {}, x[0]?.[0] || "Rest"), ...(x.length ? [x[0][1], ...x.slice(1).map(y => `+ ${y.filter(Boolean).join(", ")}`)].filter(Boolean).map(t => h("small", {}, t)) : [])), h("span", { class: "go", "aria-hidden": "true" }, "›")); }))]; next = "Looks good"; }
+  else if (W.at === "exercises") {
+    W.di = Math.min(W.di, P.days.length - 1); const D = P.days[W.di];
+    body = [gyDayTabs(W), gyDayHead(W, D), h("div", { class: "stack", style: "gap:10px" }, ...D.items.map((s, k) => gyExCard(W, D, s, k)), D.items.length ? null : h("p", { class: "mute", style: "margin:0" }, "Nothing here yet.")),
+      h("button", { type: "button", class: "btn soft", onclick: () => pickMany(D, W.goal) }, D.items.length ? "Add or remove exercises" : "Choose exercises")];
+    next = W.full && W.di < P.days.length - 1 ? `Next: ${P.days[W.di + 1].name}` : null;
+  } else if (W.at === "done") {
+    const nEx = P.days.reduce((a, d) => a + d.items.length, 0);
+    body = [h("section", { class: "card", style: "gap:0" }, ...WD.map((n, d) => { const x = dayParts(P, d); return h("div", { class: "gysum" }, h("span", { class: "mute" }, n), h("b", { class: x.length ? "" : "mute" }, x.map(y => y.filter(Boolean).join(", ")).join(" + ") || "Rest")); })),
+      h("p", { class: "mute", style: "margin:0" }, `${nEx && hasLift(W) ? `${nEx} exercises are set. ` : ""}Change anything later with Customize on the Activity page.`)];
   }
-  el.replaceChildren(...kids.filter(Boolean));
+  const more = W.at === "exercises" && next, label = more || !ok ? next : W.at === "done" ? "Save my plan" : last && next !== null || W.at === "exercises" && last ? "Save" : W.at === "exercises" ? "Continue" : next;
+  const say1 = !brimletOn() || !W.full ? null : W.at === "move" ? h("div", { class: "onbrim" }, brimlet("hello", 0.3, 84), h("p", {}, "Let’s build your week. It takes about two minutes.")) : W.at === "done" ? h("div", { class: "onbrim" }, brimlet("cheer", 1, 84), h("p", {}, "Nice work. Start light and build from there.")) : null;
+  $("liftWiz").replaceChildren(...[
+    h("div", { class: "gytop" }, h("button", { type: "button", class: "round", "aria-label": i > 0 ? "Back" : "Close", onclick: () => { if (W.at === "exercises" && W.full && W.di > 0) W.di--; else if (i > 0) W.at = ids[i - 1]; else return gyQuit(); renderWizard(); scrollTo(0, 0); } }, i > 0 ? "‹" : "✕"),
+      h("div", { class: "wbar2", role: "progressbar", "aria-label": "Setup progress", "aria-valuenow": String(i + 1), "aria-valuemax": String(ids.length) }, h("i", { style: `width:${Math.round((i + 1) / ids.length * 100)}%` })), i > 0 ? h("button", { type: "button", class: "round", "aria-label": "Close", onclick: gyQuit }, "✕") : h("span", { style: "width:44px" })),
+    say1, h("div", {}, h("h1", { class: "wq" }, q), help ? h("p", { class: "mute", style: "margin:6px 0 0" }, help) : null), ...body,
+    label ? h("div", { class: "gyfoot" }, h("button", { type: "button", class: "btn", disabled: !ok, onclick: () => { if (more) { W.di++; renderWizard(); scrollTo(0, 0); } else if (W.at === "exercises" && !W.plan.days.some(d => d.items.length)) say("Add at least one exercise first."); else gyNext(W); } }, label)) : null].filter(Boolean));
 }
+/* exercises: day tabs, the day's name, and one card per exercise */
+const gyDayTabs = W => h("div", { class: "wdays", role: "group", "aria-label": "Workout" }, ...W.plan.days.map((d, k) => h("button", { type: "button", "aria-pressed": String(k === W.di), onclick: () => { W.di = k; renderWizard(); } }, d.name)),
+  h("button", { type: "button", class: "wadd", onclick: async () => { const n = await askText("What’s the new workout called? For example, Arms.", `Day ${W.plan.days.length + 1}`); if (!n?.trim()) return; W.plan.days.push({ key: "d" + Date.now().toString(36), name: n.trim().slice(0, 40), items: [] }); W.di = W.plan.days.length - 1; renderWizard(); } }, "+ Workout"));
+const gyDayHead = (W, D) => h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("b", { style: "font-size:18px" }, `${D.name}: ${D.items.reduce((a, s) => a + s.sets, 0)} sets`), h("span", { style: "flex:none;display:flex;gap:18px" },
+  h("button", { type: "button", class: "xadd", onclick: async () => { const n = await askText("Rename this workout", D.name); if (n?.trim()) { D.name = n.trim().slice(0, 40); renderWizard(); } } }, "Rename"),
+  W.plan.days.length > 1 ? h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Remove ${D.name} from your plan? Workouts you already logged stay.`, "Remove", true)) return; W.plan.days.splice(W.di, 1); (W.plan.week || []).forEach(w => { if (w.day === D.key) w.day = null; }); W.di = 0; renderWizard(); } }, "Remove") : null));
+function gyExCard(W, D, s, k) {
+  const P = W.plan, n = h("b", {}, String(s.sets)), step = d => () => { s.sets = Math.max(1, Math.min(10, s.sets + d)); renderWizard(); }, w = workWeight(s.ex, P);
+  return h("section", { class: "gyex" + (s.optional ? " opt" : "") },
+    h("div", { class: "gyexh" }, h("button", { type: "button", onclick: () => openSlot(D, k), "aria-label": `${exById(s.ex).name}: more settings` }, h("b", {}, exById(s.ex).name), h("small", {}, [exById(s.ex).muscle, s.alt?.length && `or ${s.alt.map(shortEx).join(" or ")}`, s.optional && "optional"].filter(Boolean).join(" · "))),
+      h("button", { type: "button", class: "wmv", "aria-label": `Move ${exById(s.ex).name} up`, disabled: k === 0, onclick: () => { [D.items[k - 1], D.items[k]] = [D.items[k], D.items[k - 1]]; renderWizard(); } }, "↑")),
+    h("div", { class: "gyset" },
+      h("div", {}, h("small", {}, "Sets"), h("span", { class: "gystep" }, h("button", { type: "button", "aria-label": "One set fewer", onclick: step(-1) }, "−"), n, h("button", { type: "button", "aria-label": "One set more", onclick: step(1) }, "+"))),
+      h("div", {}, h("small", {}, "Reps"), h("button", { type: "button", class: "gyreps", onclick: () => openSlot(D, k) }, repTxt(s))),
+      h("label", {}, h("small", {}, "Weight (lb)"), h("input", { type: "number", inputmode: "decimal", min: "0", max: "2000", step: "any", placeholder: "–", value: w || "", "aria-label": `${exById(s.ex).name}: weight in pounds`, onchange: e => { const v = num(e.target.value); if (v > 0) P.base[s.ex] = { r: null, ...(P.base[s.ex] || {}), w: Math.min(2000, v), at: new Date().toISOString() }; else delete P.base[s.ex]; } }))));
+}
+// One weekday: gym workout, outdoor activity, gym cardio. Used by setup and by "Change Mondays" on the Activity page.
+function openWeekday(P, d, done) {
+  P.week ||= WD.map(noDay); const w = P.week[d] = { ...weekOf(P, d) };
+  const chip = (on, t, go) => h("button", { type: "button", class: "chip", "aria-pressed": String(!!on), onclick: () => { go(); draw(); } }, t), wrap = (...k) => h("div", { class: "chipwrap", style: "margin-top:8px" }, ...k);
+  const part = (t, f, kinds, usual) => { const c = w[f], set = o => () => { w[f] = { ...usual, ...(c || {}), ...o }; };
+    return h("section", {}, h("b", {}, t), wrap(chip(!c, "None", () => w[f] = null), ...[...new Set([...kinds, ...(c ? [c.kind] : [])])].map(k => chip(c?.kind === k, k, set({ kind: k })))),
+      c ? h("div", { class: "wdset" }, h("small", {}, "Minutes"), wrap(...[...new Set([...CMIN, ...(f === "out" ? [90] : []), c.minutes])].sort((a, b) => a - b).map(m => chip(c.minutes === m, String(m), set({ minutes: m })))), h("small", {}, "Effort"), wrap(...INTS.map((x, k) => chip(c.int === k, x, set({ int: k }))))) : null); };
+  const draw = () => $("wdBody").replaceChildren(...[P.days.length ? h("section", {}, h("b", {}, "Gym workout"), wrap(chip(!w.day, "None", () => w.day = null), ...P.days.map(x => chip(w.day === x.key, x.name, () => w.day = x.key)))) : null,
+    part("Outdoor", "out", CAR_OUT, { minutes: P.outdoor?.minutes || 30, int: P.outdoor?.int ?? 1 }), part("Gym cardio", "cardio", CAR_GYM, { minutes: P.cardio?.minutes || 30, int: P.cardio?.int ?? 1 }),
+    !w.day && !w.cardio && !w.out ? h("p", { class: "mute", style: "margin:0" }, "This is a rest day.") : null].filter(Boolean));
+  $("wdTitle").textContent = `${WD[d]}s`; draw(); $("wdDone").onclick = () => { closeSheet("wdSheet"); done(); }; openSheet("wdSheet");
+}
+$("gyEditDay").onclick = () => { const P = structuredClone(LP()), d = dow(S.L.day); openWeekday(P, d, async () => { await savePlan(gyCovers(Object.assign(P, { where: P.where || "gym", focus: P.focus || "lift" }))); renderLift(); renderLiftToday(); }); };
+$("gyCustom").onclick = () => show("liftplan");
+$("gyNoWeek").onclick = () => { gyEdit("week"); };
+$("lpBack").onclick = () => show("lift");
+$("leSetup").onclick = () => startWizard();
 // Exercise settings sheet
 let SLOT = null;
 function openSlot(D, i) {
@@ -4144,42 +4313,47 @@ $("slForm").onsubmit = e => {
   Object.assign(s, { sets: Math.max(1, Math.round(num($("slSets").value))), rmin: mn, rmax: mx, rir: Math.max(0, Math.round(num($("slRir").value))), rest: Math.max(15, Math.round(num($("slRest").value))), optional: $("slOpt").checked, note: $("slNote").value.trim(), alt: SLOT.alt });
   closeSheet("slotSheet"); renderWizard();
 };
-// Exercise picker
-let PICK = null;
-function pickExercise(cb, keepSlot = false) { PICK = { cb, keepSlot }; if (keepSlot) closeSheet("slotSheet"); $("pkQ").value = ""; renderPick(); openSheet("pickSheet"); setTimeout(() => $("pkQ").focus(), 60); }
+// Exercise picker, straight from the built-in list. Two uses: tick any number for a workout, or choose one (a swap).
+let PICK = null, pkM = "";
+function pickExercise(cb, keepSlot = false) { PICK = { cb, keepSlot }; pkM = ""; if (keepSlot) closeSheet("slotSheet"); $("pkQ").value = ""; renderPick(); openSheet("pickSheet"); }
+function pickMany(D, goal) { PICK = { D, goal }; pkM = ""; $("pkQ").value = ""; renderPick(); openSheet("pickSheet"); }
 function renderPick() {
-  const q = $("pkQ").value.trim().toLowerCase(), all = [...EX_LIB, ...(S.L.wiz?.plan?.custom || LP()?.custom || [])].filter(e => !q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q));
+  const q = $("pkQ").value.trim().toLowerCase(), D = PICK.D, custom = S.L.wiz?.plan?.custom || LP()?.custom || [], pool = [...EX_LIB, ...custom], all = pool.filter(e => (!pkM || e.muscle === pkM) && (!q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q)));
+  const has = id => D?.items.some(s => s.ex === id), choose = id => { if (!D) { closeSheet("pickSheet"); return PICK.cb(id); } if (has(id)) { (PICK.gone ||= {})[id] = D.items.find(s => s.ex === id); D.items = D.items.filter(s => s.ex !== id); } else D.items.push(PICK.gone?.[id] || slotFor(id, PICK.goal)); // re-ticking brings back its sets and reps
+    renderPick(); };
+  $("pkTitle").textContent = D ? D.name : "Pick an exercise";
+  $("pkMus").replaceChildren(...[["", "All"], ...[...MUSCLES, "Other"].filter(m => pool.some(e => e.muscle === m)).map(m => [m, m])].map(([v, t]) => h("button", { type: "button", class: "chip", "aria-pressed": String(pkM === v), onclick: () => { pkM = v; renderPick(); } }, t)));
   const groups = [...MUSCLES, "Other"].map(m => [m, all.filter(e => e.muscle === m)]).filter(([, l]) => l.length);
-  $("pkList").replaceChildren(...groups.flatMap(([m, l]) => [h("div", { class: "nhead" }, m), ...l.map(e => h("button", { type: "button", class: "item", onclick: () => { closeSheet("pickSheet"); PICK.cb(e.id); } }, h("span", {}, e.name), h("small", { class: "mute" }, `rest ${fmtRest(e.rest)}`)))]),
+  $("pkList").replaceChildren(...groups.flatMap(([m, l]) => [h("div", { class: "nhead" }, m), ...l.map(e => h("button", { type: "button", class: "pkrow", ...(D ? { "aria-pressed": String(!!has(e.id)) } : {}), onclick: () => choose(e.id) }, h("span", {}, e.name), D ? h("i", { "aria-hidden": "true" }, has(e.id) ? "✓" : "+") : null))]),
     h("button", { type: "button", class: "btn soft", onclick: async () => {
-      const name = ($("pkQ").value.trim() || await askText("What’s the exercise called?") || "").trim(); if (!name) return;
+      const name = ($("pkQ").value.trim() || await askText("What’s the exercise called?") || "").trim().slice(0, 60); if (!name) return;
       const muscle = await askPick("Which muscle does it work?", [...MUSCLES, "Other"]); if (!muscle) return;
-      const rest = /press|row|pulldown|squat|deadlift|lunge/i.test(name) ? 150 : 100;
-      const ex = { id: "c_" + Date.now().toString(36), name, muscle: MUSCLES.find(m => m.toLowerCase() === muscle.trim().toLowerCase()) || "Other", rest };
-      const P = S.L.wiz?.plan || LP(); (P.custom ||= []).push(ex); closeSheet("pickSheet"); PICK.cb(ex.id);
+      const ex = { id: "c_" + Date.now().toString(36), name, muscle, rest: /press|row|pulldown|squat|deadlift|lunge/i.test(name) ? 150 : 100 }, P = S.L.wiz?.plan || LP();
+      (P.custom ||= []).push(ex); $("pkQ").value = ""; choose(ex.id);
     } }, q ? `+ Create “${$("pkQ").value.trim()}”` : "+ Create a new exercise"));
+  $("pkDone").textContent = D ? `Done · ${D.items.length} chosen` : "Cancel";
 }
 $("pkQ").addEventListener("input", renderPick);
-$("pickSheet").addEventListener("click", e => { if (e.target.closest("[data-close=pickSheet]") && PICK?.keepSlot) openSheet("slotSheet"); });
+$("pickSheet").addEventListener("click", e => { if (!e.target.closest("[data-close=pickSheet]")) return; if (PICK?.keepSlot) openSheet("slotSheet"); });
 
 const loadAll = () => Promise.all([loadLift(), loadTargets(), loadEntries(), loadRecent(), loadFoods(), loadRecipes(), loadWeights(), loadDay(), loadSavedMeals(), loadWeekDays(), loadSupps()])
   .finally(() => setTimeout(() => { S.goalArmed = true; checkGoals(); renderCoach(); renderWeekBanner(); renderRevPrompt(); renderBrimCard(); renderWeigh(); renderSupNow(); }, 1500)); // celebrations only for goals crossed after everything has loaded
 
 /* ---------- navigation ---------- */
-const TABS = [["today", "My Day", "home"], ["lift", "Lift", "lift"], ["foods", "My Foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
+const TABS = [["today", "My Day", "home"], ["lift", "Activity", "move"], ["foods", "My Foods", "food"], ["progress", "Insights", "prog"], ["menu", "Menu", "menu"]];
 $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("button", { "data-tab": id, onclick: () => id === "today" && S.tab === "today" ? openDay() : show(id) }, h("span", {}, ic(ICON[i])), label)));
-function setLift(on) {
+function setLift(on, quiet) {
   try { localStorage.setItem("brimly.lift", on ? "on" : "off"); } catch {}
   document.documentElement.classList.toggle("nolift", !on);
   if (on) { renderLiftToday(); renderProgress(); }
-  say(on ? "Lifting is on: the Lift tab is back." : "Lifting is off. Your plan and workouts are kept for when you turn it back on.");
+  if (!quiet) say(on ? "Activity is on. You’ll find it in the tabs." : "Activity is off. Your plan and workouts are kept for when you turn it back on.");
 }
 function show(id) {
   if (!liftOn() && (id === "lift" || id === "liftplan")) id = "today";
   if (S.tab !== "menu" && S.tab !== "feedback") S.lastTab = S.tab; // where you were before Menu, sent with feedback
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "liftplan", "health", "invite", "supps", "quiz", "feedback"].includes(id) ? "menu" : id;
+  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "health", "invite", "supps", "quiz", "feedback"].includes(id) ? "menu" : id === "liftplan" ? "lift" : id;
   if (id === "supps") renderSuppScreen();
   if (id === "foods") { S.ftab ||= "all"; loadIdeas(); renderFoods(); } else if (S.scanTo) { stopScan(); scanHome(); }
   id === "quiz" ? qzHome() : fxStop();
@@ -6187,7 +6361,7 @@ const mswitch = (icon, label, id, on, change) => h("label", { class: "mbtn switc
   h("input", { type: "checkbox", id, checked: on, onchange: change }), h("span", { class: "tog", "aria-hidden": "true" }));
 const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("div", { class: "mbox" }, ...b));
 $("menuBox").replaceChildren(
-  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("lift", "Lifting plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
+  grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("move", "Activity plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "all"; show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
   grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback }), Object.assign(mbtn("clip", h("span", {}, "Read feedback ", h("span", { class: "btag", id: "fbNew", hidden: true })), { go: () => show("feedback") }), { id: "fbMenu", hidden: true }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
     mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
@@ -6200,8 +6374,8 @@ $("menuBox").replaceChildren(
     if (Q.length && !await askOk(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`, "Sign out")) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
   } })),
-  grp("Beta features", mswitch("lift", h("span", {}, "Lifting", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
-    h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Workouts, gym mode, cardio and training insights. Turning it off only hides them; your plan and history are kept.")));
+  grp("Beta features", mswitch("lift", h("span", {}, "Activity", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
+    h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Gym workouts, outdoor activities and training insights. Turning it off only hides them; your plan and history are kept.")));
 
 /* ---------- Targets and TDEE ---------- */
 $("tBasis").onchange = () => {
