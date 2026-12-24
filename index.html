@@ -1017,7 +1017,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <p>Food, hydration and lifting, all in one calm place.</p>
   </div>
   <form id="auth" class="card" aria-label="Sign in">
-    <div id="invHead" hidden><h2 style="font-size:20px;margin:0">You’re invited</h2><p class="mute" style="margin:4px 0 0">Create your own private Brimly account. Use your real email: it’s your login, and later how you reset your password.</p></div>
+    <div id="invHead" hidden><h2 style="font-size:20px;margin:0">You’re invited</h2><p class="mute" style="margin:4px 0 0">Create your own private Brimly account. Use your real email: it’s your login, and later how you reset your password. Brimly is for adults, 18 and over.</p></div>
     <label>Email<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="pass" type="password" autocomplete="current-password" minlength="8" required></label>
     <label id="pass2Wrap" hidden>Confirm password<input id="pass2" type="password" autocomplete="new-password" minlength="8"></label>
@@ -1331,7 +1331,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <form id="xForm" class="stack xform">
       <div class="ugrp" role="group" aria-label="Units" id="xUnits"><button type="button" data-u="imperial">lb · ft · in</button><button type="button" data-u="metric">kg · cm</button></div>
       <fieldset><legend>About you</legend>
-        <div class="row"><label style="flex:1">Sex<select id="xSex"><option value="m">Male</option><option value="f">Female</option></select></label><label style="flex:1">Age<input id="xAge" type="number" min="13" max="100" inputmode="numeric"></label></div>
+        <div class="row"><label style="flex:1">Sex<select id="xSex"><option value="m">Male</option><option value="f">Female</option></select></label><label style="flex:1">Age<input id="xAge" type="number" min="18" max="100" inputmode="numeric"></label></div>
         <div class="row"><label style="flex:1" class="ximp">Height (ft)<input id="xFt" type="number" min="3" max="8" inputmode="numeric"></label><label style="flex:1" class="ximp">(in)<input id="xIn" type="number" min="0" max="11.9" step="any" inputmode="decimal"></label><label style="flex:1.5" class="xmet" hidden>Height (cm)<input id="xCm" type="number" min="90" max="250" step="any" inputmode="decimal"></label><label style="flex:1.3"><span id="xWtL">Weight (lb)</span><input id="xWt" type="number" min="25" step="any" inputmode="decimal"></label></div>
         <label>Body fat % <span class="mute">(optional, more accurate)</span><input id="xBf" type="number" min="3" max="60" step="any" inputmode="decimal"></label>
       </fieldset>
@@ -1587,7 +1587,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-91";
+const APP_VERSION = "2026.12.24-92";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3199,14 +3199,15 @@ const OB_SUPPS = [
 ];
 const obHas = x => (S.supps || []).some(sp => x[4].test(sp.name));
 const obOther = a => String(a.other || "").split(/[,\n]/).map(x => x.trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).slice(0, 8);
+const isAdult = age => num(age) >= 18 && num(age) <= 100, tooYoung = age => num(age) >= 10 && num(age) < 18; // Brimly is 18+
 const OB_STEPS = [
   { id: "level", q: "Welcome to Brimly. How familiar are you with tracking food?", why: "New to this? We’ll explain as we go. Done it before? We’ll keep it quick.", ok: a => !!a.level,
     body: a => h("div", { class: "onbopts" }, opt("New to this", "Walk me through it, with short explanations", a.level === "new", () => obSet({ level: "new" }, true)),
       opt("I’ve tracked before", "Keep it quick; I know calories and macros", a.level === "familiar", () => obSet({ level: "familiar" }, true))) },
-  { id: "sex", q: "What’s your sex?", why: "Men and women burn energy differently and need different amounts of some nutrients, like iron and fiber.", ok: a => !!a.sex,
-    body: a => h("div", { class: "onbgrid" }, opt("Male", "", a.sex === "m", () => obSet({ sex: "m" }, true)), opt("Female", "", a.sex === "f", () => obSet({ sex: "f" }, true))) },
-  { id: "age", q: "How old are you?", why: "Your body burns a little less at rest as you get older.", ok: a => num(a.age) >= 13 && num(a.age) <= 100,
-    body: a => h("input", { type: "number", inputmode: "numeric", min: "13", max: "100", placeholder: "Age", value: a.age ?? "", oninput: e => obSet({ age: e.target.value }), "aria-label": "Age" }) },
+  { id: "about", q: "A little about you", why: "Your sex and age change how much energy you burn, and how much you need of some nutrients.", ok: a => !!a.sex && isAdult(a.age),
+    body: a => { const young = h("p", { class: "onbwhy", role: "status", style: "margin:0", hidden: !tooYoung(a.age) }, "Brimly is for adults, 18 and over. Its goals aren’t made for growing bodies. A doctor or dietitian can help with yours.");
+      return h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbgrid" }, opt("Male", "", a.sex === "m", () => obSet({ sex: "m" })), opt("Female", "", a.sex === "f", () => obSet({ sex: "f" }))),
+        h("label", {}, "Age", h("input", { type: "number", inputmode: "numeric", min: "18", max: "100", placeholder: "18 or over", value: a.age ?? "", oninput: e => { obSet({ age: e.target.value }); young.hidden = !tooYoung(e.target.value); } })), young); } },
   { id: "body", q: "Your height and weight", why: "These set your calorie, protein and fluid goals. Your weight here is only for the plan; log weigh-ins in Weight check.", ok: a => obBody(a).lb > 60 && obBody(a).inch > 36,
     body: a => { const met = UNITS === "metric"; return h("div", { class: "stack", style: "gap:12px" },
       h("div", { class: "ugrp", role: "group", "aria-label": "Units" }, ...[["imperial", "lb · ft · in"], ["metric", "kg · cm"]].map(([u, l]) => h("button", { type: "button", "aria-pressed": String(UNITS === u), onclick: () => { const b = obBody(OB.a); setUnits(u); obSet(u === "metric" ? { cm: b.inch ? Math.round(b.inch * 2.54) : "", kg: b.lb ? Math.round(b.lb * 0.4536 * 10) / 10 : "" } : { ft: b.inch ? Math.floor(b.inch / 12) : "", inch: b.inch ? Math.round(b.inch % 12) : "", lb: b.lb ? Math.round(b.lb) : "" }); obRender(); } }, l))),
@@ -3223,22 +3224,18 @@ const OB_STEPS = [
     body: a => h("div", { class: "onbopts" }, ...[["sit", "Mostly sitting", "Desk, driving, studying"], ["mixed", "Some standing and walking", "Teaching, retail, errands"], ["feet", "On my feet most of the day", "Nursing, service, warehouse"], ["labor", "Physical work", "Construction, moving, farm"]].map(([v, l, sub]) => opt(l, sub, a.job === v, () => obSet({ job: v }, true)))) },
   { id: "steps", q: "About how many steps a day?", why: "Your phone or watch may show this. A rough guess is fine.", ok: a => a.steps != null,
     body: a => h("div", { class: "onbgrid" }, ...[["", "I don’t know"], ["3500", "Under 5,000"], ["6250", "5,000–7,500"], ["8750", "7,500–10,000"], ["11250", "10,000–12,500"], ["13750", "12,500–15,000"], ["17000", "15,000+"]].map(([v, l]) => opt(l, "", a.steps === v, () => obSet({ steps: v }, true)))) },
-  { id: "lift", q: "Do you lift weights?", why: "Lifting burns extra energy, and your muscles need more protein to recover.", ok: a => a.lift != null,
-    body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 days a week"], ["3.5", "3–4 days"], ["5", "5+ days"]].map(([v, l]) => opt(l, "", a.lift === v, () => obSet({ lift: v }, true)))) },
-  { id: "cardio", q: "Do you do any cardio?", why: "Running, cycling, swimming, classes and long, brisk walks all count.", ok: a => a.car != null,
-    body: a => h("div", { class: "onbgrid" }, ...[["0", "No"], ["1.5", "1–2 times a week"], ["3.5", "3–4 times"], ["5", "5+ times"]].map(([v, l]) => opt(l, "", a.car === v, () => obSet({ car: v }, true)))) },
-  { id: "gym", q: "Want to plan your activity too?", why: "Gym workouts, walks, rides: one week, all in one place.", ok: a => a.gym != null,
-    body: a => h("div", { class: "onbopts" }, opt(LP() ? "Yes, change my plan" : "Yes, set it up", "Right after this, about two minutes", a.gym === "now", () => obSet({ gym: "now" }, true)), opt("Later", LP() ? "Keep my activity plan as it is" : "Activity will be in the tabs when you’re ready", a.gym === "later", () => obSet({ gym: "later" }, true)), opt("No thanks", "Hide Activity. You can turn it on in Menu", a.gym === "no", () => obSet({ gym: "no" }, true))) },
+  { id: "train", q: "How many times a week do you exercise?", why: "Training burns extra energy, and lifting means your muscles need more protein.", ok: a => a.lift != null && a.car != null,
+    body: a => h("div", { class: "stack", style: "gap:14px" }, ...[["Lifting weights", "lift", "days"], ["Cardio: runs, rides, classes, brisk walks", "car", "times"]].map(([t, k, u]) => h("div", { class: "stack", style: "gap:8px" }, h("b", {}, t),
+      h("div", { class: "onbgrid", role: "group", "aria-label": t }, ...[["0", "Never"], ["1.5", `1–2 ${u}`], ["3.5", `3–4 ${u}`], ["5", `5+ ${u}`]].map(([v, l]) => opt(l, "", a[k] === v, () => obSet({ [k]: v }))))))) },
   { id: "meals", q: "When do you usually eat?", why: "My Day will show these meals. You can add others any time.", ok: a => (a.meals || []).length > 0,
     body: a => h("div", { class: "onbgrid" }, ...MEALS.map(m => { const b = h("button", { type: "button", class: "onbopt", "aria-pressed": String((a.meals || []).includes(m)), onclick: () => { const cur = OB.a.meals || [], on = !cur.includes(m); obSet({ meals: MEALS.filter(x => x === m ? on : cur.includes(x)) }); b.setAttribute("aria-pressed", String(on)); } }, mealTxt(m)); return b; })) },
-  { id: "bed", q: "When do you usually go to bed?", why: "This sets the time for your supplement reminder.", ok: () => true,
-    body: a => h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }), "aria-label": "Usual bedtime" }) },
   { id: "supps", q: "Do you take vitamins or supplements?", why: "If you do, you’ll get a quick daily checklist, and they’ll count toward your nutrients.", ok: a => a.supps != null,
     body: a => h("div", { class: "onbgrid" }, opt("Yes", "Pick them next", a.supps === true, () => obSet({ supps: true }, true)), opt("No", "", a.supps === false, () => obSet({ supps: false }, true))) },
   { id: "suppick", q: "Which ones do you take?", why: "Tap all that apply. These are common doses; you can change yours later in Menu → Supplements.", when: a => a.supps === true, ok: a => (a.pick || []).length > 0 || obOther(a).length > 0 || OB_SUPPS.some(obHas),
     body: a => h("div", { class: "stack", style: "gap:14px" }, h("div", { class: "onbgrid" }, ...OB_SUPPS.map(x => { const had = obHas(x), on = (a.pick || []).includes(x[0]);
         const b = h("button", { type: "button", class: "onbopt", disabled: had, "aria-pressed": String(had || on), onclick: () => { const cur = OB.a.pick || [], now = !cur.includes(x[0]); obSet({ pick: now ? [...cur, x[0]] : cur.filter(n => n !== x[0]) }); b.setAttribute("aria-pressed", String(now)); } }, x[0], h("small", {}, had ? "Already on your list" : x[1])); return b; })),
-      h("label", {}, "Anything else? Separate with commas", h("input", { type: "text", placeholder: "e.g. ashwagandha, collagen", value: a.other || "", oninput: e => obSet({ other: e.target.value }) }))) },
+      h("label", {}, "Anything else? Separate with commas", h("input", { type: "text", placeholder: "e.g. ashwagandha, collagen", value: a.other || "", oninput: e => obSet({ other: e.target.value }) })),
+      h("label", {}, "Usual bedtime, for your evening reminder", h("input", { type: "time", value: a.bed || "22:30", oninput: e => obSet({ bed: e.target.value }) }))) },
   { id: "plan", q: "Here’s your plan", why: "", ok: () => true, body: () => obPlanView() },
 ];
 function obBody(a) {
@@ -3276,12 +3273,12 @@ function obRender() {
   const st = OB_STEPS[OB.i];
   $("onbBar").style.width = `${Math.round((OB.i + 1) / OB_STEPS.length * 100)}%`;
   $("onbBack").style.visibility = OB.i ? "visible" : "hidden";
-  $("onbSkip").hidden = !["day", "steps", "lift", "cardio", "gym", "meals", "bed", "supps", "suppick"].includes(st.id); $("onbBody").scrollTop = 0; OB.at = performance.now();
+  $("onbSkip").hidden = !["day", "steps", "train", "meals", "supps", "suppick"].includes(st.id); $("onbBody").scrollTop = 0; OB.at = performance.now();
   const first = OB.i === 0, end = OB.i === OB_STEPS.length - 1;
-  const guide = !brimletOn() ? null : h("div", { class: "onbrim" }, brimlet(first ? "hello" : end ? "cheer" : "idle", (OB.i + 0.6) / (OB_STEPS.length - 0.4), first || end ? 92 : 58), first ? h("p", {}, "Hi, I’m Brimlet. I’ll help you set your goals. It takes about two minutes.") : end ? h("p", {}, "All set. Here’s your plan.") : null);
+  const guide = !brimletOn() ? null : h("div", { class: "onbrim" }, brimlet(first ? "hello" : end ? "cheer" : "idle", (OB.i + 0.6) / (OB_STEPS.length - 0.4), first || end ? 92 : 58), first ? h("p", {}, h("b", { style: "display:block;font-size:17px" }, "Hi, I’m Brimlet!"), "I’m your guide here, and I fill up as you go. A few quick questions, and your plan is ready.") : end ? h("p", {}, "Full to the brim! This one’s made for you.") : null);
   $("onbBody").replaceChildren(...[guide, h("h2", { id: "onbQ" }, st.q), st.why && (onbNew() || st.id === "level") ? h("p", { class: "onbwhy" }, st.why) : null, st.body(OB.a)].filter(Boolean));
   obButtons();
-  const inp = $("onbBody").querySelector("input"); if (inp && !["bed", "suppick"].includes(st.id)) setTimeout(() => inp.focus(), 50);
+  const inp = $("onbBody").querySelector("input"); if (inp && !["about", "suppick"].includes(st.id)) setTimeout(() => inp.focus(), 50);
 }
 function obGo(d, auto = false) {
   if (OB.done || $("onb").hidden) return;
@@ -3295,7 +3292,7 @@ $("onbNext").onclick = () => obGo(1);
 $("onbBack").onclick = () => obGo(-1);
 $("onbSkip").onclick = () => {
   const id = OB_STEPS[OB.i].id, a = OB.a; clearTimeout(obT);
-  Object.assign(a, { day: { job: a.job || "sit" }, steps: { steps: a.steps ?? "" }, lift: { lift: a.lift ?? "0" }, cardio: { car: a.car ?? "0" }, gym: { gym: a.gym ?? null }, meals: { meals: a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"] }, supps: { supps: false }, suppick: { pick: [], other: "" } }[id] || {});
+  Object.assign(a, { day: { job: a.job || "sit" }, steps: { steps: a.steps ?? "" }, train: { lift: a.lift ?? "0", car: a.car ?? "0" }, meals: { meals: a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"] }, supps: { supps: false }, suppick: { pick: [], other: "" } }[id] || {});
   obMove(1);
 };
 // A repeat run can be closed at any point; nothing changes until "Start tracking".
@@ -3349,11 +3346,8 @@ async function obFinish() {
   }
   if (bad) fail("Couldn’t save every supplement", bad);
   const list = () => { if (!a.supps || !S.supps.length) return false; renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); return true; };
-  const gym = a.gym; if (gym) setLift(gym !== "no", true);
-  const rest = () => { show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`); };
-  if (gym !== "now" || S.L.active) return rest();
-  const nL = Math.round(num(a.lift)), nC = Math.round(num(a.car)); // the cardio answer covers walks, runs and rides: outdoors
-  startWizard({ after: rest, ...(LP()?.week ? {} : { where: nL && nC ? "both" : nL ? "gym" : nC ? "out" : null, focus: nL ? "lift" : null, n: Math.min(7, nL + nC) }) });
+  if (!again) setLift(true, true); // Activity asks its own questions the first time it’s opened
+  show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
 }
 /* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu with their tab lit up, then the tabs themselves (under 40 seconds) ----------
    Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. The page can't be scrolled meanwhile. */
@@ -3363,7 +3357,7 @@ const TOUR = [
   ["#meals > :first-child", "Or tap + to add straight to a meal."],
   ["#fluCard", "Track your drinks here. One tap adds water."],
   ["#nutCard,#fibCard", "Vitamins, minerals and fiber fill in on their own."],
-  ["#gyHead", "Your week of gym and outdoor activity lives here. Customize changes any part.", "lift"], // only when Activity is on
+  ["#gyHead", "Gym workouts, walks and rides live here. Set up a plan whenever you’re ready.", "lift"], // only when Activity is on
   ["#mfTabs", "What you scan or save lives here, plus recipe ideas to try.", "foods"], // third value: the screen it's on
   ["#s-progress > .seg4", "Your trends build here as you log.", "progress"],
   ["#menuBox > :first-child", "Your targets and weight check are here. So is this tour, if you want it again.", "menu"],
@@ -4279,9 +4273,15 @@ function slotFor(ex, goal) {
 }
 const onDays = p => p.week.flatMap((w, i) => emptyDay(w) ? [] : [i]);
 const wizBase = (p, o = {}) => ({ n: p?.week ? perWeek(p) : 0, cd: { kind: null, minutes: null, int: 1, ...(p?.cardio || {}) }, od: { kinds: [], minutes: null, int: 1, ...structuredClone(p?.outdoor || {}) }, ...o });
+// What you already said about exercise (setup or the target calculator) comes pre-filled
+function knownMoves() {
+  let t = {}; try { t = JSON.parse(localStorage.getItem("brimly.tdee") || "{}"); } catch {}
+  const L = t.xLiftDo === "1" ? Math.round(num(t.xLift)) : 0, C = num(t.xCarKind) ? Math.round(num(t.xCar)) : 0;
+  return L || C ? { where: L && C ? "both" : L ? "gym" : null, focus: L ? "lift" : null, n: Math.min(7, L + C) } : {};
+}
 function startWizard(o = {}) { // the full setup, start to finish. An existing plan pre-fills the answers and keeps weights, notes and your own exercises.
   if (S.L.active) return say("Finish the workout you’re in first, then change your plan.");
-  const p = LP();
+  const p = LP(); if (!p) o = { ...knownMoves(), ...o };
   const W = S.L.wiz = wizBase(p, { ids: Object.keys(GY_STEPS), at: "move", di: 0, full: true, after: o.after, where: o.where || p?.where || (p ? "gym" : null), focus: o.focus || p?.focus || null, goal: p?.goal || null, split: p?.split || null,
     plan: { base: {}, notes: {}, custom: [], ...structuredClone(p || {}), days: structuredClone(p?.days || []) } });
   if (o.n) W.n = o.n; W.laid = p?.week ? layKey(W) : null; gyShow();
@@ -6732,7 +6732,8 @@ $("xSteps").onchange = xSteps;
 $("xForm").onsubmit = ev => {
   ev.preventDefault();
   const v = id => num($(id).value), sex = $("xSex").value, age = v("xAge"), { lb, inch } = xBody(), bf = v("xBf");
-  if (!(age >= 13 && inch > 36 && lb > 60)) return say("Enter your age, height and weight.");
+  if (tooYoung(age)) return say("Brimly is for adults, 18 and over.");
+  if (!(age >= 18 && inch > 36 && lb > 60)) return say("Enter your age, height and weight.");
   const doLift = $("xLiftDo").value === "1", doCar = $("xCarKind").value !== "0", doWalk = v("xPace") > 0;
   try { localStorage.setItem("brimly.tdee", JSON.stringify({ ...Object.fromEntries(XF.map(id => [id, $(id).value])), xWt: String(Math.round(lb * 10) / 10), xFt: String(Math.floor(inch / 12)), xIn: String(Math.round(inch % 12 * 10) / 10) })); } catch {}
   const P = calcPlan({ sex, age, lb, inch, bf, job: $("xJob").value, steps: v("xSteps"), walkMin: v("xWalk"), pace: v("xPace"), doWalk,
