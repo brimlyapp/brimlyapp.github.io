@@ -416,13 +416,13 @@ html.desk .kbd{display:inline}
 .stepper input{-moz-appearance:textfield;height:52px;text-align:center;font:600 22px Outfit,sans-serif!important}
 .rir{display:flex;gap:8px;margin-top:6px}.rir button{flex:1;height:46px;border-radius:14px;background:var(--card);font-weight:600}
 .rir button[aria-pressed=true]{background:var(--green);color:var(--on)}
-#restBar{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;background:var(--ink);color:var(--bg);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#restBar{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #restBar[hidden]{display:none}
-.rbtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rbtop span{font-size:14px;opacity:.9}.rbtop b{font:700 30px Outfit,sans-serif;font-variant-numeric:tabular-nums}
-.rbbar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.rbbar i{display:block;height:100%;background:var(--lemon);transition:width .25s linear}
-.rbbtns{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.rbbtns button{height:44px;border-radius:14px;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
-.rbbtns .rbgo{background:var(--lemon);color:#3A2A00}
-#restBar.over{background:var(--leaf);color:#fff}
+.rbtop{display:flex;align-items:center;gap:10px}.rbtop span{flex:1;min-width:0;font-size:14px;color:var(--mute)}.rbtop button{width:44px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--link)}.rbtop button svg{width:21px;height:21px}.rbtop button.off{color:var(--mute);opacity:.6}.rbtop b{font:700 30px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.rbbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.rbbar i{display:block;height:100%;background:var(--green);transition:width .25s linear}
+.rbbtns{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.rbbtns button{height:44px;border-radius:14px;background:var(--tint);color:var(--ink);font-weight:600}
+.rbbtns .rbgo{background:var(--green);color:var(--on)}
+#restBar.over{border-color:var(--green);box-shadow:0 0 0 2px var(--green),0 10px 30px rgba(0,0,0,.35)}#restBar.over b{color:var(--link)}
 body.resting .screen{padding-bottom:260px}
 html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wstep{margin:0;color:var(--link);font-weight:600;font-size:14px}
@@ -1420,7 +1420,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 
 <!-- SHEETS -->
 <div id="restBar" hidden role="timer" aria-live="polite">
-  <div class="rbtop"><span id="rbLabel">Rest</span><b id="rbTime">2:30</b></div>
+  <div class="rbtop"><span id="rbLabel">Rest</span><button type="button" id="rbSnd" aria-label="Rest timer sound"></button><b id="rbTime">2:30</b></div>
   <div class="rbbar"><i id="rbFill"></i></div>
   <div class="rbbtns"><button type="button" id="rbMinus">−15 s</button><button type="button" id="rbPlus">+15 s</button><button type="button" id="rbDone" class="rbgo">Done resting</button></div>
 </div>
@@ -1596,7 +1596,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-85";
+const APP_VERSION = "2026.12.23-86";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -4133,8 +4133,29 @@ $("lwBack").onclick = () => { S.L.view = "home"; renderLift(); };
 /* ---------- rest timer ---------- */
 let REST = null, restTick = null, audioCtx = null;
 try { REST = JSON.parse(localStorage.getItem("brimly.rest")); if (REST && REST.end < Date.now() - 5000) REST = null; } catch {}
-function unlockAudio() { try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {} }
-function beep() { try { if (!audioCtx) return; [0, .25].forEach(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, audioCtx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + t + .2); o.connect(g).connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .22); }); } catch {} }
+/* The end-of-rest chime. iPhones allow sound only after a tap, so any tap during a workout keeps it ready. "Always" also plays with the silent switch on, by asking for the playback channel just for the chime. */
+const SND = [["always", "Even on silent"], ["ring", "Only when silent is off"], ["off", "No sound"]], sndMode = () => { try { return localStorage.getItem("brimly.restSnd") || "always"; } catch { return "always"; } };
+function unlockAudio() {
+  try {
+    if (!audioCtx || audioCtx.state === "closed") audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== "running") { audioCtx.resume().catch(() => {}); const b = audioCtx.createBufferSource(); b.buffer = audioCtx.createBuffer(1, 1, 22050); b.connect(audioCtx.destination); b.start(); }
+  } catch {}
+}
+addEventListener("click", () => { if (S.L.active || REST) unlockAudio(); }, true);
+const channel = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+async function beep() { // three rising notes
+  const mode = sndMode(); if (mode === "off") return;
+  try {
+    channel(mode === "always" ? "playback" : "ambient"); unlockAudio(); await Promise.race([audioCtx.resume(), new Promise(r => setTimeout(r, 400))]);
+    const t0 = audioCtx.currentTime + .08;
+    [[660, 0], [880, .2], [1175, .4]].forEach(([f, at]) => ["triangle", "sine"].forEach((type, k) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + at, end = t + (at === .4 ? .7 : .25); o.type = type; o.frequency.value = f * (k + 1);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(k ? .2 : .7, t + .015); g.gain.exponentialRampToValueAtTime(.0001, end); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(end + .02); }));
+  } catch {}
+  setTimeout(() => channel("ambient"), 1700); // hands the speaker back to your music
+}
+const drawSnd = () => { const off = sndMode() === "off"; $("rbSnd").className = off ? "off" : ""; $("rbSnd").replaceChildren(ic(`<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4"/>${off ? '<path d="M4 4l16 16"/>' : ""}`)); };
+$("rbSnd").onclick = async () => { const now = sndMode(), v = await askPick("Sound when rest is over? You’ll hear it as you choose.", SND.map(([k, t]) => k === now ? `✓ ${t}` : t)); if (!v) return; const k = SND.find(x => v.endsWith(x[1]))[0]; try { localStorage.setItem("brimly.restSnd", k); } catch {} drawSnd(); beep(); };
+drawSnd();
 function startRest(sec, label) { REST = { end: Date.now() + sec * 1000, total: sec, label }; try { localStorage.setItem("brimly.rest", JSON.stringify(REST)); } catch {} tickRest(); }
 function stopRest() { REST = null; try { localStorage.removeItem("brimly.rest"); } catch {} clearInterval(restTick); restTick = null; $("restBar").hidden = true; document.body.classList.remove("resting"); }
 function tickRest() {
