@@ -447,7 +447,8 @@ html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .gyfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:grid;margin-top:4px}.gyfoot .btn{box-shadow:0 8px 26px rgba(0,0,0,.35)}html.desk .gyfoot{bottom:20px}
 .gywt{display:flex;gap:6px}.gywt input{flex:1;min-width:0}.gywt .ubtn{height:44px!important}
 .ubtn{flex:none;width:44px;height:30px!important;border-radius:12px!important;background:color-mix(in srgb,var(--green) 16%,transparent)!important;color:var(--link);font-weight:700;font-size:15px!important}
-.gyacts{display:flex;gap:8px;margin-top:8px}.gyacts button{flex:1;height:44px;padding:0;border-radius:14px;font-weight:600;font-size:15px}.gyacts button:not(.btn){background:var(--tint);color:var(--link)}.gyopen{gap:10px}
+.gyacts{display:flex;gap:8px;margin-top:8px}.gyacts button{flex:1;height:44px;padding:0;border-radius:14px;font-weight:600;font-size:15px}.gyacts button:not(.btn){background:var(--tint);color:var(--link)}.gyacts button.bad{color:var(--err)}.gyopen{gap:10px}
+.gyopen .gyacts{flex-wrap:wrap}.gyopen .gyacts button{flex:1 1 40%}
 .gynav{display:flex;align-items:center;justify-content:space-between}.gynav button{width:44px;height:36px;border-radius:12px;font-size:22px;color:var(--link)}.gynav button:disabled{opacity:.3}
 .pklist{display:flex;flex-direction:column;gap:6px}.pkrow small{display:block;color:var(--mute);font-size:13px;font-weight:500}
 .gymus{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none;flex-shrink:0}.gymus .chip{flex:none}.gymus .chip[aria-pressed=true]{background:var(--green);color:var(--on)}
@@ -1152,6 +1153,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div id="lwList" class="xlist"></div>
     <button type="button" class="btn soft" id="lwAdd">+ Add an exercise</button>
     <button type="button" class="btn" id="lwFinish">Finish workout</button>
+    <div class="gyacts"><button type="button" id="lwOver">Start over</button><button type="button" id="lwDrop" class="bad">Discard</button></div>
   </div>
 </section>
 
@@ -1596,7 +1598,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.23-86";
+const APP_VERSION = "2026.12.24-87";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3903,8 +3905,11 @@ function renderLiftHome() {
   const blocks = [];
   if (act) {
     const need = workItems(act).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), got = setsOf(act.id).length;
-    blocks.push(h("button", { type: "button", class: "lact", onclick: () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); } },
-      h("span", {}, h("small", {}, "In progress"), h("b", {}, act.day_name), h("small", {}, `${Math.min(100, need ? Math.round(got / need * 100) : 0)}% done · ${got} ${got === 1 ? "set" : "sets"}`)), h("span", { class: "go" }, "Resume ›")));
+    const resume = () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); }, wd = parseDay(act.day).toLocaleDateString("en-US", { weekday: "long" });
+    if (isStale(act)) blocks.push(brimOffer(`${act.day_name} is still open from ${act.day === addDays(today, -1) ? "yesterday" : wd}`, got ? `It has ${setsLogged(got)}. What should we do with it?` : "Nothing was logged. Start it now, or clear it away.", ...(got ? [["Save it", () => $("lwFinish").onclick()], ["Keep going", resume]] : []), [got ? "Start over" : "Start now", restartWorkout], ["Discard", discardWorkout]));
+    else blocks.push(h("button", { type: "button", class: "lact", onclick: () => { S.L.view = "work"; renderLift(); scrollTo(0, 0); } },
+      h("span", {}, h("small", {}, "In progress"), h("b", {}, act.day_name), h("small", {}, `${Math.min(100, need ? Math.round(got / need * 100) : 0)}% done · ${got} ${got === 1 ? "set" : "sets"}`)), h("span", { class: "go" }, "Resume ›")),
+      h("div", { class: "gyacts", style: "margin-top:0" }, h("button", { type: "button", onclick: restartWorkout }, "Start over"), h("button", { type: "button", class: "bad", onclick: discardWorkout }, "Discard")));
   }
   lifted.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.day_name)), h("span", { class: "mute" }, (n => `${n} ${n === 1 ? "set" : "sets"}`)(setsOf(s.id).length)))));
   moved.forEach(s => blocks.push(h("div", { class: "lplan done" }, h("span", {}, h("small", {}, isToday ? "Done today" : "Done"), h("b", {}, s.choices.cardio.kind)), h("span", { class: "mute" }, cardioLine(s.choices.cardio)))));
@@ -3949,7 +3954,7 @@ function renderLiftHome() {
     const open = S.L.open.has(s.id), byEx = {};
     st.forEach(x => (byEx[x.ex_name] ||= []).push(x));
     const cd = s.choices?.cardio, line = cd ? `${shortDate(s.day)} · ${cardioLine(cd)}` : `${shortDate(s.day)} · ${st.length} ${st.length === 1 ? "set" : "sets"}${mins ? ` · ${mins} min` : ""}`;
-    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Delete ${s.day_name} on ${shortDate(s.day)}?`, "Delete", true)) return; await write({ t: "lift_sessions", op: "delete", ids: [s.id] }); await loadLift(); } }, cd ? "Delete this activity" : "Delete this workout");
+    const del = h("button", { type: "button", class: "xadd", style: "color:var(--err)", onclick: async () => { if (!await askOk(`Delete ${s.day_name} on ${shortDate(s.day)}?`, "Delete", true)) return; await dropWorkout(s); } }, cd ? "Delete this activity" : "Delete this workout");
     return h("div", { class: "lhist" + (cd ? " cardio" : "") }, h("button", { type: "button", class: "lhh", "aria-expanded": open, onclick: () => { open ? S.L.open.delete(s.id) : S.L.open.add(s.id); renderLiftHome(); } },
       h("span", {}, h("b", {}, s.day_name), h("small", {}, line)), h("span", { class: "nchev", "aria-hidden": "true" })),
       ...(open ? [...(cd ? [h("div", { class: "lhx" }, h("span", {}, "Effort"), h("small", {}, cd.intensity || ""))] : []), ...Object.entries(byEx).map(([n, xs]) => h("div", { class: "lhx" }, h("span", {}, n), h("small", {}, setsTxt(xs.sort((a, b) => a.set_no - b.set_no))))),
@@ -3972,6 +3977,30 @@ function addToWorkout() {
   openPicker(D.name, { D, goal: LP().goal, skip: (planDay(LP(), act.day_key)?.items || []).map(s => s.ex), locked: s => setsOf(act.id).some(x => x.slot_id === s.id), change: () => { act.choices = { ...(act.choices || {}), items: D.items }; write({ t: "lift_sessions", op: "update", id: act.id, row: { choices: act.choices } }); renderWork(); } });
 }
 $("lwAdd").onclick = addToWorkout;
+/* Misclicks: start a workout over, or discard it. */
+const lastAt = a => setsOf(a.id).at(-1)?.created_at || a.started_at;
+const isStale = a => a.day < todayStr() && Date.now() - new Date(lastAt(a)) > 108e5; // left open since an earlier day (3 hours of quiet, so training past midnight is fine)
+// If no finished workout is left on the schedule, its calendar hasn't really begun: it goes back to waiting for the first one.
+async function unbegin() { const P = LP(); if (started(P) && !doneSessions().some(s => s.day >= P.since)) await savePlan(pause(structuredClone(P))); }
+async function dropWorkout(a) { // removes a workout and its sets
+  const ids = setsOf(a.id).map(x => x.id); if (ids.length) await write({ t: "lift_sets", op: "delete", ids });
+  const { error } = await write({ t: "lift_sessions", op: "delete", ids: [a.id] }); if (error) { fail("Couldn’t remove it", error); return false; }
+  if (S.L.active?.id === a.id) { stopRest(); releaseWake(); S.L.view = "home"; }
+  await loadLift(); await unbegin(); renderLift(); renderLiftToday(); return true;
+}
+const setsLogged = n => `${n} logged ${n === 1 ? "set" : "sets"}`;
+async function discardWorkout() {
+  const a = S.L.active, n = a && setsOf(a.id).length; if (!a || n && !await askOk(`Discard ${a.day_name}? ${setsLogged(n)} will be deleted.`, "Discard", true)) return;
+  if (await dropWorkout(a)) { scrollTo(0, 0); toast(`${a.day_name} discarded.`); }
+}
+async function restartWorkout() { // same workout and any exercises you added, with no sets and the clock at zero
+  const a = S.L.active, ids = a && setsOf(a.id).map(x => x.id); if (!a || ids.length && !await askOk(`Start ${a.day_name} over? ${setsLogged(ids.length)} will be deleted.`, "Start over", true)) return;
+  if (ids.length) { const { error } = await write({ t: "lift_sets", op: "delete", ids }); if (error) return fail("Couldn’t start over", error); }
+  await write({ t: "lift_sessions", op: "update", id: a.id, row: { day: todayStr(), started_at: new Date().toISOString(), choices: a.choices?.items ? { items: a.choices.items } : {} } });
+  stopRest(); await unbegin(); if (a.day_key !== "free") await beginPlan(w => w.day === a.day_key);
+  S.L.view = "work"; S.L.tog = {}; await loadLift(); holdWake(); scrollTo(0, 0); toast("Starting fresh.");
+}
+$("lwOver").onclick = restartWorkout; $("lwDrop").onclick = discardWorkout;
 
 /* ---------- gym mode ---------- */
 function renderWork() {
@@ -4099,8 +4128,9 @@ $("lwFinish").onclick = async () => {
   const planned = (d?.items || []).filter(s => !s.optional).reduce((a, s) => a + s.sets, 0), left = Math.max(0, planned - sets.filter(x => !(d.items.find(s => s.id === x.slot_id)?.optional)).length);
   if (!sets.length && !await askOk("No sets logged. End this workout without saving it?", "End workout", true)) return;
   if (sets.length && left && !await askOk(`${left} planned ${left === 1 ? "set isn’t" : "sets aren’t"} logged. Finish anyway?`, "Finish")) return;
-  if (!sets.length) { await write({ t: "lift_sessions", op: "delete", ids: [act.id] }); stopRest(); S.L.view = "home"; return loadLift(); }
-  await write({ t: "lift_sessions", op: "update", id: act.id, row: { status: "done", finished_at: new Date().toISOString() } });
+  if (!sets.length) return dropWorkout(act);
+  const end = isStale(act) ? lastAt(act) : new Date().toISOString(); // left open overnight: it ended with its last set
+  await write({ t: "lift_sessions", op: "update", id: act.id, row: { status: "done", finished_at: end } });
   stopRest(); releaseWake();
   // summary + personal records (best weight × reps compared with all earlier sets of that exercise)
   const prs = [];
@@ -4111,7 +4141,7 @@ $("lwFinish").onclick = async () => {
     const best = xs.reduce((a, x) => e1(x) > e1(a) ? x : a), prev = before.length ? Math.max(...before.map(e1)) : null;
     if (prev !== null && e1(best) > prev + 0.01) prs.push(`${exById(id).name}: ${wTxt(id, best.weight)} × ${best.reps}`);
   });
-  const vol = sets.reduce((a, x) => a + num(x.weight) * num(x.reps), 0), mins = Math.round((Date.now() - new Date(act.started_at)) / 6e4);
+  const vol = sets.reduce((a, x) => a + num(x.weight) * num(x.reps), 0), mins = Math.max(0, Math.round((new Date(end) - new Date(act.started_at)) / 6e4));
   $("sumBody").replaceChildren(h("div", { class: "wkgrid" }, h("div", {}, h("b", {}, String(sets.length)), h("span", {}, "sets")), h("div", {}, h("b", {}, `${fmt(Math.round(vol))} lb`), h("span", {}, "total volume")),
     h("div", {}, h("b", {}, `${mins} min`), h("span", {}, "duration")), h("div", {}, h("b", {}, String(prs.length)), h("span", {}, prs.length === 1 ? "new record" : "new records"))),
     ...(prs.length ? [h("div", { class: "nhead" }, "New records 🎉"), ...prs.map(p => h("p", { style: "margin:0" }, p))] : []));
