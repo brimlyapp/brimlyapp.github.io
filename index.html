@@ -470,12 +470,6 @@ html.desk #restBar{left:auto;right:32px;bottom:24px;width:380px}
 .wmv{width:36px;height:36px;border-radius:18px;background:var(--tint);flex:none}.wmv:disabled{opacity:.35}
 .wbase{display:grid;grid-template-columns:1fr 84px 70px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px}
 .wbase span{font-size:14px;font-weight:500}.wbase input{height:42px}
-.ltoday{order:2}
-.lhide{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--mute);flex:none;background:transparent}
-.lhide svg{width:18px;height:18px}
-.lmini{display:flex;justify-content:flex-start}
-.lmini button{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:500;color:var(--mute);background:transparent;border:1px solid var(--line)}
-.lmini .dot{width:7px;height:7px;border-radius:4px;background:var(--green)}
 .trow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
 .trow b{display:block}.trow small{display:block;color:var(--mute)}
@@ -934,7 +928,7 @@ html:not(.desk) .tsum.shine::before{inset:-6px -4px;border-radius:18px}
 .fleg .fsub{padding-left:18px;color:var(--mute);font-size:13px}
 .ftop{display:flex;flex-direction:column;gap:4px}
 .frow{display:flex;justify-content:space-between;gap:10px;font-size:14px}.frow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.nolift #tabs button[data-tab=lift],html.nolift #liftMenu,html.nolift #liftToday,html.nolift #s-progress section[aria-label=Training],html.nolift label:has(#clLift){display:none!important}
+html.nolift #tabs button[data-tab=lift],html.nolift #liftMenu,html.nolift #s-progress section[aria-label=Training],html.nolift label:has(#clLift){display:none!important}
 .mbox .betarow{display:flex;flex-direction:column;gap:4px;padding:14px 0}
 .betarow .switch{font-weight:600}
 .btag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:8px;margin-left:8px;background:color-mix(in srgb,var(--lemon) 25%,transparent);color:var(--ink);vertical-align:2px}
@@ -1093,7 +1087,6 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <div id="meals" class="stack" style="gap:14px"></div>
   </div>
   <div class="tcol tright">
-  <div id="liftToday" class="lplan ltoday" hidden></div>
   <div class="tsum">
     <div class="kring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="kgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--leaf)"/><stop offset="1" stop-color="var(--green)"/></linearGradient></defs>
       <circle cx="60" cy="60" r="50" class="ktrack"/><circle cx="60" cy="60" r="50" class="kfill" id="kArc" pathLength="100" stroke-dasharray="0 100"/></svg>
@@ -1599,7 +1592,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-88";
+const APP_VERSION = "2026.12.24-89";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3765,7 +3758,7 @@ async function loadLift() {
   S.L.sessions = overlay(ss.data || [], "lift_sessions");
   S.L.sets = overlay(st.data || [], "lift_sets");
   S.L.active = S.L.sessions.find(s => s.status === "active") || null; S.L.plan = adoptPlan(S.L.plan);
-  renderLift(); renderLiftToday(); if (S.tab === "progress") renderTraining();
+  renderLift(); if (S.tab === "progress") renderTraining();
 }
 async function savePlan(plan) {
   plan.wkAt ||= todayStr();
@@ -3843,7 +3836,7 @@ function pushOn(P, date, carry) {
 async function reschedule(change) { // one change to the schedule, with Undo
   const P = structuredClone(LP()), was = LP(), keep = addDays(todayStr(), -14);
   P.moves = Object.fromEntries(Object.entries(P.moves || {}).filter(([d]) => d >= keep));
-  const msg = change(P), draw = () => { renderLift(); renderLiftToday(); }; await savePlan(P); draw();
+  const msg = change(P), draw = renderLift; await savePlan(P); draw();
   toast(msg, async () => { await savePlan(was); draw(); });
 }
 const postpone = day => reschedule(P => { const { done, left } = splitDay(P, day), n = partNames(P, left); P.moves[day] = done; const r = pushOn(P, addDays(day, 1), left); return `${n} moved to ${relDay(r.first)}.${r.moved ? " Your next days shift with it." : ""}`; });
@@ -3987,7 +3980,7 @@ async function dropWorkout(a) { // removes a workout and its sets
   const ids = setsOf(a.id).map(x => x.id); if (ids.length) await write({ t: "lift_sets", op: "delete", ids });
   const { error } = await write({ t: "lift_sessions", op: "delete", ids: [a.id] }); if (error) { fail("Couldn’t remove it", error); return false; }
   if (S.L.active?.id === a.id) { stopRest(); releaseWake(); S.L.view = "home"; }
-  await loadLift(); await unbegin(); renderLift(); renderLiftToday(); return true;
+  await loadLift(); await unbegin(); renderLift(); return true;
 }
 const setsLogged = n => `${n} logged ${n === 1 ? "set" : "sets"}`;
 async function discardWorkout() {
@@ -4260,31 +4253,6 @@ async function holdWake() { try { if (!wakeLock && "wakeLock" in navigator && !d
 function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.L.active && S.tab === "lift" && S.L.view === "work") holdWake(); });
 
-/* ---------- Today: a small lifting card ---------- */
-function renderLiftToday() {
-  const el = $("liftToday"); if (!el) return;
-  const act = S.L.active, W0 = LP() ? todayPlan(LP()) : noDay(), planned = [planDay(LP(), W0.day)].filter(Boolean).map(d => ({ day_name: d.name }))[0], done = S.L.sessions.find(s => s.day === todayStr() && s.status === "done" && s.day_key !== "cardio");
-  const cardio = S.L.sessions.filter(s => s.day === todayStr() && s.choices?.cardio);
-  if (!act && !planned && !done && !cardio.length && !W0.cardio && !W0.out) return el.hidden = true;
-  el.hidden = false;
-  const only = !act && !planned && !done, todo = only && !cardio.length; // todo: an activity is planned, not done yet
-  const label = act ? "Working out now" : done ? "Workout done" : todo || planned ? (waiting(LP()) ? "Ready when you are" : !cardio.length && LP() && brimNotice(LP()) ? "Brimlet has a suggestion" : "Today’s plan") : "Activity done";
-  const what = todo ? [W0.cardio, W0.out].filter(Boolean).map(cardioTxt).join(" + ") : only ? cardio.map(s => `${s.choices.cardio.kind} ${s.choices.cardio.minutes} min`).join(", ")
-    : !act && !done ? [planned.day_name, ...[W0.cardio, W0.out].filter(c => c && !cardio.some(s => isOut(s) === CAR_OUT.includes(c.kind))).map(c => c.kind)].join(" + ") // what is still to do
-    : (act || done).day_name + (cardio.length ? ` + ${cardio.map(s => s.choices.cardio.kind.toLowerCase()).join(", ")}` : "");
-  let hid = false; try { hid = localStorage.getItem("brimly.liftHide") === todayStr(); } catch {}
-  const setHid = v => { try { v ? localStorage.setItem("brimly.liftHide", todayStr()) : localStorage.removeItem("brimly.liftHide"); } catch {} renderLiftToday(); };
-  if (hid) {
-    el.className = "lmini ltoday";
-    return el.replaceChildren(h("button", { type: "button", "aria-label": `${label}: ${what}. Show`, onclick: () => setHid(false) },
-      h("span", { class: "dot", "aria-hidden": "true" }), `${what}${act ? " · in progress" : (planned || todo) && !done ? " · planned" : ""}`));
-  }
-  el.className = "lplan ltoday";
-  el.replaceChildren(h("span", { style: "flex:1;min-width:0" }, h("small", {}, label), h("b", {}, what)),
-    h("button", { type: "button", class: "btn soft", onclick: () => { S.L.view = act ? "work" : "home"; S.L.day = todayStr(); show("lift"); } }, act ? "Resume" : (planned || todo) && !done ? "Open" : "View"),
-    h("button", { type: "button", class: "lhide", "aria-label": "Hide for today", title: "Hide for today", onclick: () => setHid(true) }, ic('<path d="M6 6l12 12M18 6L6 18"/>')));
-}
-
 /* ---------- Activity setup (gym, outdoor, or both): one question per screen; tapping an answer moves on. Customize opens the same screens one at a time. ----------
    A plan is { where: gym | out | both, focus, goal, split, days: [{ key, name, items }], week: 7 × { day (gym workout), cardio (at the gym), out (outdoors) }, cardio, outdoor, base: starting weights, notes, custom }. */
 const WHERE = [["gym", "At the gym", "Lifting, machines, gym cardio", "lift"], ["out", "Outdoors", "Walking, cycling, skating, hiking and more", "sun"], ["both", "Both", "One week, planned together", "mix"]];
@@ -4397,7 +4365,7 @@ async function gySave(W) {
   Object.assign(P, { v: 3, where: W.where, focus: W.focus || "lift", goal: W.goal || "muscle", split: W.split || "custom", cardio: W.cd.kind ? W.cd : null, outdoor: W.od.kinds.length ? W.od : null }); gyCovers(P);
   if (JSON.stringify(P.week) !== JSON.stringify(old?.week)) P.wkAt = todayStr();
   if (W.relaid) pause(P); P.roll = 1;
-  await savePlan(P); S.L.wiz = null; S.L.view = "home"; S.L.day = todayStr(); renderLift(); renderLiftToday();
+  await savePlan(P); S.L.wiz = null; S.L.view = "home"; S.L.day = todayStr(); renderLift();
   if (W.after) return W.after();
   if (W.full) { show("lift"); toast("Your plan is saved."); } else { renderLiftPlan(); scrollTo(0, 0); toast("Saved."); }
 }
@@ -4510,7 +4478,7 @@ function openWeekday(P, d, done, date) {
     emptyDay(w) ? h("p", { class: "mute", style: "margin:0" }, "This is a rest day.") : null].filter(Boolean));
   $("wdTitle").textContent = date ? shortDate(date) : dayName(P, d); draw(); $("wdDone").onclick = () => { closeSheet("wdSheet"); if (every) { setEvery(P, d, w); if (date && P.moves) delete P.moves[date]; } else (P.moves ||= {})[date] = w; done(every); }; openSheet("wdSheet"); $("wdSheet").querySelector(".panel").scrollTop = 0;
 }
-function changeDay(date) { const P = structuredClone(LP()); openWeekday(P, patAt(P, date), async every => { gyCovers(Object.assign(P, { where: P.where || "gym", focus: P.focus || "lift" })); if (every) P.wkAt = todayStr(); await savePlan(P); renderLift(); renderLiftToday(); toast(every ? `Every ${WD[dow(date)]} updated.` : "Saved for this day."); }, date); }
+function changeDay(date) { const P = structuredClone(LP()); openWeekday(P, patAt(P, date), async every => { gyCovers(Object.assign(P, { where: P.where || "gym", focus: P.focus || "lift" })); if (every) P.wkAt = todayStr(); await savePlan(P); renderLift(); toast(every ? `Every ${WD[dow(date)]} updated.` : "Saved for this day."); }, date); }
 $("gyEditDay").onclick = () => changeDay(S.L.day);
 $("gyCustom").onclick = () => show("liftplan");
 $("gyNoWeek").onclick = () => { gyEdit("week"); };
@@ -4580,7 +4548,7 @@ $("tabs").querySelector(".tbtns").append(...TABS.map(([id, label, i]) => h("butt
 function setLift(on, quiet) {
   try { localStorage.setItem("brimly.lift", on ? "on" : "off"); } catch {}
   document.documentElement.classList.toggle("nolift", !on);
-  if (on) { renderLiftToday(); renderProgress(); }
+  if (on) renderProgress();
   if (!quiet) say(on ? "Activity is on. You’ll find it in the tabs." : "Activity is off. Your plan and workouts are kept for when you turn it back on.");
 }
 function show(id) {
