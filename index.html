@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brimly">
 <meta property="og:title" content="Brimly">
-<meta property="og:description" content="Food, hydration and lifting, all in one calm place.">
+<meta property="og:description" content="Food, hydration and activity, all in one calm place.">
 <meta property="og:url" content="https://brimly.fit/">
-<meta property="og:image" content="https://brimly.fit/og.png?v=3">
+<meta property="og:image" content="https://brimly.fit/og.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://brimly.fit/og.png?v=3">
+<meta name="twitter:image" content="https://brimly.fit/og.jpg?v=4">
 <script>
 // Theme: picked by hand, or by the calendar (October Halloween, December Christmas or Snowy, January-February Snowy, June-August Beach).
 function brimlyTheme() {
@@ -39,7 +39,7 @@ function brimlyZoom(desk) {
 brimlyZoom(brimlyLayout().desk);
 </script>
 <title>Brimly</title>
-<meta name="description" content="Brimly: food, macros, hydration and lifting in one place.">
+<meta name="description" content="Brimly: food, macros, hydration and activity in one place.">
 <link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
@@ -702,7 +702,16 @@ html:has(.sheet:not([hidden])){overflow:hidden}
 @media(min-width:600px){.sheet{align-items:center}.panel{border-radius:24px}}
 .panel>.row:first-child:has(>.round[data-close]){position:sticky;top:-20px;z-index:4;background:var(--bg);margin:-20px -20px 0;padding:14px 20px 10px}
 .pfoot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
-#recipeForm>*,#foodForm>*{flex-shrink:0}
+#recipeForm>*,#foodForm>*,#entryForm>*{flex-shrink:0}
+.panel{overflow-x:hidden;scroll-padding:76px 0 96px}
+/* Add or edit an entry: everything on one phone screen, amount first in reach, Save always visible */
+#entryForm label{min-width:0}#entryForm select{min-width:0;width:100%;text-overflow:ellipsis}
+#eAmtWrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}#eAmtWrap[hidden]{display:none}#eAmtWrap>label{grid-column:1/-1}
+.estep{display:flex;gap:6px}.estep button{width:48px;height:48px;border-radius:14px;background:var(--tint);color:var(--green);font-size:22px;font-weight:600;padding:0}.estep input{width:72px;text-align:center;padding:0 4px}
+.enums{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));gap:6px}.enums input{padding:0 4px;text-align:center;width:100%;min-width:0}.enums label{font-size:12.5px;text-align:center}
+@media(max-width:350px){.estep button{width:40px}.estep input{width:56px}}
+#eFib{margin:-4px 0 0;font-size:12.5px}#eFib:empty{display:none}
+.efoot{display:flex;gap:10px}.efoot .btn{flex:1}.eic{width:52px;height:52px;border-radius:16px;background:var(--tint);flex:none;padding:0;display:grid;place-items:center;font-size:22px;color:var(--green)}.eic[hidden]{display:none}#eDelete{color:var(--peach)}#eDelete svg{width:21px;height:21px}
 .seg.seg5 button{font-size:14px;padding:0 4px}
 .mfsearch{gap:10px}.mfsearch input{flex:1;min-width:0}.mfsearch .btn{width:52px;height:52px;padding:0;flex:none;display:grid;place-items:center}
 .mflist{display:grid;gap:22px}.mflist>section{display:grid;gap:10px;min-width:0}.mflist h2{font-size:17px;margin:0}
@@ -1205,7 +1214,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section class="card pv-more" aria-label="Smart calorie target">
     <h2 style="font-size:19px">Smart calorie target</h2>
     <p class="mute" style="margin:0">Compares what you ate with how your weight actually moved, to estimate what you really burn.</p>
-    <label>My goal<select id="stGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.5">Lose ½ lb a week</option><option value="0">Maintain</option><option value="0.5">Gain ½ lb a week</option></select></label>
+    <label>My goal<select id="stGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.75">Lose ¾ lb a week</option><option value="-0.5">Lose ½ lb a week</option><option value="-0.25">Lose ¼ lb a week</option><option value="0">Maintain</option><option value="0.25">Gain ¼ lb a week</option><option value="0.5">Gain ½ lb a week</option></select></label>
     <div id="stBody" class="stack" style="gap:10px"></div>
   </section>
   <section class="card pv-more" aria-label="Training">
@@ -1583,30 +1592,28 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 </div></div>
 
 <div class="sheet top" id="entrySheet" hidden><form class="panel" id="entryForm" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <h2 id="eTitle">Add food</h2><p class="smsg" role="status"></p>
+  <div class="row"><h2 id="eTitle" style="flex:1;margin:0">Add food</h2><button type="button" class="round" data-close="entrySheet" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p>
   <label>Name<input id="eName" placeholder="Optional for a quick add"></label>
+  <div id="eAmtWrap"><label for="eAmt">Amount</label><div class="estep"><button type="button" id="eLess" aria-label="Less">−</button><input id="eAmt" type="number" min="0" step="any" inputmode="decimal"><button type="button" id="eMore" aria-label="More">+</button></div><select id="eUnit" aria-label="Unit"></select></div>
+  <div class="enums"><label>Calories<input id="eCal" type="number" min="0" step="any" inputmode="decimal" required></label><label>Protein<input id="eP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs<input id="eC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat<input id="eF" type="number" min="0" step="any" inputmode="decimal"></label><label>Fiber<input id="eFibIn" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></label></div>
+  <p class="mute" id="eFib"></p>
   <label id="eMealWrap">Meal<select id="eMeal"></select></label>
-  <div id="eAmtWrap" class="row" style="align-items:flex-end"><label style="width:96px;flex:none">Amount<input id="eAmt" type="number" min="0" step="any" inputmode="decimal"></label><label style="flex:1">Unit<select id="eUnit"></select></label></div>
-  <div class="grid4"><label>Calories<input id="eCal" type="number" min="0" step="any" inputmode="decimal" required></label><label>Protein g<input id="eP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs g<input id="eC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat g<input id="eF" type="number" min="0" step="any" inputmode="decimal"></label></div>
-  <div class="row" style="align-items:end;gap:10px"><label style="width:120px">Fiber g<input id="eFibIn" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></label>
-    <p class="mute" id="eFib" style="margin:0 0 10px;font-size:12px;flex:1"></p></div>
-  <div class="row"><button class="btn" style="flex:1" id="eSave">Add to log</button><button type="button" class="btn alt" style="flex:1" data-close="entrySheet">Cancel</button></div>
-  <button type="button" class="btn alt" id="eFav" hidden></button>
-  <button type="button" class="btn danger" id="eDelete" hidden>Delete entry</button>
+  <div class="pfoot"><div class="efoot"><button type="button" class="eic" id="eDelete" hidden></button><button type="button" class="eic" id="eFav" hidden></button><button class="btn" id="eSave">Add to log</button></div></div>
 </form></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.25-98";
+const APP_VERSION = "2026.12.25-99";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
 // Returns the version on the site, or null if it couldn't be reached.
-async function checkUpdate() {
+// The automatic check only downloads the page when it changed; the one in Menu (now = true) always asks the site.
+async function checkUpdate(now) {
   try {
-    const r = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
+    const r = await fetch(location.pathname + "?check=" + (now === true ? Date.now() : 1), { cache: now === true ? "no-store" : "no-cache" });
     const live = (await r.text()).match(/APP_VERSION = "([^"]+)"/)?.[1] || null;
     if (live && live !== APP_VERSION) { $("updBar").hidden = false; $("updBar").querySelector("small").textContent = `Version ${live}`; }
     return live;
@@ -1620,7 +1627,7 @@ async function updateNow() {
 async function menuCheckUpdate() {
   if (!navigator.onLine) return say("You’re offline. Connect to check for updates.");
   say("Checking for updates…");
-  const live = await checkUpdate();
+  const live = await checkUpdate(true);
   if (!live) return say("Couldn’t reach brimly.fit to check. Try again in a moment.");
   if (live === APP_VERSION) return say(`You’re up to date (version ${APP_VERSION}).`);
   say(`Updating to version ${live}…`); setTimeout(updateNow, 600);
@@ -2181,7 +2188,7 @@ const OFF_MICRO = { fiber: ["fiber_100g", 1], sol_fiber: ["soluble-fiber_100g", 
 const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(OFF_MICRO)) { const v = Number(n?.[f]); if (n?.[f] !== undefined && n[f] !== "" && Number.isFinite(v)) o[k] = Math.round(v * x * 100) / 100; } return Object.keys(o).length ? o : null; };
 const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["trans", "Trans fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["sugar", "Total sugars g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
-const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, typeof v === "number" || (typeof v === "string" && v !== "" && !isNaN(v)) ? Math.round(Number(v) * k * 100) / 100 : v])) : null;
+const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, a !== "ref" && a !== "filled" && typeof v === "number" || (a !== "ref" && a !== "filled" && typeof v === "string" && v !== "" && !isNaN(v)) ? Math.round(Number(v) * k * 100) / 100 : v])) : null;
 function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q" && k !== "fv" && k !== "filled") t[k] = (t[k] || 0) + num(v); })); return t; }
 let BASIS = "dv"; try { BASIS = localStorage.getItem("brimly.basis") || "dv"; } catch {}
 const nutDefault = n => n[3][BASIS] ?? n[3].dv;
@@ -2382,6 +2389,7 @@ async function loadTargets() {
   if (Array.isArray(data[0]?.favorites)) { FAVS = data[0].favorites; try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {} }
   if (num(data[0]?.water_goal) > 0) { WATER_GOAL = num(data[0].water_goal); WATER_SET = true; try { localStorage.setItem("brimly.water", WATER_GOAL); } catch {} if (S.dayRow) renderDay(); }
   if (data[0]?.custom_targets && typeof data[0].custom_targets === "object") { CT = data[0].custom_targets; try { localStorage.setItem("brimly.ct", JSON.stringify(CT)); } catch {} }
+  if (data[0] && CT._rate == null && localRate() != null && navigator.onLine) setGoalRate(localRate()); // chosen before goals were kept with the account
   if (["dv", "m", "f"].includes(data[0]?.micro_basis)) { BASIS = data[0].micro_basis; try { localStorage.setItem("brimly.basis", BASIS); } catch {} }
   const pm = cleanMeals(data[0]?.meals); if (pm && pm.length) { S.meals = pm; try { localStorage.setItem("brimly.meals", JSON.stringify(pm)); } catch {} }
   if (data[0]) S.targets = { calories: num(data[0].calories), protein: num(data[0].protein), carbs: num(data[0].carbs), fat: num(data[0].fat) };
@@ -2839,7 +2847,13 @@ $("dayTitle").onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev
 /* ---------- Daily review: a rules-based reading of the day, scored 0-100 ----------
    Every number and sentence comes from fixed rules, so the review reads the same way every time. AI adds one optional line, only for a pattern the rules can't see.
    Score parts (weight): goal pace 30, protein 20, fiber 15, hydration 15, quality 10, vitamins and minerals 10. Parts without data are left out and the rest rescaled. */
-const goalRate = () => { let r = null; try { r = localStorage.getItem("brimly.goalRate"); if (r == null) r = (JSON.parse(localStorage.getItem("brimly.tdee") || "{}")).xGoal ?? null; } catch {} return num(r ?? -0.5); };
+// Weight goal in lb a week, kept with the account (custom_targets._rate) so every device grades the same. Never chosen = maintain.
+const localRate = () => { try { return localStorage.getItem("brimly.goalRate") ?? (JSON.parse(localStorage.getItem("brimly.tdee") || "{}")).xGoal ?? null; } catch { return null; } };
+const goalRate = () => num(CT._rate ?? localRate() ?? 0);
+function setGoalRate(v, sync = true) {
+  CT = { ...CT, _rate: num(v) }; try { localStorage.setItem("brimly.goalRate", String(num(v))); localStorage.setItem("brimly.ct", JSON.stringify(CT)); } catch {}
+  if (sync) db.from("profiles").upsert({ user_id: S.uid, custom_targets: CT }, { onConflict: "user_id" }).then(() => {}, () => {});
+}
 const revPromptOn = () => { try { return localStorage.getItem("brimly.revPrompt") !== "off"; } catch { return true; } };
 function goalMath(kcal) {
   const st = smartTarget(), rate = goalRate(), maint = st.ready ? st.burn : num(S.targets.calories) - rate * 500;
@@ -3346,7 +3360,8 @@ async function obFinish() {
   const t = { calories: P.cal, protein: P.protein, carbs: P.carbs, fat: P.fat };
   BASIS = a.sex === "m" ? "m" : "f"; try { localStorage.setItem("brimly.basis", BASIS); } catch {}
   S.meals = a.meals?.length ? a.meals : ["Breakfast", "Lunch", "Dinner"]; try { localStorage.setItem("brimly.meals", JSON.stringify(S.meals)); } catch {}
-  const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, meals: S.meals, micro_basis: BASIS, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  setGoalRate(a.rate, false);
+  const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, meals: S.meals, micro_basis: BASIS, custom_targets: CT, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) { OB.busy = false; $("onbNext").disabled = false; $("onbNext").textContent = "Start tracking"; return fail("Couldn’t save your plan", error); }
   OB.done = true;
   S.targets = t;
@@ -3355,12 +3370,10 @@ async function obFinish() {
     localStorage.setItem("brimly.tdee", JSON.stringify({ xSex: a.sex, xAge: String(a.age), xFt: String(Math.floor(b.inch / 12)), xIn: String(Math.round(b.inch % 12 * 10) / 10), xWt: String(Math.round(b.lb * 10) / 10),
       xJob: a.job || "sit", xSteps: a.steps || "", xPace: "0", xWalk: "", xLiftDo: num(a.lift) > 0 ? "1" : "0", xLift: num(a.lift) ? String(a.lift) : "", xLiftMin: "60", xLiftInt: "5",
       xCarKind: num(a.car) > 0 ? "7" : "0", xCar: num(a.car) ? String(a.car) : "", xCarMin: "30", xGoal: String(a.rate) }));
-    localStorage.setItem("brimly.goalRate", String(a.rate));
     localStorage.setItem("brimly.rem", JSON.stringify({ ...remState(), at: a.bed || "22:30" }));
     localStorage.setItem("brimly.onbDone", "1"); localStorage.removeItem("brimly.onb");
     localStorage.removeItem("brimly.coach"); if (onbNew() && !again) localStorage.setItem("brimly.first", JSON.stringify({ day: todayStr() }));
   } catch {}
-  GOAL_RATE = String(a.rate);
   // The weight typed here only sets the plan (kept in brimly.tdee). Weigh-ins come from Weight check alone.
   const picks = !a.supps ? [] : [...OB_SUPPS.filter(x => (a.pick || []).includes(x[0]) && !obHas(x)), ...obOther(a).map(n => [n, null, /ashwagandha|melatonin|glycine/i.test(n) ? "Before bed" : "Morning", null])];
   const add = (x, k, row = {}) => write({ t: "supplements", op: "insert", row: { id: uuid(), user_id: S.uid, active: true, sort: (S.supps || []).length + k, name: x[0], dose: x[1], timing: x[2], micro: x[3] || {}, source: "manual", ...row } });
@@ -3679,6 +3692,7 @@ function renderParse() {
 $("pLog").onclick = async () => {
   const m = $("pMeal").value, rows = P.filter(x => x.on && x.row).map(x => ({ ...x.row, id: uuid(), meal: m, eaten_on: S.day }));
   if (!rows.length) return;
+  const big = rows.find(x => x.calories > 2000); if (big && !await askOk(`Is ${splitEntry(big.name).name} right? It comes to ${fmt(big.calories)} kcal (${splitEntry(big.name).amt || "1 serving"}).`, "Yes, log it")) return;
   const { error } = await write({ t: "entries", op: "insert", row: rows }); if (error) return fail("Not saved", error);
   closeSheet("parseSheet"); S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]);
   const ids = rows.map(r => r.id);
@@ -4641,7 +4655,8 @@ function askClose(id) {
   closeSheet(id);
 }
 if (window.visualViewport) { // keyboard open: keep sheets inside what's left of the screen
-  const vv = visualViewport, fit = () => { const kb = innerHeight - vv.height, on = vv.scale < 1.05 && kb > 80, st = document.documentElement.style; st.setProperty("--vt", on ? vv.offsetTop + "px" : "0px"); st.setProperty("--vb", on ? Math.max(0, kb - vv.offsetTop) + "px" : "0px"); };
+  const vv = visualViewport, fit = () => { const kb = innerHeight - vv.height, on = vv.scale < 1.05 && kb > 80, st = document.documentElement.style; st.setProperty("--vt", on ? vv.offsetTop + "px" : "0px"); st.setProperty("--vb", on ? Math.max(0, kb - vv.offsetTop) + "px" : "0px");
+    const f = document.activeElement; if (on && f?.matches?.(".sheet input,.sheet textarea")) requestAnimationFrame(() => f.scrollIntoView({ block: "nearest" })); };
   vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
 }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("mousedown", e => { if (e.target === s) askClose(s.id); }));
@@ -4771,38 +4786,55 @@ async function getPortions(f) {
   if (PORTIONS.has(f.id)) return PORTIONS.get(f.id);
   try {
     const { data } = await db.functions.invoke("food-search", { body: { id: f.id } });
-    const list = Array.isArray(data?.portions) ? data.portions.map(p => ({ label: String(p.label).replace(/\s*\(.*?\)/g, "").trim() || "portion", grams: num(p.grams) })).filter(p => p.grams > 0) : [];
+    const list = Array.isArray(data?.portions) ? data.portions.map(p => ({ label: cleanUnit(String(p.label).replace(/\s*\(.*?\)/g, "").trim() || "portion"), grams: num(p.grams) })).filter((p, i, a) => p.grams > 0 && a.findIndex(x => x.label === p.label) === i) : [];
     PORTIONS.set(f.id, list); return list;
   } catch { return []; }
 }
+// Database codes ("RACC", "90000", "NLEA serving") are plain servings.
+const cleanUnit = l => /^(\d+|racc|nlea serving|undetermined|quantity not specified)$/i.test(String(l).trim()) ? "serving" : String(l).trim();
+const OZ = { label: "oz", grams: 28.35 };
+function unitList(list) { // portions, then grams and ounces; each name once
+  const seen = new Set(), out = [];
+  for (const p of [...list.map(p => ({ ...p, label: cleanUnit(p.label) })), { label: "grams", grams: 1, g: true }, OZ]) { const k = p.label.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push({ ...p }); } }
+  return out;
+}
+// A logged entry says its amount in its name ("Rice, 2 cup (316 g)"). Read it back, so the amount can be changed and everything scales with it.
+function entryFood(e) {
+  const nm = String(e.name || ""), per = { calories: num(e.calories), protein: num(e.protein), carbs: num(e.carbs), fat: num(e.fat) }; let m;
+  const mk = (base, amount, o) => amount > 0 ? { base, f: { name: base, per, micro: hasMicro(e.micros) ? e.micros : null, amount, portions: [], ...o } } : null;
+  if ((m = nm.match(/^(.*), ([\d.]+) ([^,]*?) \(([\d.]+) g\)$/)) && num(m[2]) > 0 && num(m[4]) > 0) return mk(m[1], num(m[2]), { unit: "g", denom: num(m[4]), portions: [{ label: m[3], grams: num(m[4]) / num(m[2]) }] });
+  if ((m = nm.match(/^(.*), ([\d.]+) g$/)) && num(m[2]) > 0) return mk(m[1], num(m[2]), { unit: "g", denom: num(m[2]) });
+  if ((m = nm.match(/^(.*) × ([\d.]+)$/)) && num(m[2]) > 0) return mk(m[1], num(m[2]), { unit: "serving", denom: num(m[2]), serving: "as logged" });
+  return mk(nm, 1, { unit: "serving", denom: 1, serving: "as logged" });
+}
 function fillUnits(keep) {
   const f = E.food, sel = $("eUnit");
-  sel.replaceChildren(...E.units.map((u, i) => h("option", { value: i }, u.g ? "grams" : u.serv ? `servings (${f.serving})` : (u.note ? `${u.label} · ${u.note}` : u.label) + (/\d\s*(g|ml)\)?\s*$/i.test(u.note || "") ? "" : ` (${r1(u.grams)} g)`))));
+  sel.replaceChildren(...E.units.map((u, i) => h("option", { value: i }, u.g || u.label === "oz" ? u.label : u.serv ? `servings (${f.serving})` : (u.note ? `${u.label} · ${u.note}` : u.label) + (/\d\s*(g|ml)\)?\s*$/i.test(u.note || "") ? "" : ` (${r1(u.grams)} g)`))));
   const at = keep != null ? E.units.findIndex(u => u.label === keep) : -1;
   sel.value = String(at >= 0 ? at : 0);
 }
 function openEntry(o) {
-  E = o; E.touched = false;
+  E = o; E.touched = false; E.ed = null;
+  if (o.entry) { const x = entryFood(o.entry); if (x) { E.ed = x; E.food = o.food = x.f; } }
   $("eTitle").textContent = o.title;
-  $("eName").value = o.name || "";
+  $("eName").value = E.ed ? E.ed.base : o.name || "";
   $("eMealWrap").hidden = o.meal == null;
   if (o.meal != null) $("eMeal").value = o.meal;
   $("eAmtWrap").hidden = !o.food;
   const m = o.macros || {};
-  ["eCal", "eP", "eC", "eF"].forEach((id, i) => $(id).value = o.food ? "" : (m[["calories", "protein", "carbs", "fat"][i]] ?? ""));
+  ["eCal", "eP", "eC", "eF"].forEach((id, i) => $(id).value = o.food && !E.ed ? "" : (m[["calories", "protein", "carbs", "fat"][i]] ?? ""));
   if (o.food) {
     const f = o.food;
     if (f.unit === "g") {
       const own = (f.portions || []).map(p => ({ ...p }));
-      E.units = [...own, { label: "grams", grams: 1, g: true }];
-      fillUnits(); $("eAmt").value = own.length ? 1 : f.amount;
+      E.units = unitList(own);
+      fillUnits(); $("eAmt").value = own.length && !E.ed ? 1 : f.amount;
       if (f.id && f.type !== "Branded" && f.type !== "OFF" && f.type !== "FS") {
         const mine = E;
         getPortions(f).then(list => {
           if (E !== mine || !list.length) return;
           const cur = E.touched ? E.units[+$("eUnit").value]?.label : null;
-          const have = new Set(own.map(p => p.label.toLowerCase()));
-          E.units = [...own, ...list.filter(p => !have.has(p.label.toLowerCase())).map(p => ({ ...p })), { label: "grams", grams: 1, g: true }];
+          E.units = unitList([...own, ...list]);
           fillUnits(cur);
           if (!E.touched) { $("eUnit").value = "0"; $("eAmt").value = 1; }
           scaleEntry();
@@ -4815,15 +4847,40 @@ function openEntry(o) {
       const at = E.units.findIndex(u => f.usual.unit === "g" ? u.g : f.usual.unit === "serving" ? u.serv || u.label === "serving" : u.label === f.usual.unit);
       if (at >= 0) { $("eUnit").value = String(at); $("eAmt").value = f.usual.n; E.touched = true; }
     }
-    scaleEntry();
+    if (!E.ed) scaleEntry();
   }
   $("eSave").textContent = o.saveLabel || "Add to log";
-  $("eDelete").hidden = !o.onDelete; $("eDelete").textContent = o.deleteLabel || "Delete entry";
+  $("eDelete").hidden = !o.onDelete; $("eDelete").replaceChildren(ic(ICON.erase)); $("eDelete").setAttribute("aria-label", o.deleteLabel || "Delete entry");
   $("eFav").hidden = !o.favable; if (o.favable) favLabel();
   if (E) E.fibTouched = false;
   showFib();
   openSheet("entrySheet");
+  $("entryForm").scrollTop = 0;
+  // On a phone the keyboard waits until you tap a number, so the whole form stays in view. Typing starts right away only where nothing is filled in yet.
+  if (o.food && matchMedia("(pointer:coarse)").matches) return document.activeElement?.blur?.();
   (o.food ? $("eAmt") : $("eName").value || o.title === "Quick add" ? $("eCal") : $("eName")).focus();
+}
+// Tapping a number selects it, so typing replaces it.
+$("entryForm").addEventListener("focusin", e => { if (e.target.type === "number") setTimeout(() => { try { e.target.select(); } catch {} }, 0); });
+function stepAmt(d) {
+  const a = num($("eAmt").value), u = E?.units?.[+$("eUnit").value], st = u?.g ? (a > 100 || (a === 100 && d > 0) ? 10 : 5) : a > 1 || (a === 1 && d > 0) ? (u?.label === "oz" ? 1 : 0.5) : 0.25;
+  $("eAmt").value = Math.max(st, Math.round((d > 0 ? Math.floor(a / st + 1e-6) + 1 : Math.ceil(a / st - 1e-6) - 1) * st * 100) / 100); E.touched = true; scaleEntry();
+}
+$("eLess").onclick = () => stepAmt(-1); $("eMore").onclick = () => stepAmt(1);
+// The name as it will be saved, amount included.
+function entryName() {
+  const n = $("eName").value.trim(); if (!E?.food || !n) return n;
+  return E.ed && !E.touched && n === E.ed.base ? E.name : nameFor(n, num($("eAmt").value), E.units[+$("eUnit").value]);
+}
+// Amounts nobody eats are nearly always grams or ounces typed as servings. Ask once, and offer the likely fix.
+async function amountOK(row) {
+  const a = num($("eAmt").value), u = E.food ? E.units[+$("eUnit").value] : null, g = u && !u.serv ? a * u.grams : 0, count = u && !u.g && u.label !== "oz";
+  if (E.ed && row.calories <= num(E.macros?.calories) || !(row.calories > 2000 || (g > 1500 && row.calories > 300) || (count && a >= 15 && row.calories > 600))) return true;
+  const yes = "Yes, that’s right", fix = count && !u.serv && a >= 5 ? ["g", "oz"].map(x => `I meant ${a} ${x}`) : [];
+  const v = await askPick(`${u ? `${u.g ? `${a} g` : u.serv ? `${a} servings` : `${a} × ${u.label}`}` : "That much"}? That’s ${fmt(row.calories)} kcal${g ? ` and about ${g >= 1000 ? `${r1(g / 1000)} kg` : `${Math.round(g)} g`} of food` : ""}.`, [...fix, yes]);
+  if (v === yes) return true;
+  if (v) { $("eUnit").value = String(E.units.findIndex(x => v.endsWith(" oz") ? x.label === "oz" : x.g)); E.touched = true; scaleEntry(); say(`Changed to ${v.replace("I meant ", "")}. Save when it looks right.`); }
+  return false;
 }
 function scaleEntry() {
   const f = E?.food, a = num($("eAmt").value), u = E?.units?.[+$("eUnit").value]; if (!f || !u || !(a > 0)) return;
@@ -4839,7 +4896,7 @@ function showFib() {
   const m = currentMicros();
   if (!E?.fibTouched) $("eFibIn").value = m?.fiber !== undefined ? r1(num(m.fiber)) : "";
   $("eFib").textContent = E?.fibTouched ? (E?.food?.barcode ? "Your number. It also corrects this product for future scans." : "Your number.")
-    : m?.fiber !== undefined ? `${m.sol_fiber !== undefined ? `Soluble ${r1(num(m.sol_fiber))} g. ` : ""}${(m.est || []).includes("fiber") ? "Estimated; " : ""}tap to correct.`
+    : m?.fiber !== undefined ? `${m.sol_fiber !== undefined ? `Soluble ${r1(num(m.sol_fiber))} g. ` : ""}${(m.est || []).includes("fiber") ? "Estimated. " : ""}Fiber looks off? Tap it to correct.`
     : num($("eCal").value) > 0 ? "Leave blank and it’s looked up right after you add this." : "";
 }
 $("eFibIn").addEventListener("input", () => { if (E) E.fibTouched = true; showFib(); });
@@ -4851,21 +4908,20 @@ $("entryForm").onsubmit = async ev => {
   let name = $("eName").value.trim();
   if (!name) { if (E.meal != null && num($("eCal").value) > 0) name = "Quick add"; else return say("Enter a name."); }
   const a = num($("eAmt").value);
+  if (E.food && !(a > 0)) return say("Enter an amount above 0.");
   let micros = currentMicros();
   if (E.fibTouched && $("eFibIn").value !== "") {
     const fv = Math.max(0, num($("eFibIn").value));
     micros = { ...(micros || {}), fiber: fv, est: (micros?.est || []).filter(k => k !== "fiber") };
     if (micros.sol_fiber > fv) micros.sol_fiber = fv;
-    if (E.food) { const u = E.units[+$("eUnit").value], k = a * u.grams / E.food.denom; if (k > 0) fixFoodFiber(E.food, fv / k); }
-    else fixHistFiber($("eName").value.trim(), fv, num($("eCal").value));
+    if (E.food && !E.ed) { const u = E.units[+$("eUnit").value], k = a * u.grams / E.food.denom; if (k > 0) fixFoodFiber(E.food, fv / k); }
+    else fixHistFiber(E.name || $("eName").value.trim(), fv, num($("eCal").value));
   }
-  if (E.food) {
-    const u = E.units[+$("eUnit").value];
-    name = nameFor(name, a, u);
-  }
+  if (E.food) name = entryName();
   const row = { name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value) };
   if (E.meal != null) row.meal = $("eMeal").value;
   if (micros) row.micros = micros;
+  if (E.meal != null && !await amountOK(row)) return;
   $("eSave").disabled = true;
   try { if (await E.onSave(row)) closeSheet("entrySheet"); } finally { $("eSave").disabled = false; }
 };
@@ -4898,7 +4954,7 @@ function nameFor(name, a, u) {
   return `${name}, ${a} ${u.label} (${r1(a * u.grams)} g)`;
 }
 function currentMicros() {
-  if (E?.food) { const u = E.units?.[+$("eUnit").value], a = num($("eAmt").value); return u && a > 0 ? scaleMicro(E.food.micro, a * u.grams / E.food.denom) : null; }
+  if (E?.food && !(E.ed && !E.touched)) { const u = E.units?.[+$("eUnit").value], a = num($("eAmt").value); return u && a > 0 ? scaleMicro(E.food.micro, a * u.grams / E.food.denom) : null; }
   const m = E?.macros; if (!hasMicro(m?.micros)) return null;
   const old = num(m.calories), now = num($("eCal").value);
   return old > 0 ? scaleMicro(m.micros, now / old) : m.micros;
@@ -4916,23 +4972,23 @@ async function addToLog(row) {
 let FAVS = [];
 try { FAVS = JSON.parse(localStorage.getItem("brimly.favs")) || []; } catch {}
 const isFav = name => FAVS.some(f => f.name === name);
-function favLabel() { $("eFav").textContent = isFav($("eName").value.trim() || E?.name) ? "★ Remove from favorites" : "☆ Add to favorites"; }
+function favLabel() { const on = isFav(entryName() || E?.name); $("eFav").textContent = on ? "★" : "☆"; $("eFav").setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites"); $("eFav").setAttribute("aria-pressed", String(on)); }
 function saveFavs() {
   try { localStorage.setItem("brimly.favs", JSON.stringify(FAVS)); } catch {}
   if (S.tab === "foods") renderFoods();
   db.from("profiles").upsert({ user_id: S.uid, favorites: FAVS }, { onConflict: "user_id" }).then(() => {}, () => {});
 }
 $("eFav").onclick = () => {
-  const name = $("eName").value.trim() || E?.name; if (!name) return say("Enter a name first.");
+  const name = entryName() || E?.name; if (!name) return say("Enter a name first.");
   if (isFav(name)) { FAVS = FAVS.filter(f => f.name !== name); say(`Removed ${name} from favorites.`); }
   else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. Find it at the top of My Foods.`); }
   saveFavs(); favLabel();
 };
 const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async row => { remember(f); const ok = await addToLog(row); if (ok && f.scan) saveScan(f); return ok; } });
 const editEntry = e => openEntry({
-  title: "Edit entry", meal: mealOf(e), name: e.name, macros: e, saveLabel: "Save changes", deleteLabel: "Delete entry", favable: true,
+  title: "Edit entry", meal: mealOf(e), name: e.name, macros: e, entry: e, saveLabel: "Save changes", deleteLabel: "Delete entry", favable: true,
   onSave: async row => { const { error } = await write({ t: "entries", op: "update", id: e.id, row }); if (error) { fail("Not saved", error); return false; } await Promise.all([loadEntries(), loadRecent()]); return true; },
-  onDelete: async () => { const { error } = await write({ t: "entries", op: "delete", ids: [e.id] }); if (error) { fail("Couldn’t delete", error); return false; } await Promise.all([loadEntries(), loadRecent()]); return true; }
+  onDelete: async () => { await quickDelete(e); return true; }
 });
 
 /* ---------- Today ---------- */
@@ -5531,6 +5587,7 @@ function splitEntry(raw) {
   else if ((m = name.match(/^(.*?),\s*([\d.]+\s?g)$/i))) { name = m[1]; amt = m[2].replace(/\s?g$/i, " g"); }
   else if ((m = name.match(/^(.*?)\s×\s([\d.]+)$/))) { name = m[1]; amt = `× ${m[2]}`; }
   if ((m = name.match(/^(.*?)\s*\(([^()]+)\)$/))) { name = m[1]; brand = m[2]; }
+  amt = amt.replace(/^([\d.]+) (\S.*?) (\([\d.]+\s?g\))$/, (_, n, u, g) => `${n} ${cleanUnit(u)} ${g}`);
   const nice = t => /[A-Z]/.test(t) && t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s(\/-])([a-z])/g, (_, p, c) => p + c.toUpperCase()) : t;
   return { name: nice(name.trim()), brand: nice(brand.trim()), amt };
 }
@@ -5669,6 +5726,8 @@ let zxP = null;
 const loadZX = () => zxP ||= new Promise((ok, no) => { const t = document.createElement("script"); t.src = "zxing-3.1.9.js"; t.onload = ok; t.onerror = no; document.head.append(t); })
   .then(async () => { await ZXingWASM.prepareZXingModule({ overrides: { locateFile: f => f.endsWith(".wasm") ? "zxing-3.1.9.wasm" : f }, fireImmediately: true }); return ZXingWASM; }).catch(e => { zxP = null; throw e; });
 setTimeout(() => { if (navigator.onLine && !navigator.connection?.saveData) loadZX().catch(() => {}); }, 6000); // ready before the first scan
+let h5P = null;
+const loadH5 = () => typeof Html5Qrcode !== "undefined" ? Promise.resolve() : h5P ||= new Promise((ok, no) => { const t = document.createElement("script"); t.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; t.onload = ok; t.onerror = () => { h5P = null; no(new Error("The scanner didn’t load")); }; document.head.append(t); });
 // Starts the camera in `box` and calls onCode(digits) once. Returns a stop function; throws if the camera can't start.
 async function camScan(box, onCode) {
   let live = true, stream = null, old = null, last = "";
@@ -5693,7 +5752,9 @@ async function camScan(box, onCode) {
       await new Promise(r => setTimeout(r, Math.max(8, 45 - (performance.now() - t0)))); } })();
   } catch (e) {
     stream?.getTracks().forEach(t => t.stop()); stream = null;
-    if (e?.message !== "reader" || typeof Html5Qrcode === "undefined") { stop(); throw e; }
+    if (e?.message !== "reader") { stop(); throw e; }
+    try { await loadH5(); } catch (err) { stop(); throw err; }
+    if (!live) return stop;
     old = new Html5Qrcode(box.id, { formatsToSupport: FORMATS(), verbose: false, useBarCodeDetectorIfSupported: true });
     await old.start({ facingMode: "environment" }, { fps: 20, disableFlip: true, qrbox: (w, hh) => ({ width: Math.floor(w * 0.9), height: Math.floor(Math.min(hh * 0.6, 220)) }), videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } } }, got, () => {}).catch(err => { old = null; stop(); throw err; });
   }
@@ -5732,10 +5793,12 @@ $("photoBtn").onclick = () => $("photo").click();
 $("photo").onchange = async () => {
   const file = $("photo").files[0]; $("photo").value = ""; if (!file) return;
   await stopScan(false); say("Reading the photo…");
-  if (typeof Html5Qrcode === "undefined") return say("The scanner didn’t load. Type the barcode number instead.");
+  const pic = await shrink(file);
+  try { const Z = await loadZX(), hit = (await Z.readBarcodes(pic, { formats: ["EAN13", "EAN8", "UPCA", "UPCE"], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 1 }))[0]?.text, c = String(hit || "").replace(/\D/g, "").replace(/^0(\d{12})$/, "$1"); if (validBarcode(c)) return lookupBarcode(c); } catch {}
+  try { await loadH5(); } catch { return say("Couldn’t read a barcode in that photo. Try again, or type the number."); }
   const reader = new Html5Qrcode("readerFile", { formatsToSupport: FORMATS(), verbose: false });
   try {
-    const code = String(await reader.scanFile(await shrink(file), false)).replace(/\D/g, "");
+    const code = String(await reader.scanFile(pic, false)).replace(/\D/g, "");
     if (!validBarcode(code)) say("The photo gave an unreadable barcode. Try again, or type the number."); else lookupBarcode(code);
   } catch { say("Couldn’t read a barcode in that photo. Fill the frame with the barcode, hold steady, avoid glare, or type the number."); }
   try { reader.clear(); } catch {}
@@ -6277,7 +6340,6 @@ $("wkLast").onclick = () => { S.week = "last"; renderWeek(); };
 $("wkThis").onclick = () => { S.week = "this"; renderWeek(); };
 
 /* ---------- smart calorie target: intake vs actual weight change (about 3,500 kcal per lb) ---------- */
-let GOAL_RATE = "-0.5"; try { GOAL_RATE = localStorage.getItem("brimly.goalRate") ?? "-0.5"; } catch {}
 function smartTarget() {
   const today = todayStr(), start = addDays(today, -28), t = S.targets;
   const by = {}; S.recent.forEach(r => { if (r.eaten_on >= start && r.eaten_on < today) by[r.eaten_on] = (by[r.eaten_on] || 0) + num(r.calories); });
@@ -6290,11 +6352,11 @@ function smartTarget() {
   const n = ws.length, mx = ws.reduce((a, p) => a + p[0], 0) / n, my = ws.reduce((a, p) => a + p[1], 0) / n;
   const slope = ws.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / ws.reduce((a, p) => a + (p[0] - mx) ** 2, 0); // lb per day
   const intake = full.reduce((a, c) => a + c, 0) / full.length, burn = intake - slope * 3500;
-  const rate = num(GOAL_RATE), raw = burn + rate * 500, target = Math.max(1200, Math.round(raw / 10) * 10);
+  const rate = goalRate(), raw = burn + rate * 500, target = Math.max(1200, Math.round(raw / 10) * 10);
   return { ready: true, intake, burn, perWeek: slope * 7, target, floored: raw < 1200, days: full.length, weighs: n };
 }
 function renderSmart() {
-  $("stGoal").value = GOAL_RATE;
+  $("stGoal").value = String(goalRate());
   const r = smartTarget(), t = S.targets;
   if (!r.ready) return $("stBody").replaceChildren(
     h("p", { style: "margin:0" }, "Not enough data yet. In the last 4 weeks it needs:"),
@@ -6317,7 +6379,7 @@ function renderSmart() {
       } }, `Use ${fmt(r.target)} kcal (now ${fmt(t.calories)})`),
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, "An estimate: water weight and missed logging can swing it. It updates as you keep logging.")].filter(Boolean));
 }
-$("stGoal").onchange = () => { GOAL_RATE = $("stGoal").value; try { localStorage.setItem("brimly.goalRate", GOAL_RATE); } catch {} renderSmart(); };
+$("stGoal").onchange = () => { setGoalRate($("stGoal").value); renderProgress(); };
 
 // Training in Insights: built from your finished workouts, nothing to enter.
 function renderTraining() {
@@ -6841,7 +6903,7 @@ $("xForm").onsubmit = ev => {
   const P = calcPlan({ sex, age, lb, inch, bf, job: $("xJob").value, steps: v("xSteps"), walkMin: v("xWalk"), pace: v("xPace"), doWalk,
     doLift, liftDays: v("xLift"), liftMin: v("xLiftMin"), liftInt: v("xLiftInt"), doCar, carDays: v("xCar"), carMin: v("xCarMin"), carKind: v("xCarKind"), rate: v("xGoal") });
   const { bmr, neat, lift, cardio, tef, tdee, cal, protein, fat, carbs, note, rate } = P;
-  X = { calories: cal, protein, carbs, fat };
+  X = { calories: cal, protein, carbs, fat }; const pace = rate;
   const parts = [["Resting body", bmr, "var(--leaf)"], ["Daily movement", neat, "var(--water)"], ["Training", lift + cardio, "var(--peach)"], ["Digestion", tef, "var(--lemon)"]];
   const goalTxt = rate < 0 ? `to lose about ${$("xGoal").selectedOptions[0].text.replace(/^Lose /, "").replace(/ \(.*\)/, "")}` : rate > 0 ? `to gain about ${$("xGoal").selectedOptions[0].text.replace(/^Gain /, "").replace(/ \(.*\)/, "")}` : "to maintain your weight";
   const d = cal - num(S.targets.calories), kc = protein * 4 + carbs * 4 + fat * 9;
@@ -6856,7 +6918,7 @@ $("xForm").onsubmit = ev => {
       h("div", { class: "xleg" }, ...parts.map(([n, k, c]) => h("div", {}, h("em", { style: `background:${c}` }), n, h("b", {}, fmt(Math.round(k))))))),
     note ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, note) : null,
     h("div", { class: "stack", style: "gap:10px" }, h("button", { type: "button", class: "btn", onclick: async e => {
-      e.target.disabled = true; const ok = await saveTargets(X); e.target.disabled = false;
+      e.target.disabled = true; const ok = await saveTargets(X); if (ok) setGoalRate(pace); e.target.disabled = false;
       if (ok) { e.target.textContent = "✓ Saved"; $("tCal").value = X.calories; $("tP").value = X.protein; $("tC").value = X.carbs; $("tF").value = X.fat; backToMenu(1800); }
     } }, "Use these as my targets"),
       h("button", { type: "button", class: "btn alt", onclick: () => { $("xBox").open = true; $("xBox").scrollIntoView({ behavior: "smooth", block: "start" }); } }, "Adjust my answers"))].filter(Boolean));
@@ -6931,9 +6993,9 @@ $("bJson").onclick = async () => {
   say("Preparing your backup…");
   try {
     const [entries, foods, recipes, weights] = await Promise.all(["entries", "foods", "recipes", "weights"].map(fetchAll));
-    const [days, saved_meals, lift_plans, lift_sessions, lift_sets] = await Promise.all(["days", "saved_meals", "lift_plans", "lift_sessions", "lift_sets"].map(t => fetchAll(t).catch(() => [])));
-    download(`brimly-backup-${todayStr()}.json`, JSON.stringify({ app: "macro-tracker", version: 2, saved: new Date().toISOString(), targets: S.targets, favorites: FAVS, entries, foods, recipes, weights, days, saved_meals, lift_plans, lift_sessions, lift_sets }, null, 1), "application/json");
-    say(`Backup downloaded: ${entries.length} entries, ${foods.length} foods, ${recipes.length} recipes, ${weights.length} weights.`);
+    const [days, saved_meals, lift_plans, lift_sessions, lift_sets, supplements] = await Promise.all(["days", "saved_meals", "lift_plans", "lift_sessions", "lift_sets", "supplements"].map(t => fetchAll(t).catch(() => [])));
+    download(`brimly-backup-${todayStr()}.json`, JSON.stringify({ app: "macro-tracker", version: 2, saved: new Date().toISOString(), targets: S.targets, settings: { custom_targets: CT, meals: S.meals, micro_basis: BASIS, water_goal: WATER_GOAL }, favorites: FAVS, supplements, entries, foods, recipes, weights, days, saved_meals, lift_plans, lift_sessions, lift_sets }, null, 1), "application/json");
+    say(`Backup downloaded: ${entries.length} entries, ${foods.length} foods, ${recipes.length} recipes, ${weights.length} weights, ${supplements.length} supplements.`);
   } catch (e) { fail("Couldn’t create the backup", e); }
 };
 $("bCsv").onclick = async () => {
@@ -6950,7 +7012,7 @@ $("bFile").onchange = async () => {
   let d; try { d = JSON.parse(await file.text()); } catch { return say("That file isn’t a valid backup."); }
   if (d?.app !== "macro-tracker") return say("That file isn’t a Macro Tracker backup.");
   const A = k => Array.isArray(d[k]) ? d[k] : [];
-  if (!await askOk(`Add ${A("entries").length} entries, ${A("foods").length} foods, ${A("recipes").length} recipes and ${A("weights").length} weights to your account?`, "Add them")) return;
+  if (!await askOk(`Add ${A("entries").length} entries, ${A("foods").length} foods, ${A("recipes").length} recipes, ${A("weights").length} weights and ${A("supplements").length} supplements to your account?`, "Add them")) return;
   say("Restoring…");
   const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   const chunks = (a, n = 400) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
@@ -6963,7 +7025,10 @@ $("bFile").onchange = async () => {
     for (const c of chunks(A("lift_sessions").map(r => pick(r, ["id", "day", "day_key", "day_name", "status", "started_at", "finished_at", "choices"])))) { const { error } = await db.from("lift_sessions").upsert(c, { onConflict: "id" }); if (error) throw error; }
     for (const c of chunks(A("lift_sets").map(r => pick(r, ["id", "session_id", "day", "slot_id", "ex_id", "ex_name", "set_no", "weight", "reps", "rir"])))) { const { error } = await db.from("lift_sets").upsert(c, { onConflict: "id" }); if (error) throw error; }
     for (const c of chunks(A("saved_meals").map(r => pick(r, ["name", "items"])))) { const { error } = await db.from("saved_meals").insert(c); if (error) throw error; }
-    for (const c of chunks(A("days").map(r => ({ user_id: S.uid, ...pick(r, ["day", "water_oz", "note"]) })))) { const { error } = await db.from("days").upsert(c, { onConflict: "user_id,day" }); if (error) throw error; }
+    for (const c of chunks(A("days").map(r => ({ user_id: S.uid, ...pick(r, ["day", "water_oz", "note", "supps", "review"]) })))) { const { error } = await db.from("days").upsert(c, { onConflict: "user_id,day" }); if (error) throw error; }
+    // Same supplements keep their id, so the history of what you took still matches. In a different account they come in as new ones.
+    const sup = A("supplements").map(r => ({ user_id: S.uid, ...pick(r, ["id", "name", "dose", "timing", "micro", "source", "active", "sort", "plan"]) }));
+    if (sup.length) { let { error } = await db.from("supplements").upsert(sup, { onConflict: "id" }); if (error) ({ error } = await db.from("supplements").insert(sup.map(({ id, ...r }) => r))); if (error) throw error; }
     const w = A("weights").map(r => ({ user_id: S.uid, weighed_on: r.weighed_on, pounds: r.pounds }));
     for (const c of chunks(w)) { const { error } = await db.from("weights").upsert(c, { onConflict: "user_id,weighed_on" }); if (error) throw error; }
     await loadAll(); say("Restore finished.");

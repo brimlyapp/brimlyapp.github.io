@@ -1,11 +1,10 @@
 // Brimly service worker: lets the app open with no signal.
-// - The app page and config: network first, so updates arrive as soon as you're online; saved copy when offline.
+// - The app page and config: the saved copy opens at once and a newer one is fetched behind it for next time. Tapping "Update" (?v=) goes to the network.
 // - Libraries, fonts and icons: saved copy first (they never change at the same address).
 // - Your data (Supabase) and food search are never cached here; the app keeps its own offline copy and queue.
-const CACHE = "brimly-v4";
+const CACHE = "brimly-v5";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon.svg?v=3", "./icon-180.png?v=3", "./icon-192.png?v=3", "./favicon-32.png?v=3",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
-  "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"];
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting()));
@@ -24,6 +23,12 @@ const networkFirst = async (req) => {
     return (await c.match(req.mode === "navigate" ? "./index.html" : req, { ignoreSearch: true })) || (await c.match("./index.html")) || Response.error();
   }
 };
+const savedFirst = async (e, req, key) => {
+  const c = await caches.open(CACHE), hit = await c.match(key);
+  if (!hit) return networkFirst(req);
+  e.waitUntil(fetch(new Request(key, { cache: "no-cache" })).then((r) => r.ok && c.put(key, r)).catch(() => {}));
+  return hit;
+};
 const cacheFirst = async (req) => {
   const c = await caches.open(CACHE), hit = await c.match(req, { ignoreSearch: true });
   if (hit) return hit;
@@ -38,7 +43,9 @@ self.addEventListener("fetch", (e) => {
   if (url.hostname.endsWith("supabase.co") || url.hostname.includes("openfoodfacts")) return; // data: handled by the app
   if (url.searchParams.has("check")) return; // the app's "is there a newer version?" check must hit the network
   const own = url.origin === location.origin;
-  if (req.mode === "navigate" || (own && /\/(index\.html|config\.js)?$|\.html$|config\.js$/.test(url.pathname))) return e.respondWith(networkFirst(req));
+  const page = own && /\/(index\.html)?$/.test(url.pathname), conf = own && url.pathname.endsWith("/config.js");
+  if (req.mode === "navigate" && !page) return; // any other page or file opened directly: straight from the site
+  if (page || conf) return e.respondWith(url.searchParams.has("v") ? networkFirst(req) : savedFirst(e, req, conf ? "./config.js" : "./index.html"));
   if (own || /cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) return e.respondWith(cacheFirst(req));
 });
 
