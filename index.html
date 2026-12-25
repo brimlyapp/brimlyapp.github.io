@@ -1587,7 +1587,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-92";
+const APP_VERSION = "2026.12.24-93";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2458,7 +2458,7 @@ function renderFluids() {
    Checked doses are saved with the day as a snapshot, so later edits never change history. Older rows without a plan are read through planOf().
    Upper limits are the adult Tolerable Upper Intake Levels (NIH ODS); for magnesium, vitamin E and folic acid they apply to supplements only. */
 const SLOTS = [["am", "Morning", ["Breakfast", "AM Snack"], "Breakfast or AM"], ["noon", "Noon", ["Lunch"], "Lunch"], ["din", "Dinner", ["Dinner"], "Dinner"], ["bed", "Before Bed", ["Late Night Snack"], "Evening, or by bedtime"]];
-const SLOT_FROM = { am: 240, noon: 630, din: 930, bed: 1140 }; // minutes after midnight; meals logged ahead of time don't trigger a reminder before this
+const SLOT_FROM = { am: 240, noon: 630, din: 930, bed: 1020 }; // minutes after midnight; meals logged ahead of time don't trigger a reminder before this
 const OLD_TIME = { "With lunch": "noon", Afternoon: "noon", "With dinner": "din", Evening: "din", "Before bed": "bed" };
 const NEW_TIME = { am: "Morning", noon: "With lunch", din: "With dinner", bed: "Before bed" };
 const FORMS = { pill: ["Pill", "pill", "pills"], gummy: ["Gummy", "gummy", "gummies"], powder: ["Powder", "scoop", "scoops"], liquid: ["Liquid", "dose", "doses"] };
@@ -2560,7 +2560,8 @@ function renderSupNow() {
   const now = new Date(), min = now.getHours() * 60 + now.getMinutes(); let off = []; try { off = JSON.parse(localStorage.getItem("brimly.supNow") || "[]"); } catch {}
   for (const [k, label, meals] of [...SLOTS].reverse()) {
     const open = supDoses().filter(d => d.slot === k && d.plan.remind !== false && !isTaken(d)); if (!open.length || off.includes(S.day + k)) continue;
-    const mine = (S.entries || []).filter(x => meals.includes(x.meal)); if (!mine.length || min < SLOT_FROM[k]) continue;
+    const mine = (S.entries || []).filter(x => meals.includes(x.meal)); if (!mine.length) continue;
+    if (min < SLOT_FROM[k]) { supNowT = setTimeout(renderSupNow, (SLOT_FROM[k] - min) * 6e4 + 1e3); continue; }
     const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
     if (wait > 0) { supNowT = setTimeout(renderSupNow, Math.min(wait + 500, 2e5)); continue; }
     const names = open.map(d => d.name), meal = mine[0].meal;
