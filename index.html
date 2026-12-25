@@ -623,6 +623,10 @@ html:not(.desk) .tcol.tright{gap:8px}
 .askbox h2{font-size:19px;line-height:1.3;margin:0;overflow-wrap:anywhere}.askbox p{margin:-6px 0 0;color:var(--mute);line-height:1.45}.askbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.askbtns .btn{padding:8px 10px;height:auto;min-height:48px;line-height:1.2}
 .btn.askred{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
 html:has(.askbg){overflow:hidden}@keyframes askin{from{opacity:0}}@media (prefers-reduced-motion:reduce){.askbg{animation:none}}
+#flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:125;width:min(320px,calc(100vw - 48px));background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:22px 20px 20px;display:grid;justify-items:center;gap:6px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:flashin .22s ease-out;transition:opacity .22s,transform .22s;cursor:pointer}
+#flash.out{opacity:0;transform:translate(-50%,-46%)}#flash i{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--link);font:700 22px Inter,sans-serif;margin-bottom:4px}
+#flash small{color:var(--mute);font-size:14px;font-weight:600}#flash>b{font:600 30px/1.15 Outfit,sans-serif}#flash>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:8px}#flash span{display:grid;gap:1px;background:var(--tint);border-radius:14px;padding:9px 4px;font-size:12px;color:var(--mute)}#flash span b{font:600 17px Outfit,sans-serif;color:var(--ink)}#flash p{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+@keyframes flashin{from{opacity:0;transform:translate(-50%,-44%) scale(.96)}}@media (prefers-reduced-motion:reduce){#flash{animation:none;transition:none}}
 #toast button{color:var(--green);font-weight:700;padding:6px 8px;height:auto}
 .entry .nm{font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .entry .sub{font-size:13px;color:var(--mute)}
@@ -1587,7 +1591,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-93";
+const APP_VERSION = "2026.12.24-94";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2558,14 +2562,14 @@ function renderSupNow() {
   const card = $("supNow"); if (!card) return; clearTimeout(supNowT); card.hidden = true;
   if (!S.goalArmed || !S.suppReady || !S.dayRow || S.day !== todayStr()) return;
   const now = new Date(), min = now.getHours() * 60 + now.getMinutes(); let off = []; try { off = JSON.parse(localStorage.getItem("brimly.supNow") || "[]"); } catch {}
-  for (const [k, label, meals] of [...SLOTS].reverse()) {
+  for (const [k, , meals] of [...SLOTS].reverse()) {
     const open = supDoses().filter(d => d.slot === k && d.plan.remind !== false && !isTaken(d)); if (!open.length || off.includes(S.day + k)) continue;
     const mine = (S.entries || []).filter(x => meals.includes(x.meal)); if (!mine.length) continue;
     if (min < SLOT_FROM[k]) { supNowT = setTimeout(renderSupNow, (SLOT_FROM[k] - min) * 6e4 + 1e3); continue; }
     const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
     if (wait > 0) { supNowT = setTimeout(renderSupNow, Math.min(wait + 500, 2e5)); continue; }
-    const names = open.map(d => d.name), meal = mine[0].meal;
-    card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, brimletOn() ? `I saw ${MEAL_TXT[meal] ? `your ${mealTxt(meal) === "AM" ? "morning" : "evening"} entry` : meal.toLowerCase()} go in. ${names.length > 1 ? "These go" : "This goes"} with it.` : `${mealTxt(meal)} is logged. ${label} supplements go with it.`)),
+    const names = open.map(d => d.name);
+    card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, `Based on your ${{ am: "morning", noon: "lunchtime", din: "dinner", bed: "evening" }[k]} supplement schedule.`)),
       h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => setDoses(open, true) }, names.length > 1 ? "Took them" : "Took it"),
         h("button", { type: "button", class: "linkb", onclick: () => { try { localStorage.setItem("brimly.supNow", JSON.stringify([...off, S.day + k].slice(-12))); } catch {} renderSupNow(); } }, "Later")));
     card.hidden = false; return;
@@ -3348,7 +3352,7 @@ async function obFinish() {
   if (bad) fail("Couldn’t save every supplement", bad);
   const list = () => { if (!a.supps || !S.supps.length) return false; renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); return true; };
   if (!again) setLift(true, true); // Activity asks its own questions the first time it’s opened
-  show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) say(`Targets saved: ${fmt(t.calories)} kcal, ${t.protein} g protein.`);
+  show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) flashTargets(t);
 }
 /* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu with their tab lit up, then the tabs themselves (under 40 seconds) ----------
    Runs once after setup, and any time from Menu. Moves on by itself; a tap goes faster. With Reduce Motion it waits for taps. The page can't be scrolled meanwhile. */
@@ -5463,6 +5467,14 @@ function entryRow(x) {
     h("button", { type: "button", class: "del", title: "Remove", "aria-label": `Remove ${name}`, onclick: () => quickDelete(x) }, ic('<path d="M5 12h14"/>')));
 }
 let toastTimer;
+// A goal was saved: the new numbers, mid-screen, for a moment. Tap to close; the page underneath stays usable.
+let flashTimer = null;
+function flashSaved(title, big, sub, tiles = []) {
+  $("flash")?.remove(); clearTimeout(flashTimer); document.activeElement?.blur?.(); say();
+  const el = h("div", { id: "flash", role: "status", onclick: () => el.remove() }, h("i", { "aria-hidden": "true" }, "✓"), h("small", {}, title), big ? h("b", {}, big) : null, tiles.length ? h("div", {}, ...tiles.map(([v, l]) => h("span", {}, h("b", {}, v), l))) : null, sub ? h("p", {}, sub) : null);
+  document.body.append(el); flashTimer = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 250); }, 3200);
+}
+const flashTargets = t => flashSaved("Targets saved", `${fmt(t.calories)} kcal`, "", [[`${r1(t.protein)} g`, "protein"], [`${r1(t.carbs)} g`, "carbs"], [`${r1(t.fat)} g`, "fat"]]);
 function toast(text, undo) {
   let t = $("toast"); if (t) t.remove();
   t = h("div", { id: "toast", role: "status" }, text, undo ? h("button", { type: "button", onclick: () => { t.remove(); undo(); } }, "Undo") : null);
@@ -6218,7 +6230,7 @@ function renderSmart() {
         const nt = { ...S.targets, calories: r.target };
         const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...nt, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
         if (error) return fail("Not saved", error);
-        S.targets = nt; renderToday(); renderProgress(); say(`Calorie target set to ${fmt(r.target)}. Protein, carbs and fat stay as they were; adjust them in Targets if you like.`);
+        S.targets = nt; renderToday(); renderProgress(); flashSaved("Calorie target saved", `${fmt(r.target)} kcal`, "Protein, carbs and fat stay as they were.");
       } }, `Use ${fmt(r.target)} kcal (now ${fmt(t.calories)})`),
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, "An estimate: water weight and missed logging can swing it. It updates as you keep logging.")].filter(Boolean));
 }
@@ -6561,12 +6573,12 @@ $("menuBox").replaceChildren(
 /* ---------- Targets and TDEE ---------- */
 $("tBasis").onchange = () => {
   BASIS = $("tBasis").value; try { localStorage.setItem("brimly.basis", BASIS); } catch {}
-  db.from("profiles").upsert({ user_id: S.uid, micro_basis: BASIS }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup5.sql to sync it." : "Micronutrient and fiber targets updated."), () => {});
+  db.from("profiles").upsert({ user_id: S.uid, micro_basis: BASIS }, { onConflict: "user_id" }).then(r => r?.error ? say("Saved on this device. It didn’t sync to your account.") : flashSaved("Nutrient targets saved", "", $("tBasis").selectedOptions[0].text), () => {});
   renderToday(); renderProgress();
 };
 function setWaterGoal(v) {
   WATER_GOAL = v; WATER_SET = true; try { localStorage.setItem("brimly.water", v); } catch {}
-  db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : `Fluid goal set to ${volTxt(v * ML_OZ)} a day.`), () => {});
+  db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => r?.error ? say("Saved on this device. It didn’t sync to your account.") : flashSaved("Fluid goal saved", `${volTxt(v * ML_OZ)} a day`, "Water, coffee, tea and milk all count."), () => {});
   renderDay(); if (S.tab === "targets") { $("tWater").value = v; tWaterHint(); }
 }
 function tWaterHint() {
@@ -6584,10 +6596,7 @@ async function askFluidGoal() {
   if (v === null) return; const n = num(v); if (!(n > 0)) return say("Enter a fluid goal above 0."); setWaterGoal(met ? Math.round(n * 1000 / ML_OZ) : Math.round(n));
 }
 $("tWater").onchange = () => {
-  const v = num($("tWater").value); if (!(v > 0)) return say("Enter a fluid goal above 0."); return setWaterGoal(v);
-  WATER_GOAL = v; try { localStorage.setItem("brimly.water", v); } catch {}
-  db.from("profiles").upsert({ user_id: S.uid, water_goal: v }, { onConflict: "user_id" }).then(r => say(r?.error ? "Saved on this device. Run setup6.sql to sync it." : "Water goal saved."), () => {});
-  renderDay();
+  const v = num($("tWater").value); if (!(v > 0)) return say("Enter a fluid goal above 0."); setWaterGoal(v);
 };
 /* ---------- Nutrient targets: every goal and limit can be set by you; empty means Brimly's default ---------- */
 const NT_LIMITS = () => { const d = LIM_DEF(); return [
@@ -6638,7 +6647,7 @@ async function saveTargets(t) {
   if (!(t.calories > 0)) { say("Enter a calorie target above 0."); return false; }
   const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) { fail("Not saved", error); return false; }
-  S.targets = t; renderToday(); renderProgress(); say(`Targets saved: ${fmt(t.calories)} kcal, protein ${t.protein} g, carbs ${t.carbs} g, fat ${t.fat} g.`); return true;
+  S.targets = t; renderToday(); renderProgress(); flashTargets(t); return true;
 }
 $("tForm").onsubmit = async ev => {
   ev.preventDefault();
