@@ -985,6 +985,7 @@ html.desk .kring{display:block;position:relative;width:150px;height:150px;margin
 html.desk ::-webkit-scrollbar{width:10px;height:10px}
 html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;border:3px solid transparent;background-clip:content-box}
 @media (prefers-reduced-motion:reduce){.bar>div,.wbar i,.kring .kfill,.btn{transition:none}}
+.legend.net{gap:0 10px;flex-wrap:nowrap}.legend.net .lgb{font-size:14px;white-space:nowrap;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -1327,6 +1328,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
       <option value="m">Men 19 to 50 (recommended amounts)</option>
       <option value="f">Women 19 to 50 (recommended amounts)</option></select></label>
     <button type="button" class="btn soft" data-go="nutr">Customize each nutrient and limit ›</button>
+    <label>Show carbs as<select id="tNet"><option value="">Total carbs (like food labels)</option><option value="1">Net carbs (total minus fiber)</option></select></label>
+    <p class="mute" id="tNetHint" style="margin:-4px 0 0;font-size:13px"></p>
     <label>Daily fluid goal (fl oz from all drinks)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
     <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat and added sugars are limits to stay under.</p>
@@ -1592,7 +1595,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-96";
+const APP_VERSION = "2026.12.24-97";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2178,6 +2181,10 @@ const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntr
 function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q" && k !== "filled") t[k] = (t[k] || 0) + num(v); })); return t; }
 let BASIS = "dv"; try { BASIS = localStorage.getItem("brimly.basis") || "dv"; } catch {}
 const nutDefault = n => n[3][BASIS] ?? n[3].dv;
+// Carbs can show as net (total minus fiber): an account setting. Only what's shown changes; entries, labels and targets are stored as total carbs.
+const netOn = () => !!CT._net, carbName = () => netOn() ? "Net carbs" : "Carbs", carbShort = () => netOn() ? "Net" : "C";
+const netOf = x => Math.max(0, num(x.carbs) - num(x.micros?.fiber)), carbOf = x => netOn() ? netOf(x) : num(x.carbs), sumOf = (rows, f) => rows.reduce((a, x) => a + f(x), 0);
+const carbGoal = () => { const c = num(S.targets?.carbs); return netOn() ? Math.max(Math.round(c / 2), Math.round(c - nutTarget(NUTS[0]))) : c; }; // the goal follows: carb target minus fiber goal, never less than half
 const nutTarget = n => ctv(n[0]) ?? nutDefault(n);
 const nfmt = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
 // Saving: if the database hasn't had setup5.sql yet, save without nutrients instead of failing.
@@ -2762,11 +2769,11 @@ function renderDaySummary(target = $("dsBody")) {
   const cal = sec("Energy",
     h("div", { class: "drow", style: "align-items:baseline" }, h("span", { class: "dbig" }, fmt(Math.round(kcal))), h("span", { class: "mute" }, T.calories ? `of ${fmt(T.calories)} kcal · ${T.calories - kcal >= 0 ? `${fmt(Math.round(T.calories - kcal))} left` : `${fmt(Math.round(kcal - T.calories))} over`}` : "kcal")),
     row("Protein", `${r1(P)} / ${fmt(T.protein)} g`, [pct(P, T.protein) >= 90 ? "ok" : "low", `${pct(P, T.protein)}% · ${mE(P * 4)}% of kcal`]),
-    row("Carbs", `${r1(Cc)} / ${fmt(T.carbs)} g`, ["", `${pct(Cc, T.carbs)}% · ${mE(Cc * 4)}% of kcal`]),
+    ((v, g) => row(carbName(), `${r1(v)} / ${fmt(g)} g`, ["", `${pct(v, g)}% · ${mE(Cc * 4)}% of kcal`]))(sumOf(e, carbOf), carbGoal()),
     row("Fat", `${r1(F)} / ${fmt(T.fat)} g`, ["", `${pct(F, T.fat)}% · ${mE(F * 9)}% of kcal`]),
     row("Fiber", `${r1(num(t.fiber))} / ${fGoal} g`, [num(t.fiber) >= fGoal ? "ok" : "low", `${pct(num(t.fiber), fGoal)}%`]),
     t.sugar !== undefined ? row("Sugars", `${r1(num(t.sugar))} g`, t.added_sugar !== undefined ? [num(t.added_sugar) > lim[2][3] ? "hi" : "ok", `${r1(num(t.added_sugar))} g added · limit ${lim[2][3]}`] : null) : null,
-    row("Net carbs", `${r1(Math.max(0, Cc - num(t.fiber)))} g`));
+    netOn() ? row("Total carbs", `${r1(Cc)} g`) : row("Net carbs", `${r1(sumOf(e, netOf))} g`));
   // meals
   const meals = MEALS.map(m => ({ m, list: e.filter(x => mealOf(x) === m) })).filter(x => x.list.length);
   const mealSec = meals.length ? sec("Meals", ...meals.map(({ m, list }) => { const k = list.reduce((a, x) => a + num(x.calories), 0), p = list.reduce((a, x) => a + num(x.protein), 0);
@@ -2890,7 +2897,7 @@ function weekBalance(maint) {
 }
 function buildReview() {
   const e = S.entries, T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
-  const kcal = sum("calories"), P = sum("protein"), Cb = sum("carbs"), F = sum("fat");
+  const kcal = sum("calories"), P = sum("protein"), Cb = sumOf(e, carbOf), F = sum("fat");
   const t = addMicros([...e, ...suppRows()]), lim = LIM(), fx = fluidStats(), g = goalMath(kcal), na = sodiumCtx(t);
   const fibT = nutTarget(NUTS[0]), fib = num(t.fiber), fl = fatFloor(), ok = gl => Math.max(20, gl * 0.15);
   const drinks = e.filter(isDrink), ex = drinks.filter(x => drinkGrade(x.name)[0] === 3).length, lowD = drinks.filter(x => drinkGrade(x.name)[0] === 1).length;
@@ -2927,7 +2934,7 @@ function buildReview() {
     return ["a", d > 0 ? "Trending up" : "Trending down"]; })();
   const goal = { label: goalLabel(g.rate), bal: g.bal, maint: g.maint, measured: g.measured, dayChip, wk, wkChip, scale: g.st.ready ? g.st.perWeek : null };
   // --- macros table: [label, value, target text, chip]
-  const pc = num(T.protein), cc = num(T.carbs), fc = num(T.fat), kc = num(T.calories);
+  const pc = num(T.protein), cc = carbGoal(), fc = num(T.fat), kc = num(T.calories);
   const macros = [];
   // One rating scale everywhere: Great (on the mark), Good (almost there), Fair, Low. An optional short note explains it.
   const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
@@ -2935,7 +2942,7 @@ function buildReview() {
   const rk = kc ? kcal / kc : 1, inR = hitCal(kcal, kc) ? 3 : Math.min(2, GR.rate.kcal.filter(([a, b]) => rk >= a - 1e-6 && rk <= b + 1e-6).length);
   macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - inR, inR < 3 ? (kcal > kc ? "over target" : "under target") : under ? `${fmt(under)} under, extra progress` : "")]);
   if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, pTop ? ["g", "Excellent", `${Math.round(pShare * 100)}% of your calories`] : RT(up(P / pc, ...GR.rate.protein), `${Math.round(pShare * 100)}% of your calories`)]);
-  if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
+  if (cc) { const o = Cb - cc, k = ok(cc); macros.push([carbName(), `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
   if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.75 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
   if (fibT) macros.push(["Fiber", `${nfmt(fib)} g`, `${fibT} g`, RT(up(fib / fibT, ...GR.rate.fiber))]);
   if (t.added_sugar !== undefined) { const v = num(t.added_sugar), L = lim[2][3]; macros.push(["Added sugar", `${nfmt(v)} g`, `under ${L} g`, RT(cap(v, L), v > L ? "over the limit" : "")]); }
@@ -4953,11 +4960,11 @@ function renderToday() {
   $("kcalLeft").textContent = left >= 0 ? `${fmt(left)} left` : `${fmt(-left)} over`;
   const mk = p * 4 + c * 4 + f * 9, scale = mk > 0 ? Math.min(1, cal / t.calories) * 100 / mk : 0;
   $("segP").style.width = p * 4 * scale + "%"; $("segC").style.width = c * 4 * scale + "%"; $("segF").style.width = f * 9 * scale + "%";
-  $("tMac").replaceChildren(...[["Protein", p, t.protein, "mp", "protein"], ["Carbs", c, t.carbs, "mc", "carbs"], ["Fat", f, t.fat, "mf", "fat"]].map(([l, v, tg, k, mx]) => {
+  $("tMac").replaceChildren(...[["Protein", p, t.protein, "mp", "protein"], [carbName(), sumOf(e, carbOf), carbGoal(), "mc", "carbs"], ["Fat", f, t.fat, "mf", "fat"]].map(([l, v, tg, k, mx]) => {
     const r = nutRow(l, v, tg, "g", false); r.classList.add(k, "mxtap");
     if (tg > 0 && v > tg) r.querySelector(".nv").append(" ✓"); r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", `${l} breakdown`);
     r.onclick = () => openMacro(mx); r.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openMacro(mx); } }; return r; }));
-  $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `Carbs ${fmt(c)} g`; $("lgF").textContent = `Fat ${fmt(f)} g`;
+  $("lgP").textContent = `Protein ${fmt(p)} g`; $("lgC").textContent = `${carbName()} ${fmt(sumOf(e, carbOf))} g`; $("lgF").textContent = `Fat ${fmt(f)} g`; $("lgC").closest(".legend").classList.toggle("net", netOn());
   renderAdding(); renderNutrients(); renderFluids(); renderTips(); renderCoach(); renderWeekBanner(); renderRevPrompt(); renderBrimCard(); renderWeigh(); renderSupNow(); checkGoals();
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
@@ -4975,7 +4982,7 @@ function renderToday() {
           onclick: () => { open ? S.open.delete(m) : S.open.add(m); renderToday(); } },
           h("span", { class: "mname" }, mealTxt(m), ic(ICON.down)),
           h("span", { class: "msum" }, `${fmt(k)} kcal · ${rows.length}${document.documentElement.classList.contains("desk") || open ? ` ${rows.length === 1 ? "item" : "items"}` : ""}`),
-          h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", "C", sum(rows, "carbs")), mac("var(--leaf)", "F", sum(rows, "fat")),
+          h("span", { class: "mmac" }, mac("var(--peach)", "P", sum(rows, "protein")), mac("var(--lemon)", carbShort(), sumOf(rows, carbOf)), mac("var(--leaf)", "F", sum(rows, "fat")),
             rows.some(x => x.micros?.fiber !== undefined) ? mac("var(--water)", "Fiber", Math.round(rows.reduce((a, x) => a + num(x.micros?.fiber), 0) * 10) / 10) : null))
       : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, mealTxt(m)), h("span", { class: "msum" }, "Nothing yet"));
     const head = h("div", { class: "mhead" }, left, h("div", { class: "acts" },
@@ -5164,8 +5171,8 @@ function macroNote(k, tot, goal) {
   return "";
 }
 function renderMacro() {
-  const k = MX, e = S.entries, name = { protein: "Protein", carbs: "Carbs", fat: "Fat" }[k], color = { protein: "var(--peach)", carbs: "var(--lemon)", fat: "var(--leaf)" }[k];
-  const tot = e.reduce((a, x) => a + num(x[k]), 0), goal = num(S.targets[k]), pct = goal ? Math.min(100, tot / goal * 100) : 0;
+  const k = MX, e = S.entries, name = { protein: "Protein", carbs: carbName(), fat: "Fat" }[k], val = x => k === "carbs" ? carbOf(x) : num(x[k]), color = { protein: "var(--peach)", carbs: "var(--lemon)", fat: "var(--leaf)" }[k];
+  const tot = e.reduce((a, x) => a + num(x[k]), 0), shown = sumOf(e, val), goal = k === "carbs" ? carbGoal() : num(S.targets[k]), pct = goal ? Math.min(100, shown / goal * 100) : 0;
   $("mxTitle").textContent = name;
   const row = (label, g, c, sub, est) => h("div", { class: `mxrow${sub ? " sub" : ""}` }, h("em", { style: `background:${c}` }), h("span", {}, label, est ? h("span", { class: "rtag" }, "AI est.") : null), h("b", {}, `${nfmt(g)} g`), h("small", {}, tot ? `${Math.round(g / tot * 100)}%` : ""));
   const estUsed = keys => e.some(x => (x.micros?.est || []).some(z => keys.includes(z)));
@@ -5206,7 +5213,7 @@ function renderMacro() {
         row("Fiber", S0("fiber"), "var(--water)", false, estUsed(["fiber"])), row("Sugars", S0("sugar"), sugC, false, estUsed(["sugar"])),
         row("of which added sugars", S0("added_sugar"), sugC, true, estUsed(["added_sugar"])), row("Starch and other", starch, color),
         unknown > 0 ? row("Not broken down yet", unknown, "var(--track)") : null,
-        h("div", { class: "mxnet" }, h("span", {}, "Net carbs (carbs minus fiber)"), h("b", {}, `${nfmt(Math.max(0, tot - S0("fiber")))} g`)));
+        h("div", { class: "mxnet" }, h("span", {}, netOn() ? "Total carbs" : "Net carbs (carbs minus fiber)"), h("b", {}, `${nfmt(netOn() ? tot : sumOf(e, netOf))} g`)));
     } else {
       const other = Math.max(0, known - S0("sat_fat") - S0("mufa") - S0("pufa") - S0("trans"));
       parts.push(h("div", { class: "nhead" }, "What your fat is"),
@@ -5218,15 +5225,15 @@ function renderMacro() {
     const missing = e.filter(x => !MX_NEEDS[k].every(z => x.micros?.[z] !== undefined));
     if (missing.length) parts.push(h("p", { class: "mute", style: "margin:0;font-size:13px" }, fillNote(missing.length)));
   }
-  const top = [...e].filter(x => num(x[k]) > 0).sort((a, b) => num(b[k]) - num(a[k])).slice(0, 6);
+  const top = [...e].filter(x => val(x) > 0).sort((a, b) => val(b) - val(a)).slice(0, 6);
   $("mxBody").replaceChildren(...[
-    h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(tot)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
+    h("div", {}, h("div", { class: "xbig", style: "font:650 40px/1 Outfit,sans-serif;letter-spacing:-.02em" }, `${nfmt(shown)} g`, h("small", { class: "mute", style: "font-size:16px;font-weight:500;letter-spacing:0" }, goal ? ` of ${fmt(goal)} g` : "")),
       h("div", { class: "fbar", style: "margin-top:10px" }, h("i", { style: `width:${pct}%;background:${color}` })),
-      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : Math.round(tot) >= Math.round(goal) ? "Target reached today." : k === "protein" && hitUp(tot, goal) ? `Almost there: ${nfmt(goal - tot)} g to go.` : `${nfmt(goal - tot)} g to go.`),
-      macroNote(k, tot, goal) ? h("p", { class: "mxnote" }, macroNote(k, tot, goal)) : null),
+      h("p", { class: "mute", style: "margin:6px 0 0" }, !goal ? "" : Math.round(shown) >= Math.round(goal) ? "Target reached today." : k === "protein" && hitUp(shown, goal) ? `Almost there: ${nfmt(goal - shown)} g to go.` : `${nfmt(goal - shown)} g to go.`),
+      macroNote(k, shown, goal) ? h("p", { class: "mxnote" }, macroNote(k, shown, goal)) : null),
     ...parts,
     ...tipsFor(k).slice(0, k === "carbs" ? 3 : 2).concat(k === "carbs" ? tipsFor("fiber").slice(0, 1) : []).map(([, t]) => h("div", { class: "tipmini" }, h("span", {}, "💡"), h("p", {}, t))),
-    top.length ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(x => h("div", { class: "frow" }, h("span", {}, splitEntry(x.name).name), h("b", {}, `${nfmt(num(x[k]))} g · ${Math.round(num(x[k]) / tot * 100)}%`)))) : h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet today."),
+    top.length ? h("div", { class: "stack", style: "gap:6px" }, h("div", { class: "nhead" }, "Top sources today"), ...top.map(x => h("div", { class: "frow" }, h("span", {}, splitEntry(x.name).name), h("b", {}, `${nfmt(val(x))} g · ${Math.round(val(x) / shown * 100)}%`)))) : h("p", { class: "mute", style: "margin:0" }, "Nothing logged yet today."),
   ].filter(Boolean));
 }
 // Automatic: items without nutrient data get USDA's measured values for the matching plain food (scaled to the amount eaten),
@@ -5478,7 +5485,7 @@ function entryRow(x) {
     h("button", { type: "button", class: "emain", onclick: () => editEntry(x), "aria-label": `Edit ${x.name}` },
       h("div", { class: "nm" }, name),
       sub ? h("div", { class: "sub" }, sub) : null,
-      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", "C", x.carbs), mac("var(--leaf)", "F", x.fat), x.micros?.fiber === undefined && num(x.calories) > 0 && !x.micros?.filled ? h("span", { class: "mute" }, h("i", { style: "background:var(--water)" }), "Fiber …") : x.micros?.fiber !== undefined ? mac("var(--water)", "Fiber", x.micros.fiber) : null),
+      h("div", { class: "mac" }, mac("var(--peach)", "P", x.protein), mac("var(--lemon)", carbShort(), carbOf(x)), mac("var(--leaf)", "F", x.fat), x.micros?.fiber === undefined && num(x.calories) > 0 && !x.micros?.filled ? h("span", { class: "mute" }, h("i", { style: "background:var(--water)" }), "Fiber …") : x.micros?.fiber !== undefined ? mac("var(--water)", "Fiber", x.micros.fiber) : null),
       h("div", { class: "cal" }, fmt(num(x.calories)), h("small", {}, "kcal"))),
     h("button", { type: "button", class: "del", title: "Remove", "aria-label": `Remove ${name}`, onclick: () => quickDelete(x) }, ic('<path d="M5 12h14"/>')));
 }
@@ -5989,7 +5996,7 @@ function renderJourney() {
   const ws = [...(S.allWeights || S.weights)].sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1);
   if (!rows.length) { $("jvSub").textContent = ""; return $("jvBody").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Log for a few days and your journey shows up here.")); }
   const by = {};
-  rows.forEach(r => { const o = by[r.eaten_on] ||= { cal: 0, p: 0, c: 0, f: 0, fib: 0, fibN: 0 }; o.cal += num(r.calories); o.p += num(r.protein); o.c += num(r.carbs); o.f += num(r.fat); if (r.fiber != null) { o.fib += num(r.fiber); o.fibN++; } });
+  rows.forEach(r => { const o = by[r.eaten_on] ||= { cal: 0, p: 0, c: 0, f: 0, fib: 0, fibN: 0 }; o.cal += num(r.calories); o.p += num(r.protein); o.c += carbOf({ carbs: r.carbs, micros: { fiber: r.fiber } }); o.f += num(r.fat); if (r.fiber != null) { o.fib += num(r.fiber); o.fibN++; } });
   const days = Object.keys(by).filter(d => by[d].cal > 0).sort(), first = days[0], span = daysBetween(first, today) + 1, done = days.filter(d => d !== today);
   const avg = k => done.length ? done.reduce((a, d) => a + by[d][k], 0) / done.length : 0;
   // streaks
@@ -6010,7 +6017,7 @@ function renderJourney() {
   const fibDays = done.filter(d => by[d].fibN > 0);
   const avgs = sec("Average per logged day",
     row("Calories", `${fmt(Math.round(avg("cal")))} kcal`, `target ${fmt(t.calories)}`), row("Protein", `${r1(avg("p"))} g`, `target ${fmt(t.protein)} g`),
-    row("Carbs", `${r1(avg("c"))} g`, `target ${fmt(t.carbs)} g`), row("Fat", `${r1(avg("f"))} g`, `target ${fmt(t.fat)} g`),
+    row(carbName(), `${r1(avg("c"))} g`, `target ${fmt(carbGoal())} g`), row("Fat", `${r1(avg("f"))} g`, `target ${fmt(t.fat)} g`),
     fibDays.length ? row("Fiber", `${r1(fibDays.reduce((a, d) => a + by[d].fib, 0) / fibDays.length)} g`, `goal ${nutTarget(NUTS[0])} g`) : null);
   // weight over the whole journey
   let wsec = null;
@@ -6296,7 +6303,7 @@ function renderProgress() {
   renderWeek();
   const t = S.targets, today = todayStr(), n = mode;
   const by = {};
-  S.recent.forEach(r => { const o = by[r.eaten_on] || (by[r.eaten_on] = { cal: 0, p: 0, c: 0, f: 0 }); o.cal += num(r.calories); o.p += num(r.protein); o.c += num(r.carbs); o.f += num(r.fat); });
+  S.recent.forEach(r => { const o = by[r.eaten_on] || (by[r.eaten_on] = { cal: 0, p: 0, c: 0, f: 0 }); o.cal += num(r.calories); o.p += num(r.protein); o.c += carbOf(r); o.f += num(r.fat); });
   const days = Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1)));
   renderProgressNutrients(days);
   const st = days.map(d => d === today ? "today" : dayStatus(by[d]?.cal, t.calories));
@@ -6335,7 +6342,7 @@ function renderProgress() {
     return h("div", {}, h("div", { class: "row", style: "justify-content:space-between;font-size:14px;margin-bottom:4px" }, h("b", {}, label), h("span", { class: "mute" }, logged.length ? `${fmt(v)} g of ${fmt(tgt)} g` : "—")),
       h("div", { class: "mbar" }, h("div", { style: `width:${pct}%;background:${color}` })));
   };
-  $("macroRows").replaceChildren(row("Protein", "p", t.protein, "var(--peach)"), row("Carbs", "c", t.carbs, "var(--lemon)"), row("Fat", "f", t.fat, "var(--leaf)"));
+  $("macroRows").replaceChildren(row("Protein", "p", t.protein, "var(--peach)"), row(carbName(), "c", carbGoal(), "var(--lemon)"), row("Fat", "f", t.fat, "var(--leaf)"));
   const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && hitUp(by[d].p, t.protein)));
   $("hitTxt").textContent = `Protein was on target on ${hit.filter(Boolean).length} of the last 7 days`;
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
@@ -6589,6 +6596,12 @@ $("menuBox").replaceChildren(
     h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Gym workouts, outdoor activities and training insights. Turning it off only hides them; your plan and history are kept.")));
 
 /* ---------- Targets and TDEE ---------- */
+const tNetHint = () => { $("tNet").value = netOn() ? "1" : ""; $("tNetHint").textContent = netOn() ? `Your goal shows as ${fmt(carbGoal())} g net, to match. Your carb target above and the food editor stay in total carbs. Sugar alcohols and allulose aren’t subtracted, so a package may show a lower net number.` : "Net carbs are mostly used on keto and low-carb diets. If you manage blood sugar, ask your care team which one to follow."; };
+$("tNet").onchange = () => {
+  CT = { ...CT }; if ($("tNet").value) CT._net = 1; else delete CT._net; try { localStorage.setItem("brimly.ct", JSON.stringify(CT)); } catch {}
+  tNetHint(); renderToday();
+  db.from("profiles").upsert({ user_id: S.uid, custom_targets: CT }, { onConflict: "user_id" }).then(r => r?.error ? say("Saved on this device. It didn’t sync to your account.") : flashSaved("Carbs now show as", netOn() ? "Net carbs" : "Total carbs", `Your goal shows as ${fmt(carbGoal())} g.`), () => {});
+};
 $("tBasis").onchange = () => {
   BASIS = $("tBasis").value; try { localStorage.setItem("brimly.basis", BASIS); } catch {}
   db.from("profiles").upsert({ user_id: S.uid, micro_basis: BASIS }, { onConflict: "user_id" }).then(r => r?.error ? say("Saved on this device. It didn’t sync to your account.") : flashSaved("Nutrient targets saved", "", $("tBasis").selectedOptions[0].text), () => {});
@@ -6660,7 +6673,7 @@ function renderNutrScreen() {
     grp("Daily limits", "Brimly flags these when you go over.", NT_LIMITS().map(r => ntRow(...r))),
     h("button", { type: "button", class: "btn alt", onclick: () => { if (!Object.keys(CT).some(k => k[0] !== "_")) return sayInline("Everything is already on the defaults."); CT = Object.fromEntries(Object.entries(CT).filter(([k]) => k[0] === "_")); saveCT("Every target", "the defaults"); renderNutrScreen(); } }, "Reset all to defaults"));
 }
-function fillTargets() { $("tBasis").value = BASIS; $("tWater").value = fluidGoal(); tWaterHint(); $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
+function fillTargets() { tNetHint(); $("tBasis").value = BASIS; $("tWater").value = fluidGoal(); tWaterHint(); $("tCal").value = S.targets.calories; $("tP").value = S.targets.protein; $("tC").value = S.targets.carbs; $("tF").value = S.targets.fat; $("xOut").hidden = true; fillTdee(); }
 async function saveTargets(t) {
   if (!(t.calories > 0)) { say("Enter a calorie target above 0."); return false; }
   const { error } = await db.from("profiles").upsert({ user_id: S.uid, ...t, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
