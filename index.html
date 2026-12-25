@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brimly">
 <meta property="og:title" content="Brimly">
-<meta property="og:description" content="Food, hydration and activity, all in one calm place.">
+<meta property="og:description" content="Food, hydration and supplements, all in one calm place.">
 <meta property="og:url" content="https://brimly.fit/">
-<meta property="og:image" content="https://brimly.fit/og.jpg?v=4">
+<meta property="og:image" content="https://brimly.fit/og.jpg?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://brimly.fit/og.jpg?v=4">
+<meta name="twitter:image" content="https://brimly.fit/og.jpg?v=5">
 <script>
 // Theme: picked by hand, or by the calendar (October Halloween, December Christmas or Snowy, January-February Snowy, June-August Beach).
 function brimlyTheme() {
@@ -25,7 +25,7 @@ function brimlyTheme() {
   return { mode, light, dark, snow: p.snow !== false, theme: dark ? "midnight" : light };
 }
 document.documentElement.dataset.theme = brimlyTheme().theme;
-// Activity (called lift in the code and database) is in beta: off unless turned on in Menu (saved per device).
+// Activity (called lift in the code and database) comes after the first release: off unless turned on in Menu (the owner's switch, saved per device).
 function liftOn() { try { return localStorage.getItem("brimly.lift") === "on"; } catch (e) { return false; } }
 document.documentElement.classList.toggle("nolift", !liftOn());
 // Layout: Auto uses the desktop layout on wide screens (laptops, desktops); phones always get the app layout.
@@ -39,7 +39,7 @@ function brimlyZoom(desk) {
 brimlyZoom(brimlyLayout().desk);
 </script>
 <title>Brimly</title>
-<meta name="description" content="Brimly: food, macros, hydration and activity in one place.">
+<meta name="description" content="Brimly: food, macros, hydration and supplements in one place.">
 <link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
@@ -561,6 +561,10 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+.fold>.row:first-child{justify-content:space-between;align-items:center!important;gap:10px;margin:-18px -20px;padding:18px 20px;cursor:pointer}.fold>.row:first-child .mute{flex:1;min-width:0;text-align:right;font-size:13px;white-space:nowrap}
+.fold>.row:first-child::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-135deg);margin:6px 3px 0 2px;transition:transform .2s}
+.fold.shut>.row:first-child::after{transform:rotate(45deg);margin-top:-4px}.fold.shut>:not(:first-child){display:none!important}
+.hows summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--link);min-height:28px}.hows p{padding-top:6px}
 .seg.seg4 button{font-size:14px;padding:0 6px}
 #s-progress[data-pv=day] .pv-range,#s-progress[data-pv=day] .pv-more,#s-progress[data-pv=day] .streak{display:none}
 #s-progress[data-pv=all] .pv-range{display:none}
@@ -572,10 +576,6 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nainfo{margin:6px 0 0;font-size:13px;color:var(--mute);background:var(--tint);border-radius:10px;padding:8px 10px}
 .nrow.naok .nb i{background:var(--lemon)}
 .mxnote{margin:6px 0 0;font-size:14px}
-.mtodayh{display:flex;align-items:center;gap:8px;width:100%;background:none;padding:2px 0;height:auto;color:var(--ink);font-size:14px;text-align:left}
-.mtodayh .mute{flex:1;font-size:13px;text-align:right}
-.mtodayh svg{transition:transform .15s;flex:none;color:var(--mute)}
-.mtodayh[aria-expanded=false] svg{transform:rotate(-90deg)}
 /* Phones: compact meal cards and fluids, to fit more of the day on screen */
 html:not(.desk) #meals{gap:8px!important}
 html:not(.desk) .mcard{border-radius:16px;padding:0 12px}
@@ -1028,7 +1028,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <section id="authView" class="screen auth">
   <div class="hero">
     <h1 class="logoh" aria-label="Brimly"><svg aria-hidden="true"><use href="#logo"/></svg></h1>
-    <p>Food, hydration and lifting, all in one calm place.</p>
+    <p>Food, hydration and supplements, all in one calm place.</p>
   </div>
   <form id="auth" class="card" aria-label="Sign in">
     <div id="invHead" hidden><h2 style="font-size:20px;margin:0">You’re invited</h2><p class="mute" style="margin:4px 0 0">Create your own private Brimly account. Use your real email: it’s your login, and later how you reset your password. Brimly is for adults, 18 and over.</p></div>
@@ -1090,9 +1090,6 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section id="brimCard" class="brimcard" aria-label="Brimlet" hidden></section>
   <section id="supNow" class="brimcard" aria-label="Supplement reminder" hidden></section>
   <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
-  <button type="button" class="mtodayh" id="mChipsToggle" aria-expanded="true" aria-controls="mealChips"><b>Meals today</b><span class="mute" id="mChipsHint">Choose which meals to show</span>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
   <div id="meals" class="stack" style="gap:14px"></div>
   </div>
   <div class="tcol tright">
@@ -1191,33 +1188,33 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Other days</div></div>
     <div id="dayGrid" class="dgrid" role="list"></div>
     <p class="mute" id="underTxt" style="margin:0;color:var(--link);font-weight:600" hidden></p>
-    <p class="mute" style="margin:0">On track is <span id="calRange">90%</span> to 105% of your calorie target, and Close is within 30% either way. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
+    <details class="hows"><summary>How days are counted</summary><p class="mute" style="margin:0">On track is <span id="calRange">90%</span> to 105% of your calorie target, and Close is within 30% either way. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p></details>
   </section>
   <section class="card pv-range" aria-label="Calories by day">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Calories by day</h2><span class="mute" id="calAvg"></span></div>
     <div id="calChart"></div>
   </section>
-  <section class="card pv-range" aria-label="Average macros">
-    <h2 style="font-size:19px">Average per logged day</h2>
+  <section class="card pv-range fold" data-fold="avg" aria-label="Average macros">
+    <div class="row"><h2 style="font-size:19px">Average per logged day</h2><span class="mute" id="avSub"></span></div>
     <div id="macroRows" class="stack" style="gap:12px"></div>
     <div><div class="mute" id="hitTxt" style="margin-bottom:6px"></div><div class="dots" id="dots" role="img" aria-label="Protein target by day"></div></div>
     <div><div class="mute" id="fibHitTxt" style="margin-bottom:6px"></div><div class="dots fibdots" id="fibDots" role="img" aria-label="Fiber goal by day"></div></div>
   </section>
-  <section class="card pv-range" aria-label="Micronutrients">
+  <section class="card pv-range fold" data-fold="micro" aria-label="Micronutrients">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Micronutrients</h2><span class="mute" id="pnCov"></span></div>
     <div id="pnRows" class="stack" style="gap:12px"></div>
   </section>
-  <section class="card pv-range" aria-label="Fruit and vegetables">
+  <section class="card pv-range fold" data-fold="fv" aria-label="Fruit and vegetables">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Fruit and veggies</h2><span class="mute" id="fvAvg"></span></div>
     <div id="fvBody" class="stack" style="gap:10px"></div>
   </section>
-  <section class="card pv-more" aria-label="Smart calorie target">
-    <h2 style="font-size:19px">Smart calorie target</h2>
+  <section class="card pv-more fold" data-fold="smart" aria-label="Smart calorie target">
+    <div class="row"><h2 style="font-size:19px">Smart calorie target</h2><span class="mute" id="stSub"></span></div>
     <p class="mute" style="margin:0">Compares what you ate with how your weight actually moved, to estimate what you really burn.</p>
     <label>My goal<select id="stGoal"><option value="-1">Lose 1 lb a week</option><option value="-0.75">Lose ¾ lb a week</option><option value="-0.5">Lose ½ lb a week</option><option value="-0.25">Lose ¼ lb a week</option><option value="0">Maintain</option><option value="0.25">Gain ¼ lb a week</option><option value="0.5">Gain ½ lb a week</option></select></label>
     <div id="stBody" class="stack" style="gap:10px"></div>
   </section>
-  <section class="card pv-more" aria-label="Training">
+  <section class="card pv-more fold" data-fold="train" aria-label="Training">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Training</h2><span class="mute" id="trSub"></span></div>
     <div id="trBody"></div>
   </section>
@@ -1313,7 +1310,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <button type="button" class="btn" id="hlRun">Check again</button>
   <section class="card" id="libCard" aria-label="Food library">
     <h2 style="font-size:19px">Food library</h2>
-    <p class="mute" style="margin:0">Your own copy of USDA’s plain foods (about 13,000, with all vitamins and minerals), kept in your Supabase. Search reads it instantly, and nutrients are filled from it. One-time setup: run setup10.sql and setup11.sql. It then builds and updates itself; Build here does it right away.</p>
+    <p class="mute" style="margin:0">Your own copy of USDA’s plain foods (about 13,000, with all vitamins and minerals), kept in your Supabase. Search reads it instantly, and nutrients are filled from it. One-time setup: run brimly-setup.sql. It then builds and updates itself; Build here does it right away.</p>
     <div id="libStat" class="mute" style="font-size:14px"></div>
     <div class="fbar" id="libBarWrap" hidden><i id="libBar" style="width:0%"></i></div>
     <button type="button" class="btn soft" id="libGo">Build food library</button>
@@ -1346,6 +1343,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <label>Daily fluid goal (fl oz from all drinks)<input id="tWater" type="number" min="1" step="any" inputmode="decimal"></label>
     <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat and added sugars are limits to stay under.</p>
+  </section>
+  <section class="card" aria-label="Meals on My Day"><h2 style="font-size:19px">Meals on My Day</h2>
+    <p class="mute" style="margin:0">Tap to show or hide a meal. One with food in it always shows.</p>
+    <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
   </section>
   <details class="card barcard" id="xBox">
     <summary><span class="ntop"><b>Calculate my targets</b><span class="msum">Based on your body, daily movement and training</span></span><span class="nchev" aria-hidden="true"></span></summary>
@@ -1389,7 +1390,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <!-- BACKUP -->
 <section id="s-clear" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Clear logged data</h1></div>
-  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and activity plan stay.</p>
+  <p class="mute" style="margin:0">For a fresh start: remove what you logged over a period. Your foods, recipes, saved meals, favorites, targets and plans stay.</p>
   <section class="card">
     <b>How far back</b>
     <div class="clrange" role="group" aria-label="How far back" id="clRange">
@@ -1605,7 +1606,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.25-99";
+const APP_VERSION = "2026.12.25-100";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2198,14 +2199,14 @@ const netOf = x => Math.max(0, num(x.carbs) - num(x.micros?.fiber)), carbOf = x 
 const carbGoal = () => { const c = num(S.targets?.carbs); return netOn() ? Math.max(Math.round(c / 2), Math.round(c - nutTarget(NUTS[0]))) : c; }; // the goal follows: carb target minus fiber goal, never less than half
 const nutTarget = n => ctv(n[0]) ?? nutDefault(n);
 const nfmt = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
-// Saving: if the database hasn't had setup5.sql yet, save without nutrients instead of failing.
+// Saving: if the database hasn't had brimly-setup.sql yet, save without nutrients instead of failing.
 const strip = x => Array.isArray(x) ? x.map(strip) : (({ micros, ...r }) => r)(x);
 let warnedMicro = false;
 async function tryMicro(make, rows) {
   let r = await make(rows);
   if (r.error && /micros/i.test(r.error.message || "")) {
     r = await make(strip(rows));
-    if (!r.error && !warnedMicro) { warnedMicro = true; setTimeout(() => say("Saved, but without micronutrients. Run setup5.sql in Supabase to keep them."), 50); }
+    if (!r.error && !warnedMicro) { warnedMicro = true; setTimeout(() => say("Saved, but without micronutrients. Run brimly-setup.sql in Supabase to keep them."), 50); }
   }
   return r;
 }
@@ -3391,7 +3392,6 @@ async function obFinish() {
   }
   if (bad) fail("Couldn’t save every supplement", bad);
   const list = () => { if (!a.supps || !S.supps.length) return false; renderSupps(); openSheet("supSheet"); say(picks.length ? `${picks.length} added. Check them off as you take them; the pill at the top opens this list.` : "Here’s your checklist. The pill at the top opens it."); return true; };
-  if (!again) setLift(true, true); // Activity asks its own questions the first time it’s opened
   show("today"); if (onbNew() && !again) return startTour(() => { if (!list()) say("You’re set. Start by adding something you ate today."); }); if (!list()) flashTargets(t);
 }
 /* ---------- Show me around: five highlights on My Day, then one each for My Foods, Insights and Menu with their tab lit up, then the tabs themselves (under 40 seconds) ----------
@@ -3472,7 +3472,7 @@ $("wEvery").onchange = () => {
   renderWeigh(); const msg = CT._weigh ? `Brimly will remind you ${WEIGH_OPTS.find(x => x[0] === CT._weigh)[1].toLowerCase()}.` : "Weigh-in reminders are off.";
   db.from("profiles").upsert({ user_id: S.uid, custom_targets: CT }, { onConflict: "user_id" }).then(r => sayInline(r?.error ? "Saved on this device." : msg), () => sayInline("Saved on this device; it will sync when you’re online."));
 };
-/* ---------- day row: water and note (setup6.sql) ---------- */
+/* ---------- day row: water and note (brimly-setup.sql) ---------- */
 let WATER_GOAL = 64, WATER_SET = false; try { WATER_GOAL = num(localStorage.getItem("brimly.water")) || 64; WATER_SET = num(localStorage.getItem("brimly.water")) > 0; } catch {}
 // Personal fluid goal (drinks): about ½ oz per pound of body weight, which lands on the US guideline
 // (about 3 L of drinks for an average man, 2.2 L for a woman) and scales with size. Your own number wins once you set one.
@@ -3486,7 +3486,7 @@ function fluidSuggest() {
 }
 const fluidGoal = () => WATER_SET ? WATER_GOAL : fluidSuggest()?.oz || WATER_GOAL;
 let warned6 = false;
-const need6 = err => { if (!warned6 && err && /days|saved_meals|water_goal|schema cache|does not exist/i.test(err.message || "")) { warned6 = true; say("Water, notes and saved meals need setup6.sql. Run it in Supabase to keep them."); return true; } return false; };
+const need6 = err => { if (!warned6 && err && /days|saved_meals|water_goal|schema cache|does not exist/i.test(err.message || "")) { warned6 = true; say("Water, notes and saved meals need brimly-setup.sql. Run it in Supabase to keep them."); return true; } return false; };
 // Every change of day goes through here. The old day's row is dropped at once, so nothing can be read from it, or saved to it, under the new date.
 const goDay = d => { S.day = d; S.dayRow = null; S.entDay = null; return S.dayLoad = Promise.all([loadEntries(), loadDay()]); };
 const dayReady = async () => { if (S.entDay !== S.day || !S.dayRow) await (S.dayLoad || Promise.all([loadEntries(), loadDay()])); return S.entDay === S.day && !!S.dayRow; };
@@ -3501,7 +3501,7 @@ const dayTimer = {}; // one pending save per day, so moving to another day never
 function saveDay() {
   if (!S.dayRow) return; const day = S.day; clearTimeout(dayTimer[day]);
   const row = { user_id: S.uid, day, water_oz: num(S.dayRow.water_oz), note: S.dayRow.note || null, updated_at: new Date().toISOString() };
-  if (S.suppReady) row.supps = S.dayRow.supps || []; // column from setup12.sql
+  if (S.suppReady) row.supps = S.dayRow.supps || []; // column from brimly-setup.sql
   if (S.dayRow.review) row.review = S.dayRow.review; // column from Brimly setup section 15
   dayTimer[day] = setTimeout(async () => { const { error } = await write({ t: "days", op: "upsert", row, conflict: "user_id,day" }); if (error && !need6(error)) fail("Not saved", error); }, 500);
 }
@@ -3607,8 +3607,8 @@ async function runHealth() {
     row(true, `Food search function ${data.version}`, "Deployed and answering."),
     row(data.usda, "USDA food database", data.usda ? "Key found." : "USDA_API_KEY is missing."),
     row(data.ai, "AI estimates and meal sentences", data.ai ? "Key found." : extra.some(n => /anthropic|claude/i.test(n)) ? `A secret named ${extra.filter(n => /anthropic|claude/i.test(n)).join(", ")} exists, but it must be named exactly ANTHROPIC_API_KEY.` : "ANTHROPIC_API_KEY is missing. Add it in Edge Functions → Secrets, in this same project, then redeploy food-search."),
-    row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? `Run setup8.sql in the SQL Editor.${data.membersWhy ? " Database said: " + data.membersWhy : ""}` : "Redeploy food-search with the latest code."),
-    row(data.library > 1000, "Food library", data.library == null ? "Run setup10.sql, then build it below." : data.library > 1000 ? `${fmt(data.library)} foods. Search and nutrients use it.` : "Not built yet. Build it below for instant search and complete nutrients."),
+    row(data.members, "Invites and members", data.members ? "Set up." : data.admin ? `Run brimly-setup.sql in the SQL Editor.${data.membersWhy ? " Database said: " + data.membersWhy : ""}` : "Redeploy food-search with the latest code."),
+    row(data.library > 1000, "Food library", data.library == null ? "Run brimly-setup.sql, then build it below." : data.library > 1000 ? `${fmt(data.library)} foods. Search and nutrients use it.` : "Not built yet. Build it below for instant search and complete nutrients."),
     row(data.fatsecret && data.fsTest?.search !== false, "fatsecret restaurants and brands", !data.fatsecret ? "FATSECRET_KEY and FATSECRET_SECRET not set yet."
       : !data.fsTest ? "Keys found. Deploy the latest food-search.ts to test them."
       : !data.fsTest.search ? `Keys found, but fatsecret said no (${data.fsTest.searchWhy}). Code 8 or 9 usually means FATSECRET_SECRET is the Client Secret instead of the Consumer Secret.`
@@ -3620,11 +3620,11 @@ $("hlRun").onclick = runHealth;
 let LIB_RUN = false;
 async function libStatusShow() {
   const d = await inv("lib_status");
-  if (d.error === "setup" || d.setup === false) { $("libStat").textContent = "Run setup10.sql in the Supabase SQL Editor first, and deploy the latest food-search.ts."; $("libGo").disabled = true; return d; }
+  if (d.error === "setup" || d.setup === false) { $("libStat").textContent = "Run brimly-setup.sql in the Supabase SQL Editor first, and deploy the latest food-search.ts."; $("libGo").disabled = true; return d; }
   if (d.error) { $("libStat").textContent = d.error; return d; }
   $("libGo").disabled = false;
   const a = d.auto || {}, ago = t => { const h = (Date.now() - Date.parse(t)) / 36e5; return h < 1 ? "less than an hour ago" : h < 48 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} days ago`; };
-  const autoTxt = !a.on ? "Run setup11.sql to have it update itself every 6 hours." : a.lastRun ? `Updates itself every 6 hours · last check ${ago(a.lastRun)}${a.lastResult?.added ? `, ${fmt(a.lastResult.added)} foods added or updated` : ", no changes"}.${a.current ? "" : " Re-importing with new nutrient details in the background."}` : "Updates itself every 6 hours; the first check runs within 6 hours.";
+  const autoTxt = !a.on ? "Run brimly-setup.sql to have it update itself every 6 hours." : a.lastRun ? `Updates itself every 6 hours · last check ${ago(a.lastRun)}${a.lastResult?.added ? `, ${fmt(a.lastResult.added)} foods added or updated` : ", no changes"}.${a.current ? "" : " Re-importing with new nutrient details in the background."}` : "Updates itself every 6 hours; the first check runs within 6 hours.";
   $("libStat").textContent = (d.done ? `Ready: ${fmt(d.total)} foods. ` : d.total ? `${fmt(d.total)} foods so far. ${a.on ? "It keeps building in the background, or tap Continue. " : "Tap Continue to finish. "}` : a.on ? "Not built yet. It will build itself in the background, or tap Build now. " : "Not built yet. ") + autoTxt;
   $("libGo").textContent = d.done ? "Refresh from USDA" : d.total ? "Continue building" : "Build food library";
   return d;
@@ -3779,7 +3779,7 @@ S.L = { plan: null, sessions: [], sets: [], view: "home", day: null, wiz: null, 
 const LP = () => S.L.plan;
 const fmtRest = sec => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec}s`;
 let warned7 = false;
-const need7 = err => { if (!warned7 && err && /lift_|schema cache|does not exist|relation/i.test(err.message || "")) { warned7 = true; say("Activity needs setup7.sql. Run it in Supabase, then reload."); return true; } return false; };
+const need7 = err => { if (!warned7 && err && /lift_|schema cache|does not exist|relation/i.test(err.message || "")) { warned7 = true; say("Activity needs brimly-setup.sql. Run it in Supabase, then reload."); return true; } return false; };
 async function loadLift() {
   const since = addDays(todayStr(), -180);
   const [p, ss, st] = await Promise.all([
@@ -5005,7 +5005,6 @@ $("manualAdd").onclick = () => openEntry({ title: "Quick add", meal: S.meal, nam
 [["segP", "protein"], ["segC", "carbs"], ["segF", "fat"]].forEach(([id, mx]) => { $(id).style.cursor = "pointer"; $(id).onclick = () => openMacro(mx); });
 $("segP").parentElement.style.cursor = "pointer";
 $("segP").parentElement.addEventListener("click", ev => { if (ev.target === ev.currentTarget) openMacro("protein"); });
-$("mChipsToggle").onclick = () => { const o = $("mChipsToggle").getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("brimly.mchips", o ? "1" : "0"); } catch {} renderToday(); };
 // "Adding to Breakfast" shows when you pick a meal, then fades after 8 seconds.
 let addingTimer = null;
 const renderAdding = () => { $("q").placeholder = `Add to ${mealTxt(S.meal)}…`; $("q").setAttribute("aria-label", `Search foods to add to ${mealTxt(S.meal)}`); };
@@ -5029,9 +5028,6 @@ function renderToday() {
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
-  { let o = true; try { o = localStorage.getItem("brimly.mchips") !== "0"; } catch {}
-    $("mealChips").hidden = !o; $("mChipsToggle").setAttribute("aria-expanded", String(o));
-    $("mChipsHint").textContent = o ? "Choose which meals to show" : `${shown.length} of ${MEALS.length} shown`; }
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, mealTxt(m))));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
@@ -6055,7 +6051,7 @@ $("recipeForm").onsubmit = async ev => {
   const row = { name, servings, ingredients: R.ingredients, serving: $("rServDesc").value.trim() || null, source: $("rAiText").value.trim() || null };
   const put = x => R.id ? db.from("recipes").update(x).eq("id", R.id) : db.from("recipes").insert(x);
   let { error } = await put(row);
-  if (error && /serving|source|column/i.test(error.message || "")) { const { serving, source, ...old } = row; ({ error } = await put(old)); if (!error) say("Saved. Run setup9.sql to also keep the serving size and recipe text."); }
+  if (error && /serving|source|column/i.test(error.message || "")) { const { serving, source, ...old } = row; ({ error } = await put(old)); if (!error) say("Saved. Run brimly-setup.sql to also keep the serving size and recipe text."); }
   if (error) return fail("Not saved", error);
   closeSheet("recipeSheet"); await loadRecipes(); say("Saved.");
 };
@@ -6168,7 +6164,7 @@ function renderProgressNutrients(days) {
   const withData = rows.filter(r => hasMicro(r.micros));
   if (!withData.length) { $("pnCov").textContent = ""; return $("pnRows").replaceChildren(h("p", { class: "mute", style: "margin:0" }, "Averages appear once you’ve logged foods that carry nutrient data.")); }
   const t = addMicros(rows), nd = logged.length || 1, avg = k => (t[k] || 0) / nd;
-  $("pnCov").textContent = `${Math.round(withData.length / rows.length * 100)}% of items have data`;
+  $("pnCov").textContent = `${Math.round(withData.length / rows.length * 100)}% have data`;
   const have = new Set(withData.flatMap(r => Object.keys(r.micros)));
   const low = NUTS.filter(n => have.has(n[0])).map(n => ({ n, pct: avg(n[0]) / nutTarget(n) })).sort((a, b) => a.pct - b.pct).slice(0, 4);
   $("pnRows").replaceChildren(
@@ -6358,6 +6354,7 @@ function smartTarget() {
 function renderSmart() {
   $("stGoal").value = String(goalRate());
   const r = smartTarget(), t = S.targets;
+  $("stSub").textContent = r.ready ? `${fmt(r.target)} kcal` : "Needs more data";
   if (!r.ready) return $("stBody").replaceChildren(
     h("p", { style: "margin:0" }, "Not enough data yet. In the last 4 weeks it needs:"),
     h("p", { class: "mute", style: "margin:0" }, `• ${Math.min(r.full, r.need.days)} of ${r.need.days} fully logged days`),
@@ -6379,6 +6376,14 @@ function renderSmart() {
       } }, `Use ${fmt(r.target)} kcal (now ${fmt(t.calories)})`),
     h("p", { class: "mute", style: "margin:0;font-size:13px" }, "An estimate: water weight and missed logging can swing it. It updates as you keep logging.")].filter(Boolean));
 }
+// Folding cards in Insights: closed at first; each remembers how you left it on this device.
+{ let F = {}; try { F = JSON.parse(localStorage.getItem("brimly.fold")) || {}; } catch {}
+  document.querySelectorAll("#s-progress .fold").forEach(c => {
+    const hd = c.firstElementChild, k = c.dataset.fold, set = open => { c.classList.toggle("shut", !open); hd.setAttribute("aria-expanded", String(open)); };
+    hd.tabIndex = 0; hd.setAttribute("role", "button"); set(!!F[k]);
+    const flip = () => { F[k] = c.classList.contains("shut") ? 1 : 0; set(!!F[k]); try { localStorage.setItem("brimly.fold", JSON.stringify(F)); } catch {} };
+    hd.onclick = flip; hd.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
+  }); }
 $("stGoal").onchange = () => { setGoalRate($("stGoal").value); renderProgress(); };
 
 // Training in Insights: built from your finished workouts, nothing to enter.
@@ -6466,6 +6471,7 @@ function renderProgress() {
       h("div", { class: "mbar" }, h("div", { style: `width:${pct}%;background:${color}` })));
   };
   $("macroRows").replaceChildren(row("Protein", "p", t.protein, "var(--peach)"), row(carbName(), "c", carbGoal(), "var(--lemon)"), row("Fat", "f", t.fat, "var(--leaf)"));
+  $("avSub").textContent = logged.length ? `${fmt(avg("p"))} g protein` : "";
   const w7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)), hit = w7.map(d => !!(by[d] && hitUp(by[d].p, t.protein)));
   $("hitTxt").textContent = `Protein was on target on ${hit.filter(Boolean).length} of the last 7 days`;
   $("dots").replaceChildren(...hit.map(x => h("i", { class: x ? "on" : "" })));
@@ -6704,19 +6710,21 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("move", "Activity plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "all"; show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("App", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback }), Object.assign(mbtn("clip", h("span", {}, "Read feedback ", h("span", { class: "btag", id: "fbNew", hidden: true })), { go: () => show("feedback") }), { id: "fbMenu", hidden: true }), mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("check", "Check connections", { go: () => show("health") }),
-    mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
+  grp("Help", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback })),
+  grp("Settings", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
     mswitch("brimlet", "Brimlet, your guide", "brimletToggle", brimletOn(), e => { try { localStorage.setItem("brimly.brimlet", e.target.checked ? "on" : "off"); } catch {} brimletFlag(); renderBrimCard(); renderSupps(); renderSupNow(); renderWeigh(); renderRevPrompt(); renderWeekBanner(); say(e.target.checked ? "Brimlet is back. He’ll bring your reminders and cheer you on." : "Brimlet is off."); }),
     mswitch("check", "Celebration sounds", "celebToggle", celebSoundOn(), e => { try { localStorage.setItem("brimly.celebSound", e.target.checked ? "on" : "off"); } catch {} if (e.target.checked) chime(); say(e.target.checked ? "A soft chime plays when you hit a goal (it follows your silent switch)." : "Goal celebrations stay silent."); }),
     mswitch("bulb", "Daily tip", "tipToggle", tipsOn(), e => { try { localStorage.setItem("brimly.tips", e.target.checked ? "on" : "off"); localStorage.removeItem("brimly.tipOff"); } catch {} renderTips(); say(e.target.checked ? "A new tip shows on My Day each day." : "Daily tips are off."); })),
-  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), mbtn("out", "Sign out", { go: async () => {
+  grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("out", "Sign out", { go: async () => {
     if (Q.length && !await askOk(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`, "Sign out")) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
   } })),
-  grp("Beta features", mswitch("lift", h("span", {}, "Activity", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
-    h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Gym workouts, outdoor activities and training insights. Turning it off only hides them; your plan and history are kept.")));
+  // Only the owner sees this group (renderRole)
+  Object.assign(grp("Owner", Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), Object.assign(mbtn("clip", h("span", {}, "Read feedback ", h("span", { class: "btag", id: "fbNew", hidden: true })), { go: () => show("feedback") }), { id: "fbMenu", hidden: true }), mbtn("check", "Check connections", { go: () => show("health") }),
+    mswitch("lift", h("span", {}, "Activity", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
+    h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Gym and outdoor activities, for a later release. This switch is for this device; turning it off only hides them.")), { id: "ownMenu", hidden: true }));
 
 /* ---------- Targets and TDEE ---------- */
 const tNetHint = () => { $("tNet").value = netOn() ? "1" : ""; $("tNetHint").textContent = netOn() ? `Your goal shows as ${fmt(carbGoal())} g net, to match. Your carb target above and the food editor stay in total carbs. Sugar alcohols and allulose aren’t subtracted, so a package may show a lower net number.` : "Net carbs are mostly used on keto and low-carb diets. If you manage blood sugar, ask your care team which one to follow."; };
@@ -7003,14 +7011,14 @@ $("bCsv").onclick = async () => {
   try {
     const rows = await fetchAll("entries"), q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = ["date,meal,name,calories,protein,carbs,fat", ...rows.sort((a, b) => a.eaten_on.localeCompare(b.eaten_on)).map(r => [r.eaten_on, mealTxt(r.meal), r.name, r.calories, r.protein, r.carbs, r.fat].map(q).join(","))].join("\n");
-    download(`macro-tracker-log-${todayStr()}.csv`, csv, "text/csv"); say(`Downloaded ${rows.length} entries.`);
+    download(`brimly-log-${todayStr()}.csv`, csv, "text/csv"); say(`Downloaded ${rows.length} entries.`);
   } catch (e) { fail("Couldn’t export the log", e); }
 };
 $("bRestore").onclick = () => $("bFile").click();
 $("bFile").onchange = async () => {
   const file = $("bFile").files[0]; $("bFile").value = ""; if (!file) return;
   let d; try { d = JSON.parse(await file.text()); } catch { return say("That file isn’t a valid backup."); }
-  if (d?.app !== "macro-tracker") return say("That file isn’t a Macro Tracker backup.");
+  if (d?.app !== "macro-tracker") return say("That file isn’t a Brimly backup.");
   const A = k => Array.isArray(d[k]) ? d[k] : [];
   if (!await askOk(`Add ${A("entries").length} entries, ${A("foods").length} foods, ${A("recipes").length} recipes, ${A("weights").length} weights and ${A("supplements").length} supplements to your account?`, "Add them")) return;
   say("Restoring…");
@@ -7048,7 +7056,7 @@ async function copyText(t, okMsg) {
   try { await navigator.clipboard.writeText(t); say(okMsg); } catch { askText("Copy this link", t, "Done"); }
 }
 function shareInvite(code, note) {
-  const url = inviteUrl(code), text = `${note ? note + ", here’s" : "Here’s"} your invite to Brimly, my food and lifting tracker. The link works once and expires in 7 days.`;
+  const url = inviteUrl(code), text = `${note ? note + ", here’s" : "Here’s"} your invite to Brimly, my food tracker. The link works once and expires in 7 days.`;
   if (navigator.share) navigator.share({ title: "Brimly invite", text, url }).catch(() => {});
   else copyText(url, "Link copied. Paste it into a text or email.");
 }
@@ -7059,7 +7067,7 @@ async function renderInvite() {
   const d = await inv("list");
   if (S.tab !== "invite") return;
   if (d.error === "setup") return box.replaceChildren(h("section", { class: "card" }, h("h2", { style: "font-size:19px" }, "One-time setup"),
-    h("p", { style: "margin:0" }, "Run setup8.sql in Supabase (SQL Editor, paste, Run), and deploy the latest food-search.ts. Then come back here."),
+    h("p", { style: "margin:0" }, "Run brimly-setup.sql in Supabase (SQL Editor, paste, Run), and deploy the latest food-search.ts. Then come back here."),
     d.detail ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, `Database said: ${d.detail}`) : null,
     h("button", { type: "button", class: "btn soft", onclick: renderInvite }, "Check again")));
   if (d.error) return box.replaceChildren(h("section", { class: "card" }, h("p", { style: "margin:0" }, d.error), h("button", { type: "button", class: "btn soft", onclick: renderInvite }, "Try again")));
@@ -7129,7 +7137,7 @@ async function renderInvite() {
 async function loadRole() {
   const { data, error } = await db.from("app_members").select("role").eq("user_id", S.uid).maybeSingle();
   S.role = error ? "owner" : (data?.role || "member");
-  $("invMenu").hidden = S.role !== "owner"; $("fbMenu").hidden = data?.role !== "owner"; fbCount();
+  $("ownMenu").hidden = S.role !== "owner"; $("fbMenu").hidden = data?.role !== "owner"; fbCount();
 }
 
 /* ---------- sign-in ---------- */
