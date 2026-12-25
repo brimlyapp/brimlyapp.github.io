@@ -1198,6 +1198,10 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Micronutrients</h2><span class="mute" id="pnCov"></span></div>
     <div id="pnRows" class="stack" style="gap:12px"></div>
   </section>
+  <section class="card pv-range" aria-label="Fruit and vegetables">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Fruit and veggies</h2><span class="mute" id="fvAvg"></span></div>
+    <div id="fvBody" class="stack" style="gap:10px"></div>
+  </section>
   <section class="card pv-more" aria-label="Smart calorie target">
     <h2 style="font-size:19px">Smart calorie target</h2>
     <p class="mute" style="margin:0">Compares what you ate with how your weight actually moved, to estimate what you really burn.</p>
@@ -1595,7 +1599,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-97";
+const APP_VERSION = "2026.12.25-98";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2178,7 +2182,7 @@ const offMicro = n => { const o = {}; for (const [k, [f, x]] of Object.entries(O
 const LABEL_MICRO = [["sat_fat", "Sat. fat g"], ["trans", "Trans fat g"], ["chol", "Cholesterol mg"], ["sodium", "Sodium mg"], ["fiber", "Fiber g"], ["sol_fiber", "Soluble fiber g"], ["insol_fiber", "Insoluble fiber g"], ["sugar", "Total sugars g"], ["added_sugar", "Added sugars g"], ["vit_d", "Vitamin D mcg"], ["calcium", "Calcium mg"], ["iron", "Iron mg"], ["potassium", "Potassium mg"]];
 const hasMicro = m => m && typeof m === "object" && Object.keys(m).length > 0;
 const scaleMicro = (m, k) => hasMicro(m) && Number.isFinite(k) ? Object.fromEntries(Object.entries(m).map(([a, v]) => [a, typeof v === "number" || (typeof v === "string" && v !== "" && !isNaN(v)) ? Math.round(Number(v) * k * 100) / 100 : v])) : null;
-function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q" && k !== "filled") t[k] = (t[k] || 0) + num(v); })); return t; }
+function addMicros(rows) { const t = {}; rows.forEach(r => hasMicro(r.micros) && Object.entries(r.micros).forEach(([k, v]) => { if (k !== "est" && k !== "q" && k !== "fv" && k !== "filled") t[k] = (t[k] || 0) + num(v); })); return t; }
 let BASIS = "dv"; try { BASIS = localStorage.getItem("brimly.basis") || "dv"; } catch {}
 const nutDefault = n => n[3][BASIS] ?? n[3].dv;
 // Carbs can show as net (total minus fiber): an account setting. Only what's shown changes; entries, labels and targets are stored as total carbs.
@@ -5032,7 +5036,7 @@ async function classifyPending() {
   // entries whose food is already known on this device: just save it onto the entry
   for (const x of S.entries) if (!x.micros?.q && QCACHE[qKey(x.name)] && x.id) { x.micros = { ...(x.micros || {}), q: QCACHE[qKey(x.name)] }; write({ t: "entries", op: "update", id: x.id, row: { micros: x.micros } }); }
   const names = [...new Set(need.map(x => qKey(x.name)))].slice(0, 40);
-  if (!names.length) return;
+  if (!names.length) return fvFill();
   qBusy = true; names.forEach(n => qTried.add(n));
   try {
     const { data } = await db.functions.invoke("food-search", { body: { classify: names } });
@@ -5041,7 +5045,59 @@ async function classifyPending() {
     try { localStorage.setItem("brimly.q", JSON.stringify(QCACHE)); } catch {}
     for (const x of S.entries) { const q = QCACHE[qKey(x.name)]; if (q && !x.micros?.q && x.id) { x.micros = { ...(x.micros || {}), q }; await write({ t: "entries", op: "update", id: x.id, row: { micros: x.micros } }); } }
     renderTips(); if (!$("macroSheet").hidden) renderMacro();
-  } catch {} finally { qBusy = false; }
+  } catch {} finally { qBusy = false; fvFill(); }
+}
+/* ---------- Fruit and vegetables: servings a day (an estimate: shown in Insights and the weekly review, never scored) ----------
+   A serving is 80 g; the goal is 5 a day (WHO's 400 g). Potatoes and beans together count up to 1 a day, juice doesn't count.
+   Foods logged by weight are counted here. Mixed dishes and foods without a weight are estimated once by the "servings" function,
+   remembered on this device and saved on the entry as micros.fv, valid for that amount only (k = its calories). */
+const FV_GOAL = 5, FV_POTATO = /\b(potato(es)?|fries|hash ?browns?|tater tots?|plantains?|cassava|yuca)\b/i, FV_DRY = /\b(dried|raisins?|prunes?|dates|craisins?|sultanas?)\b/i;
+let FVC = {}; try { FVC = JSON.parse(localStorage.getItem("brimly.fv") || "{}"); } catch {}
+const fvKey = x => `${x.name}|${Math.round(num(x.calories))}`;
+function fvOf(x) { // { f, v, p, e } servings, "ask" when only an estimate can tell, or null while the food's type isn't known yet
+  if (x.name === "Quick add") return { f: 0, v: 0, p: 0 };
+  const s = x.micros?.fv; if (s && s.k === Math.round(num(x.calories))) return s;
+  if (FVC[fvKey(x)]) return FVC[fvKey(x)];
+  const k = qOf(x)?.k; if (!k) return null;
+  const n = x.name || "", g = gramsIn(n), sweetP = /sweet potato/i.test(n), pot = FV_POTATO.test(n) && !sweetP;
+  if (/\bchips\b|\bcrisps\b/i.test(n) && k !== "mixed") return { f: 0, v: 0, p: 0 };
+  if (["fruit", "vegetable", "legume"].includes(k)) { if (!g) return "ask"; const s = g / (k === "fruit" && FV_DRY.test(n) ? 30 : 80); return { f: k === "fruit" ? s : 0, v: k === "vegetable" && !pot ? s : 0, p: k === "legume" || pot ? s : 0 }; }
+  return k === "mixed" || k === "drink" && /smoothie/i.test(n) ? "ask" : { f: 0, v: 0, p: 0 };
+}
+function fvDay(list) { // one day's total: fruit, vegetables (with up to 1 of potatoes and beans), how many foods were estimated or are still unknown
+  let f = 0, v = 0, p = 0, est = 0, wait = 0;
+  for (const x of list) { const s = fvOf(x); if (!s || s === "ask") { wait++; continue; } f += s.f; v += s.v; p += s.p; if (s.e && s.f + s.v + s.p > 0) est++; }
+  v += Math.min(1, p); return { n: f + v, f, v, est, wait };
+}
+let fvBusy = false; const fvTried = new Set();
+async function fvFill() { // the last 30 days and today, a few dozen dishes per call
+  if (fvBusy || !navigator.onLine || !S.uid) return; fvBusy = true; let any = false;
+  try {
+    for (let turn = 0; turn < 4; turn++) {
+      const from = addDays(todayStr(), -30), ask = new Map(); [...(S.entries || []), ...(S.recent || []).filter(r => r.eaten_on >= from)].forEach(x => { if (!fvTried.has(fvKey(x)) && fvOf(x) === "ask") ask.set(fvKey(x), x); });
+      const list = [...ask.values()].slice(0, 40); if (!list.length) break; list.forEach(x => fvTried.add(fvKey(x)));
+      const { data, error } = await db.functions.invoke("servings", { body: { items: list.map(x => ({ name: x.name, kcal: num(x.calories), grams: gramsIn(x.name) || undefined })) } });
+      if (error || !Array.isArray(data?.items)) break;
+      data.items.forEach(r => { const x = list[r.i]; if (x) { FVC[fvKey(x)] = { f: r.f, v: r.v, p: r.p, e: 1 }; any = true; } });
+    }
+    if (any) { const keys = Object.keys(FVC); keys.slice(0, Math.max(0, keys.length - 1500)).forEach(k => delete FVC[k]); try { localStorage.setItem("brimly.fv", JSON.stringify(FVC)); } catch {} }
+    for (const x of S.entries || []) { const s = FVC[fvKey(x)], k = Math.round(num(x.calories)); if (s && x.id && x.micros?.fv?.k !== k) { x.micros = { ...(x.micros || {}), fv: { ...s, k } }; await write({ t: "entries", op: "update", id: x.id, row: { micros: x.micros } }); } }
+  } catch {} finally { fvBusy = false; if (any && S.tab === "progress") renderFv(); }
+}
+// Insights: servings by day, fruit and vegetables stacked
+function renderFv() {
+  const n = S.range === 30 ? 30 : 7, today = todayStr(), days = Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1))), rows = d => d === today && S.day === today ? S.entries || [] : (S.recent || []).filter(r => r.eaten_on === d);
+  const all = days.map(d => { const r = rows(d); return r.length ? fvDay(r) : null; }), done = all.filter((x, i) => x && days[i] !== today), avg = done.length ? done.reduce((a, x) => a + x.n, 0) / done.length : null, wait = all.some(x => x?.wait);
+  $("fvAvg").textContent = avg == null ? "" : `${r1(avg)} a day`;
+  const mx = Math.max(7, ...all.map(x => x?.n || 0)), W = 320, bw = W / n, y = v => 100 - v / mx * 94;
+  let g = `<line x1="0" x2="${W}" y1="${y(FV_GOAL)}" y2="${y(FV_GOAL)}" style="stroke:var(--green)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  all.forEach((x, i) => { const w = bw * .6, X = i * bw + bw * .2, bar = (a, b, c) => b - a > 0.02 ? `<rect x="${X.toFixed(1)}" y="${y(b).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(a) - y(b)).toFixed(1)}" rx="${Math.min(4, w * .3).toFixed(1)}" style="fill:${c}"/>` : "";
+    if (x) g += bar(0, x.v, "var(--leaf)") + bar(x.v, x.n, "var(--peach)");
+    if (n === 7 || i % 5 === 4 || i === 0) g += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="115" text-anchor="middle" font-size="10" style="fill:var(--mute)" font-family="Outfit,sans-serif">${n === 7 ? WD[dow(days[i])].slice(0, 1) : parseDay(days[i]).getDate()}</text>`; });
+  $("fvBody").replaceChildren(done.length || all.at(-1) ? svg(`<svg viewBox="0 0 ${W} 119" width="100%" role="img" aria-label="Servings of fruit and vegetables by day against a goal of ${FV_GOAL}">${g}</svg>`) : h("p", { class: "mute", style: "margin:0" }, "Log a few days and your fruit and veggies show up here."),
+    h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--leaf)" }), "Veggies"), h("span", {}, h("i", { style: "background:var(--peach)" }), "Fruit"), h("span", { class: "mute" }, `Dashed line: ${FV_GOAL} a day`)),
+    h("details", {}, h("summary", {}, "How it’s counted"), h("p", { class: "mute", style: "margin:6px 0 0;font-size:13px" }, "A serving is about 80 g, and 5 a day matches the World Health Organization’s 400 g. Potatoes and beans together count up to 1 a day; juice doesn’t count. Salads, bowls and other mixed dishes are estimated by AI. Servings don’t affect your score.")),
+    wait ? h("p", { class: "mute", style: "margin:0;font-size:13px" }, "Some foods aren’t counted yet, so the total may be a little low.") : "");
 }
 // Protein quality for a set of entries. Plant protein low in lysine (grains) and low in methionine (beans) complete each other when eaten the same day.
 function proteinQuality(list) {
@@ -6103,7 +6159,7 @@ function wkDay(d) {
   const today = todayStr(), live = d === today && S.day === today, e = live ? S.entries || [] : (S.recent || []).filter(r => r.eaten_on === d), row = live ? S.dayRow : (S.weekDays || []).find(x => x.day === d), T = S.targets, sum = k => e.reduce((a, x) => a + num(x[k]), 0);
   const cal = sum("calories"); if (!(cal >= num(T.calories) * (d === today ? 0.8 : 0.5)) || !cal) return null;
   const sup = (row?.supps || []).map(x => ({ micros: x.micro || {} })), t = addMicros([...e, ...sup]), protein = sum("protein"), ml = num(row?.water_oz) * ML_OZ + e.filter(isDrink).reduce((a, x) => a + (drinkFluid(x)?.ml || 0), 0), first = MEALS.map(m => e.filter(x => mealOf(x) === m)).find(x => x.length) || [];
-  return { d, cal, protein, fiber: t.fiber === undefined ? null : num(t.fiber), fluids: ml, first: first.reduce((a, x) => a + num(x.protein), 0),
+  return { d, cal, protein, fv: fvDay(e), fiber: t.fiber === undefined ? null : num(t.fiber), fluids: ml, first: first.reduce((a, x) => a + num(x.protein), 0),
     hit: { protein: hitUp(protein, num(T.protein)), fiber: t.fiber !== undefined && hitUp(num(t.fiber), nutTarget(NUTS[0])), fluids: hitUp(ml, fluidGoal() * ML_OZ), cal: hitCal(cal, num(T.calories)) } };
 }
 function wkStats(mon) {
@@ -6111,7 +6167,8 @@ function wkStats(mon) {
   // what can be judged: a goal must exist, and the thing must have been tracked at least once that week
   const keys = ["protein", "fiber", "fluids", "cal"].filter(k => k === "protein" ? num(S.targets.protein) > 0 : k === "fiber" ? on.some(x => x.fiber != null) : k === "fluids" ? on.some(x => x.fluids > 0) : true);
   const w = (S.weights || []).filter(x => x.weighed_on >= mon && x.weighed_on <= days[6]);
-  return { mon, days, all, on, n, keys, hits: Object.fromEntries(keys.map(k => [k, on.filter(x => x.hit[k]).length])), cal: avg("cal"), protein: avg("protein"), fiber: avg("fiber"), fluids: avg("fluids"), weighs: w.length, lb: w.length > 1 ? num(w.at(-1).pounds) - num(w[0].pounds) : null };
+  const fv = on.filter(x => !x.fv.wait || x.fv.n > 0); // fruit and veggies: the average and the best day
+  return { mon, days, all, on, n, keys, fv: fv.length >= 3 ? { avg: fv.reduce((a, x) => a + x.fv.n, 0) / fv.length, best: fv.reduce((a, x) => x.fv.n > a.fv.n ? x : a) } : null, hits: Object.fromEntries(keys.map(k => [k, on.filter(x => x.hit[k]).length])), cal: avg("cal"), protein: avg("protein"), fiber: avg("fiber"), fluids: avg("fluids"), weighs: w.length, lb: w.length > 1 ? num(w.at(-1).pounds) - num(w[0].pounds) : null };
 }
 function wkBand(w) {
   const g = goalMath(w.cal), toward = (g.word === "lose" && g.diff < 0) || (g.word === "gain" && g.diff > 0), parts = [[35, hitCal(w.cal, num(S.targets.calories)) && Math.abs(g.diff) <= 300 ? 1 : calPts(g.diff, num(S.targets.calories), toward)]];
@@ -6148,7 +6205,7 @@ function wkPattern(end) {
 }
 const FOC = { // what each focus is called, and how it's counted the week after
   protein: ["Protein", n => `Protein on ${dayN(n)}`], fiber: ["Fiber", n => `Fiber on ${dayN(n)}`], fluids: ["Hydration", n => `Drink goal on ${dayN(n)}`], cal: ["Calories", n => `Calories near target on ${dayN(n)}`],
-  log: ["Logging", n => `Log ${dayN(n)}`], weigh: ["Weigh-ins", () => "Weigh in twice"], weekend: ["Weekend", () => "A lighter weekend"], keep: ["Your plan", () => "Keep it going"],
+  log: ["Logging", n => `Log ${dayN(n)}`], weigh: ["Weigh-ins", () => "Weigh in twice"], weekend: ["Weekend", () => "A lighter weekend"], fv: ["Fruit and veggies", () => "One more fruit or veggie a day"], keep: ["Your plan", () => "Keep it going"],
 };
 const focName = f => FOC[f.k][1](f.n), focCount = (f, w) => f.k === "log" ? w.n : f.k === "weigh" ? w.weighs : w.hits[f.k] ?? 0;
 const wkWeekend = w => { const x = w.all.slice(5).filter(Boolean); return x.length ? x.reduce((a, d) => a + d.cal, 0) / x.length : null; };
@@ -6159,6 +6216,7 @@ function wkOptions(w, pat) {
   const staple = k => { const s = staplesFor(k)[0], v = s && Math.round(s.per); return s && v >= (k === "fiber" ? 4 : 15) ? ` You already get about ${v} g each time from ${/^[A-Z][a-z]+( [a-z]+)*$/.test(s.name) ? s.name.toLowerCase() : s.name}.` : ""; }, got = k => w.hits[k] ? `You hit it on ${w.hits[k]} this week.` : "One small step from this week.", n = k => Math.max(2, Math.min(6, w.hits[k] + 2)), out = [];
   if (pat?.k === "weekend" && wkWeekend(w) > w.cal + 150) out.push({ k: "weekend", n: 0, base: Math.round(wkWeekend(w)), why: "A little less on Saturday and Sunday, and weekdays stay as they are." });
   w.keys.filter(k => w.hits[k] < Math.min(6, w.n)).sort((a, b) => w.hits[a] - w.hits[b] || ["protein", "fiber", "fluids", "cal"].indexOf(a) - ["protein", "fiber", "fluids", "cal"].indexOf(b)).forEach(k => out.push({ k, n: n(k), base: w.hits[k], why: got(k) + (k === "protein" || k === "fiber" ? staple(k) : k === "fluids" ? " A glass with each meal goes a long way." : cutting() ? " A little under counts too." : " Close to it counts.") }));
+  if (w.fv && w.fv.avg < FV_GOAL - 0.5) out.splice(w.fv.avg < 3 ? 1 : 2, 0, { k: "fv", n: 0, base: r1(w.fv.avg), why: `You averaged ${r1(w.fv.avg)} servings a day. An apple, a handful of berries or a side salad is one more.` });
   if (w.n < 6) out.push({ k: "log", n: Math.min(7, w.n + 2), base: w.n, why: `You logged ${w.n}. More days make next week’s review sharper.` });
   if (w.weighs < 2 && weighEvery()) out.push({ k: "weigh", n: 2, base: w.weighs, why: "Two mornings are enough to see which way you’re moving." });
   return [...out.slice(0, 2), keep];
@@ -6166,6 +6224,7 @@ function wkOptions(w, pat) {
 function wkFocusResult(f, w) { // how the focus chosen a week ago went; never a failure
   if (f.k === "keep") return ["You kept it going.", `${dayN(w.n)} logged on the same plan.`];
   if (f.k === "weekend") { const v = wkWeekend(w), lower = v != null && f.base && v < f.base - 50; return lower ? ["You did it.", `Your weekend averaged ${fmt(Math.round(f.base - v))} fewer calories than the one before.`] : ["Good one to keep trying.", v == null ? "The weekend wasn’t logged, so there’s nothing to compare yet." : "This weekend came out about the same as the last."]; }
+  if (f.k === "fv") { const v = w.fv && r1(w.fv.avg), up = v != null ? v - num(f.base) : 0; return up >= 0.7 ? ["You did it.", `You went from ${f.base} to ${v} servings a day.`] : up >= 0.2 ? ["Moving the right way.", `Up from ${f.base} to ${v} servings a day.`] : ["Good one to keep trying.", v == null ? "Too few days were logged to compare yet." : `You averaged ${v} servings a day, about the same as before.`]; }
   const c = focCount(f, w), more = c > num(f.base); return c >= f.n ? ["You did it.", `You were going for ${f.k === "weigh" ? "two weigh-ins" : dayN(f.n)} and got ${c}.`] : c ? [more ? "Moving the right way." : "It still counts.", `You got ${c} of the ${f.n} you were going for${more && f.base ? `, up from ${f.base}` : ""}.`] : ["Good one to keep trying.", "It didn’t happen this week. You can pick it again, or choose something easier."];
 }
 // The week up for review right now: this one from Sunday 6 PM, last week's on Monday and Tuesday.
@@ -6186,9 +6245,9 @@ function renderWeekBanner() {
       box.replaceChildren(h("div", { class: "revrow" }, brimletOn() ? brimlet("hello", 0.7, 60) : null, h("div", { style: "flex:1;min-width:0" }, h("b", {}, "Your week is ready"), h("div", { class: "mute", style: "font-size:14px" }, due === mondayOf(today) ? "A quick look back, then a fresh start tomorrow." : "A quick look back at last week, then pick one thing for this one."))),
         h("div", { class: "supbtns" }, h("button", { type: "button", class: "btn", onclick: () => wkOpen(due) }, "Review"), h("button", { type: "button", class: "btn alt", onclick: () => { put("brimly.wkLater", today); renderRevPrompt(); say(new Date().getDay() === 2 ? "Okay. It’s always in Insights." : "Okay. It comes back tomorrow, and it’s always in Insights."); } }, "Later")));
     } else if (f && f.k !== "keep" && due !== mondayOf(today) && get("brimly.focOff") !== mondayOf(today)) {
-      const c = f.k === "weekend" ? null : focCount(f, wkStats(mondayOf(today)));
+      const now = wkStats(mondayOf(today)), c = f.k === "weekend" ? null : f.k === "fv" ? now.fv && r1(now.fv.avg) : focCount(f, now);
       box.hidden = false; box.dataset.k = "focus";
-      box.replaceChildren(h("p", {}, h("span", { class: "mute" }, "This week’s focus"), h("b", { style: "display:block;font-size:16px;font-weight:600" }, focName(f))), c ? h("span", { class: "wkgot" }, c >= f.n ? "Done ✓" : `${c} so far`) : "", h("button", { type: "button", class: "x", "aria-label": "Hide this week’s focus", onclick: () => put("brimly.focOff", mondayOf(today)) }, "✕"));
+      box.replaceChildren(h("p", {}, h("span", { class: "mute" }, "This week’s focus"), h("b", { style: "display:block;font-size:16px;font-weight:600" }, focName(f))), c ? h("span", { class: "wkgot" }, f.k === "fv" ? `${c} a day so far` : c >= f.n ? "Done ✓" : `${c} so far`) : "", h("button", { type: "button", class: "x", "aria-label": "Hide this week’s focus", onclick: () => put("brimly.focOff", mondayOf(today)) }, "✕"));
     }
   }
 }
@@ -6207,6 +6266,7 @@ function wkOpen(mon) {
     res && w.n ? sec(`Your focus: ${focName(had)}`, h("p", {}, h("b", {}, res[0] + " "), res[1])) : null,
     goal ? sec("Your goal", h("div", { class: "wkgoal" }, h("b", {}, goalLabel(g.rate)), h("span", {}, goal[0])), h("p", { class: "mute" }, goal[1])) : null,
     some ? sec("Goals hit", dots(), h("p", { class: "mute", style: "font-size:13px" }, w.n < 7 ? "Faded days weren’t logged enough to count." : "All seven days logged.")) : null,
+    some && w.fv ? sec("Fruit and veggies", h("p", {}, h("b", {}, `About ${r1(w.fv.avg)} servings a day. `), w.fv.avg >= FV_GOAL - 0.5 ? "That’s right at 5 a day." : p.fv && w.fv.avg - p.fv.avg >= 0.4 ? `Up from ${r1(p.fv.avg)} the week before.` : w.fv.best.fv.n >= 1 ? `Your best day was ${parseDay(w.fv.best.d).toLocaleDateString("en-US", { weekday: "long" })}, with ${r1(w.fv.best.fv.n)}.` : "One a day is a good place to start."), h("p", { class: "mute", style: "font-size:13px" }, `${FV_GOAL} a day is the goal. Mixed dishes are estimated, and this doesn’t change your week’s label.`)) : null,
     some ? sec("Your win", h("p", {}, wkWin(w, p))) : null, pat ? sec("Something I noticed", h("p", {}, pat.text)) : null,
     can ? sec(mon === mondayOf(todayStr()) ? "Pick one focus for next week" : "Pick one focus for this week", h("div", { class: "qzopts" }, ...cards), go) : wkFocus(next) ? sec("The focus you picked after this", h("p", {}, focName(wkFocus(next)))) : null].filter(Boolean));
   openSheet("wkSheet"); $("wkSheet").querySelector(".panel").scrollTop = 0;
@@ -6336,6 +6396,7 @@ function renderProgress() {
     if (n === 7 || i % 5 === 4 || i === 0) g += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="126" text-anchor="middle" font-size="10" style="fill:var(--mute)" font-family="Outfit,sans-serif">${n === 7 ? wd(d).slice(0, 1) : parseDay(d).getDate()}</text>`;
   });
   $("calChart").replaceChildren(svg(`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily calories against a ${fmt(t.calories)} kilocalorie target (dashed line)">${g}</svg>`), h("div", { class: "mute" }, `Dashed line is your ${fmt(t.calories)} kcal target`));
+  renderFv();
   // macros
   const row = (label, key, tgt, color) => {
     const v = avg(key), pct = tgt > 0 ? Math.min(100, v / tgt * 100) : 0;
