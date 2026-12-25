@@ -1180,7 +1180,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <h2 style="font-size:19px">Days on track</h2>
     <div class="tally"><div class="g-ok"><b id="nOk">0</b>On track</div><div class="g-mid"><b id="nMid">0</b>Close</div><div class="g-bad"><b id="nBad">0</b>Other days</div></div>
     <div id="dayGrid" class="dgrid" role="list"></div>
-    <p class="mute" style="margin:0">On track is 90% to 105% of your calorie target, and Close is within 30% either way. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
+    <p class="mute" id="underTxt" style="margin:0;color:var(--link);font-weight:600" hidden></p>
+    <p class="mute" style="margin:0">On track is <span id="calRange">90%</span> to 105% of your calorie target, and Close is within 30% either way. Other days happen to everyone; your average is what counts. No color means nothing was logged. Today sits in the middle, dashed until the day is over; outlined days are still to come.</p>
   </section>
   <section class="card pv-range" aria-label="Calories by day">
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Calories by day</h2><span class="mute" id="calAvg"></span></div>
@@ -1591,7 +1592,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-94";
+const APP_VERSION = "2026.12.24-95";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2090,8 +2091,12 @@ function hitsAdd(d, k) {
   o[d] = [...new Set([...(o[d] || []), k])]; try { localStorage.setItem("brimly.hits", JSON.stringify(o)); } catch {}
 }
 // Two rules. While you log, a goal is hit (and celebrated) at 100%. Looking back (daily and weekly review, Insights), close counts as on target:
-// protein, fiber and hydration from 90% (over is fine), calories from 90% to 105%.
-const NEAR = { lo: 0.9, hi: 1.05 }, hitUp = (v, goal) => goal > 0 && v >= goal * NEAR.lo - 1e-6, hitCal = (v, goal) => v > 0 && goal > 0 && v / goal >= NEAR.lo - 1e-6 && v / goal <= NEAR.hi + 1e-6;
+// protein, fiber and hydration from 90% (over is fine), calories from 90% to 105%. When the goal is losing weight, a bit under is progress: calories count
+// from 85%, but never below a common daily minimum (1,500 for men, 1,200 otherwise). Deeper than that isn't praised: it costs muscle and energy.
+const NEAR = { lo: 0.9, cut: 0.85, hi: 1.05 }, cutting = () => goalRate() < -0.05;
+const calLo = goal => cutting() ? Math.min(NEAR.lo, Math.max(NEAR.cut, (BASIS === "m" ? 1500 : 1200) / goal)) : NEAR.lo;
+const underBy = (v, goal) => cutting() && hitCal(v, goal) && goal - v >= 50 ? Math.round((goal - v) / 10) * 10 : 0; // on track and under, on a cut
+const hitUp = (v, goal) => goal > 0 && v >= goal * NEAR.lo - 1e-6, hitCal = (v, goal) => v > 0 && goal > 0 && v / goal >= calLo(goal) - 1e-6 && v / goal <= NEAR.hi + 1e-6;
 const goalHit = x => x[3] > 0 && (x[0] === "fluids" ? x[2] >= x[3] * 0.995 : Math.round(x[2]) >= Math.round(x[3])); // as shown on screen: "180 of 180" is a hit
 const goalNear = x => hitUp(x[2], x[3]);
 // Points (0-1) for calories: full inside the range above, then easing off with distance from the plan; moving toward your goal eases off more slowly.
@@ -2900,7 +2905,8 @@ function buildReview() {
   const band = REV_BANDS.find(b => score >= b[0])[1];
   // --- goal block
   const wk = weekBalance(g.maint), diff = g.diff, lose = g.word === "lose", gain = g.word === "gain";
-  const dayChip = hitCal(kcal, num(T.calories)) || Math.abs(diff) <= GR.onTrack.day ? ["g", "On track"]
+  const under = underBy(kcal, num(T.calories)), deep = lose && kcal < num(T.calories) * calLo(num(T.calories));
+  const dayChip = under >= 100 ? ["g", "Ahead"] : deep ? ["a", "Deeper than planned"] : hitCal(kcal, num(T.calories)) || Math.abs(diff) <= GR.onTrack.day ? ["g", "On track"]
     : lose ? (g.bal > 0 ? ["b", "Surplus"] : diff < -600 ? ["a", "Deeper than planned"] : diff < 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : gain ? (g.bal < 0 ? ["b", "Deficit"] : diff > 600 ? ["a", "Bigger surplus"] : diff > 0 ? ["g", "Ahead"] : ["a", "Behind"])
     : ["a", diff > 0 ? "Above maintenance" : "Below maintenance"];
@@ -2916,8 +2922,8 @@ function buildReview() {
   // One rating scale everywhere: Great (on the mark), Good (almost there), Fair, Low. An optional short note explains it.
   const RT = (l, note) => [["g", "g2", "a", "b"][l], ["Great", "Good", "Fair", "Low"][l], note || ""];
   const up = (r, a, b, c) => r >= a ? 0 : r >= b ? 1 : r >= c ? 2 : 3, cap = (v, L) => v <= L ? 0 : v <= L * GR.rate.cap[0] ? 1 : v <= L * GR.rate.cap[1] ? 2 : 3;
-  const rk = kc ? kcal / kc : 1, inR = GR.rate.kcal.filter(([a, b]) => rk >= a - 1e-6 && rk <= b + 1e-6).length;
-  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - inR, inR < 3 ? (kcal > kc ? "over target" : "under target") : "")]);
+  const rk = kc ? kcal / kc : 1, inR = hitCal(kcal, kc) ? 3 : Math.min(2, GR.rate.kcal.filter(([a, b]) => rk >= a - 1e-6 && rk <= b + 1e-6).length);
+  macros.push(["Calories", fmt(Math.round(kcal)), fmt(kc), RT(3 - inR, inR < 3 ? (kcal > kc ? "over target" : "under target") : under ? `${fmt(under)} under, extra progress` : "")]);
   if (pc) macros.push(["Protein", `${nfmt(P)} g`, `${pc} g`, pTop ? ["g", "Excellent", `${Math.round(pShare * 100)}% of your calories`] : RT(up(P / pc, ...GR.rate.protein), `${Math.round(pShare * 100)}% of your calories`)]);
   if (cc) { const o = Cb - cc, k = ok(cc); macros.push(["Carbs", `${nfmt(Cb)} g`, `${cc} g`, RT(o <= k ? 0 : o <= 2 * k ? 1 : o <= 3 * k ? 2 : 3, o > 0 && o <= k ? "a little over, no problem" : o > k ? "over target" : "")]); }
   if (fc) { const o = F - fc, k = ok(fc); macros.push(["Fat", `${nfmt(F)} g`, `${fc} g`, F < fl ? RT(F >= fl * 0.75 ? 2 : 3, `below the ${fl} g floor`) : RT(o <= k ? 0 : o <= 2 * k ? 1 : 2, o > k ? "over target" : F < fc ? "under target is fine" : "")]); }
@@ -2964,7 +2970,7 @@ function buildReview() {
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
   const near = hitCal(kcal, kc) || Math.abs(g.diff) <= GR.onTrack.day || (toward && Math.abs(g.diff) <= 600); // generous scoring never turns an off-plan day into "on track"
-  const goalBit = near ? "On track for your goal." : lose && g.bal > 0 ? "A higher-calorie day. Your week is what counts." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
+  const goalBit = under >= 100 ? `${fmt(under)} calories under your goal: extra progress today.` : deep ? "Well under your goal today. Eating enough helps you keep muscle and energy." : near ? "On track for your goal." : lose && g.bal > 0 ? "A higher-calorie day. Your week is what counts." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
   const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : ` Next to build on: ${weak.label.toLowerCase()}.`;
   const plus = !near && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
   return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
@@ -3039,7 +3045,7 @@ async function settleReview() { // saves the finished day; again only if the log
 }
 // A review needs a mostly-logged day: 90% of your calorie target for today, 80% for earlier days (they're finished).
 function reviewReady() {
-  const kc = num(S.targets?.calories), got = (S.entries || []).reduce((a, x) => a + num(x.calories), 0), need = S.day === todayStr() ? 0.9 : 0.8;
+  const kc = num(S.targets?.calories), got = (S.entries || []).reduce((a, x) => a + num(x.calories), 0), need = S.day === todayStr() ? calLo(kc || 1) : 0.8;
   return { ok: revDone() || (kc > 0 && got >= kc * need), pct: kc ? Math.round(got / kc * 100) : 0, need: Math.round(need * 100), today: S.day === todayStr() };
 }
 const reviewLockText = r => r.today ? `Your daily review unlocks once you’ve logged ${r.need}% of your calories. You’re at ${r.pct}%.`
@@ -6099,7 +6105,7 @@ function wkBand(w) {
   return { g, band: WK_BANDS.find(b => (b[0] === 80 && share < 0.55 ? 0 : s) >= b[0])[1] }; // "Excellent" also needs more than half of the dots filled
 }
 function wkGoal(w, g) {
-  const d = g.diff, off = Math.abs(d), pace = g.word === "maintain" ? (off <= 150 ? "On track" : d > 0 ? "A little above" : "A little below") : off <= 150 ? "On track" : (g.word === "lose") === (d < 0) ? "Ahead of plan" : off <= 400 ? "A little slower" : "Slower than planned";
+  const d = g.diff, off = Math.abs(d), pace = g.word === "maintain" ? (off <= 150 ? "On track" : d > 0 ? "A little above" : "A little below") : off <= 150 ? "On track" : g.word === "lose" && w.cal < num(S.targets.calories) * calLo(num(S.targets.calories)) ? "Faster than planned" : (g.word === "lose") === (d < 0) ? "Ahead of plan" : off <= 400 ? "A little slower" : "Slower than planned";
   const move = v => `${v < 0 ? "losing" : "gaining"} about ${r1(Math.abs(v))} lb`, est = g.bal * 7 / 3500, cals = Math.abs(est) < 0.15 ? "Your calories point to holding steady." : `Your calories point to ${move(est)} a week.`;
   if (w.lb == null) return [pace, `${cals} Weigh in twice next week to see how the scale compares.`];
   const lb = r1(w.lb), scale = Math.abs(lb) < 0.2 ? "Steady on the scale." : `${lb < 0 ? "Down" : "Up"} ${Math.abs(lb)} lb on the scale.`;
@@ -6135,7 +6141,7 @@ function wkOptions(w, pat) {
   if (w.n < 3) return [{ k: "log", n: 4, why: "Rough entries count. Four days is enough for a real review next week." }, { k: "fluids", n: 3, why: "The easiest one to start with: water is one tap on My Day." }, { ...keep, why: "No goal, no pressure. Just log when you can." }];
   const staple = k => { const s = staplesFor(k)[0], v = s && Math.round(s.per); return s && v >= (k === "fiber" ? 4 : 15) ? ` You already get about ${v} g each time from ${/^[A-Z][a-z]+( [a-z]+)*$/.test(s.name) ? s.name.toLowerCase() : s.name}.` : ""; }, got = k => w.hits[k] ? `You hit it on ${w.hits[k]} this week.` : "One small step from this week.", n = k => Math.max(2, Math.min(6, w.hits[k] + 2)), out = [];
   if (pat?.k === "weekend" && wkWeekend(w) > w.cal + 150) out.push({ k: "weekend", n: 0, base: Math.round(wkWeekend(w)), why: "A little less on Saturday and Sunday, and weekdays stay as they are." });
-  w.keys.filter(k => w.hits[k] < Math.min(6, w.n)).sort((a, b) => w.hits[a] - w.hits[b] || ["protein", "fiber", "fluids", "cal"].indexOf(a) - ["protein", "fiber", "fluids", "cal"].indexOf(b)).forEach(k => out.push({ k, n: n(k), base: w.hits[k], why: got(k) + (k === "protein" || k === "fiber" ? staple(k) : k === "fluids" ? " A glass with each meal goes a long way." : " Within 15% counts.") }));
+  w.keys.filter(k => w.hits[k] < Math.min(6, w.n)).sort((a, b) => w.hits[a] - w.hits[b] || ["protein", "fiber", "fluids", "cal"].indexOf(a) - ["protein", "fiber", "fluids", "cal"].indexOf(b)).forEach(k => out.push({ k, n: n(k), base: w.hits[k], why: got(k) + (k === "protein" || k === "fiber" ? staple(k) : k === "fluids" ? " A glass with each meal goes a long way." : cutting() ? " A little under counts too." : " Close to it counts.") }));
   if (w.n < 6) out.push({ k: "log", n: Math.min(7, w.n + 2), base: w.n, why: `You logged ${w.n}. More days make next week’s review sharper.` });
   if (w.weighs < 2 && weighEvery()) out.push({ k: "weigh", n: 2, base: w.weighs, why: "Two mornings are enough to see which way you’re moving." });
   return [...out.slice(0, 2), keep];
@@ -6289,6 +6295,8 @@ function renderProgress() {
   const gst = gdays.map(d => d === today ? "today" : d > today ? "future" : dayStatus(by[d]?.cal, t.calories));
   const count = k => gst.filter(x => x === k).length;
   $("pvSub").textContent = `Last ${n} days · target ${fmt(t.calories)} kcal`;
+  { const goal = num(t.calories), all = days.filter(d => d !== today).map(d => underBy(num(by[d]?.cal), goal)).filter(Boolean), sum = all.reduce((a, b) => a + b, 0); // a cut: what being a little under has added up to
+    $("calRange").textContent = `${Math.round(calLo(goal || 1) * 100)}%`; $("underTxt").hidden = sum < 100; $("underTxt").textContent = `About ${fmt(sum)} calories under your goal over ${all.length === 1 ? "1 day" : `${all.length} days`} in the last ${n}. That’s extra progress.`; }
   $("nOk").textContent = count("ok"); $("nMid").textContent = count("mid"); $("nBad").textContent = count("bad");
   const cols = n === 7 ? 7 : 10;
   $("dayGrid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
