@@ -1592,7 +1592,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.24-95";
+const APP_VERSION = "2026.12.24-96";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2561,14 +2561,24 @@ function renderSupps() {
 $("supChip").onclick = () => { renderSupps(); openSheet("supSheet"); };
 $("supEdit").onclick = () => { closeSheet("supSheet"); show("supps"); };
 $("supAll").onclick = () => { const reg = supDoses(); setDoses(reg, !reg.every(isTaken)); };
+// "Later": back in an hour, or at bedtime if that comes first. The phone reminder waits with it.
+const supLater = () => { try { const o = JSON.parse(localStorage.getItem("brimly.supNow") || "{}"); return o.day === todayStr() ? o : { day: todayStr(), at: {} }; } catch { return { day: todayStr(), at: {} }; } };
+function supSnooze(k) {
+  const now = new Date(), bed = new Date(now), [h, m] = (remState().at || "22:00").split(":").map(Number); bed.setHours(h, m || 0, 0, 0); if (h < 12) bed.setDate(bed.getDate() + 1);
+  const left = bed - now, at = new Date(left > 6e5 && left < 36e5 ? +bed : +now + 36e5), o = supLater(); o.at[k] = at.toISOString();
+  try { localStorage.setItem("brimly.supNow", JSON.stringify(o)); } catch {}
+  db.from("push_subs").update({ snooze: { date: o.day, at: o.at } }).eq("user_id", S.uid).then(() => {}, () => {});
+  renderSupNow(); toast(`Okay. Back at ${at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`);
+}
 // In the app: a few minutes after the last item of a meal is logged, offer that meal's supplements.
 let supNowT = 0;
 function renderSupNow() {
   const card = $("supNow"); if (!card) return; clearTimeout(supNowT); card.hidden = true;
   if (!S.goalArmed || !S.suppReady || !S.dayRow || S.day !== todayStr()) return;
-  const now = new Date(), min = now.getHours() * 60 + now.getMinutes(); let off = []; try { off = JSON.parse(localStorage.getItem("brimly.supNow") || "[]"); } catch {}
+  const now = new Date(), min = now.getHours() * 60 + now.getMinutes(), later = supLater().at;
   for (const [k, , meals] of [...SLOTS].reverse()) {
-    const open = supDoses().filter(d => d.slot === k && d.plan.remind !== false && !isTaken(d)); if (!open.length || off.includes(S.day + k)) continue;
+    const open = supDoses().filter(d => d.slot === k && d.plan.remind !== false && !isTaken(d)); if (!open.length) continue;
+    const back = later[k] ? Date.parse(later[k]) - Date.now() : 0; if (back > 0) { supNowT = setTimeout(renderSupNow, back + 500); continue; }
     const mine = (S.entries || []).filter(x => meals.includes(x.meal)); if (!mine.length) continue;
     if (min < SLOT_FROM[k]) { supNowT = setTimeout(renderSupNow, (SLOT_FROM[k] - min) * 6e4 + 1e3); continue; }
     const wait = Math.max(...mine.map(x => Date.parse(x.created_at || "") || 0)) + 18e4 - Date.now();
@@ -2576,7 +2586,7 @@ function renderSupNow() {
     const names = open.map(d => d.name);
     card.replaceChildren(brimletOn() ? brimlet("hello", 0.6, 60) : "", h("div", {}, h("b", {}, names.length > 3 ? `Time for ${names.length} supplements` : `Time for ${names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names.at(-1)}`), h("span", { class: "mute" }, `Based on your ${{ am: "morning", noon: "lunchtime", din: "dinner", bed: "evening" }[k]} supplement schedule.`)),
       h("div", { class: "weighbtns" }, h("button", { type: "button", class: "btn soft", onclick: () => setDoses(open, true) }, names.length > 1 ? "Took them" : "Took it"),
-        h("button", { type: "button", class: "linkb", onclick: () => { try { localStorage.setItem("brimly.supNow", JSON.stringify([...off, S.day + k].slice(-12))); } catch {} renderSupNow(); } }, "Later")));
+        h("button", { type: "button", class: "linkb", onclick: () => supSnooze(k) }, "Later")));
     card.hidden = false; return;
   }
 }

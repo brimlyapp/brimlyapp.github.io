@@ -1,6 +1,6 @@
 BRIMLY
 Food, hydration and lifting, all in one calm place.
-Brimly 2.0 · current build: 2026.12.23-81   |   food-search function: 2026.12.22-34   |   setup version: 18
+Brimly 2.0 · current build: 2026.12.24-96   |   food-search function: 2026.12.22-34   |   setup version: 21
 
 ==============================================================================
 CONTENTS
@@ -53,6 +53,11 @@ One server function: food-search (Supabase Edge Function)
   the app asks the function. It also does the heavy lifting: searching
   several databases, ranking, tidying names, AI estimates, invites.
 
+A second, small function: reminders (Supabase Edge Function)
+  Sends supplement reminders to phones. The database calls it every five
+  minutes. It can see which meal was logged and when, and what's checked off,
+  never what you ate or how much.
+
 Food data sources
   - USDA FoodData Central: plain foods (tomato, chicken breast) with
     household portions and vitamins/minerals. Free.
@@ -85,7 +90,9 @@ README.txt            This file.
 VERSION-HISTORY.txt   What changed in every revision.
 
 Kept in the project zip, NOT on GitHub Pages (they run in Supabase):
-food-search.ts        Code for the Supabase Edge Function.
+food-search.ts        Code for the main Supabase Edge Function.
+reminders.ts          Code for the reminders function.
+supp-barcode.ts       Code for supplement barcode lookups.
 setup.sql ... setup8.sql   Database setup scripts, run once each, in order.
 
 
@@ -181,9 +188,8 @@ Today screen
     counted only from foods that actually have that data, so missing data
     never shows as 0%.
   - Note for the day.
-  - Lifting card ("Lifted today: Push day") with View, and an X to shrink
-    it to a small pill for the rest of the day. Tap the pill to bring it
-    back; it returns by itself the next day.
+  - Food shortcuts and workouts live on their own pages: your usuals (the 5
+    you log or star most) in My Foods, workouts in Activity.
 
 Desktop layout
   Turns on automatically at 1024 px wide or wider, or can be forced in
@@ -200,20 +206,23 @@ Insights (renamed from Progress)
   automatically from finished workouts: sets, pounds moved, change since
   last time, and strength trend per exercise), body weight trend, streak.
 
-Lifting
-  - Setup lives in Menu > Lifting plan: goal, split, days and exercises.
-    Tapping a choice moves on by itself (no extra Next). It's a one-time
-    walkthrough, with "Change days and exercises" and "Start setup over".
-  - Your plan: Push / Pull / Legs + Abs (Machine Shoulder Press on Legs +
-    Abs day), with your exact machines and set/rep schemes.
-  - No fixed calendar: schedules change, so you pick the day at the gym
-    (or ahead). "Up next" suggests the day you did longest ago.
-  - Gym mode: workout clock, % complete, tap ✓ to log a set instantly
-    (prefilled from last time), ✎ to adjust. Rest timer starts by itself:
-    150 s for presses and pulls, 100 s for raises and curls, with -15,
-    +15 and Done. Screen stays awake. Finish shows a summary and records.
-  - Cardio: "Add cardio" on any day, calories estimated from activity,
-    effort and your last weigh-in.
+Activity (gym and outdoors)
+  - Setup, one question per screen: how you like to move, goal, split, pick
+    exercises for each workout, then sets, rest and weight. 132 exercises,
+    searchable by name, muscle or equipment, with an "At Planet Fitness"
+    filter (compiled from published lists; clubs differ). Your own can be
+    added. Any exercise can show kg instead of lb.
+  - "How many days a week?" lays out the schedule. It begins the day of the
+    first workout, so nobody starts out behind. Workouts take turns.
+  - Any day can be postponed (later days shift until a rest day), skipped or
+    changed, with undo. Any workout, or a free workout, can start unplanned.
+  - Brimlet offers to adjust the schedule after a missed or different workout,
+    a week away, or two weeks at another pace.
+  - Gym mode: tap ✓ to log a set, rest timer with a chime (it can play with
+    the silent switch on), screen stays awake. A workout can be started over
+    or discarded; one left open overnight asks what to do with it.
+  - Cardio and outdoor activities: calories estimated from activity, effort
+    and your last weigh-in.
 
 My foods and recipes
   - Foods: everything you scan and log is saved here, and your edited version
@@ -231,8 +240,7 @@ My foods and recipes
     Logging a recipe logs one serving.
 
 Menu
-  Targets and goals, Weight check, Lifting plan, My foods, Recipes and
-  saved meals, Appearance, Check connections, Backup and export (JSON and
+  Targets and goals, Weight check, Appearance, Check connections, Backup and export (JSON and
   CSV, plus restore), Clear logged data (1, 3, 7, 14, 30, 365 days or all
   time, counted first, two taps plus a confirmation), Invite family and
   friends, Sign out (warns if offline changes haven't synced).
@@ -261,8 +269,9 @@ Onboarding (why it works this way)
   New accounts (no targets and nothing logged) answer one question per screen.
   The first question ("new to this" or "tracked before") decides whether each
   screen explains itself. Answers feed the same calculator used in Targets, set
-  vitamin targets by sex, show the chosen meals, set the bedtime used by the
-  reminder and review. A weight typed here is only used for the estimate; the
+  vitamin targets by sex and show the chosen meals. It's 9 screens, or 10 with
+  supplements (bedtime is asked there). Activity has its own setup, the first
+  time it's opened. Brimly is for adults, 18 and over; age isn't verified. A weight typed here is only used for the estimate; the
   weight log holds real weigh-ins only. Nothing in it is Pro-only. A 20-second
   tour follows, and Menu > Show me around replays it.
 
@@ -272,7 +281,8 @@ Supplements
   times belong to meals (Breakfast or AM Snack, Lunch, Dinner, Late Night
   Snack). Reminders go out about 15 minutes after that meal's last item is
   logged, or at a set latest time if it isn't logged; bedtime covers anything
-  still unchecked. A powder in water adds to fluids when checked; in milk or
+  still unchecked. "Later" brings a reminder back in an hour, or at bedtime if
+  that comes first. An Evening item counts from 5 PM. A powder in water adds to fluids when checked; in milk or
   juice it logs the drink too; both are undone when unchecked. Barcodes are
   looked up in the NIH Dietary Supplement Label Database (public domain, no
   key), with a typed name or a label photo as the fallback.
@@ -281,7 +291,9 @@ Daily review
   Offered, never required, once a day is 90% logged (80% for past days). Fixed
   rules score it, so the same day always gets the same result: Excellent, Good,
   Fair, Getting there or Tough day. The tone is encouragement, not judgement:
-  protein, fiber and calorie goals count as hit within 15%, hydration at 90%.
+  protein, fiber and hydration count as on target from 90%, and calories from
+  90% to 105%. (While logging, goals are celebrated at 100%.)
+  With a weight-loss goal, calories count from 85% (not below 1,500 for men, 1,200 otherwise).
   Excellent and Good days get a short celebration.
 
 Food library (why it exists)
@@ -349,8 +361,8 @@ Updates
    progress).
 4. Open the app, tap the update bar if it appears, and check the version
    number at the bottom of Today or Menu.
-5. If the release notes say so: run the new setupN.sql, and/or paste and
-   deploy food-search.ts.
+5. If the release notes say so: run brimly-setup.sql again, and/or deploy
+   the function they name.
 
 
 8. TROUBLESHOOTING

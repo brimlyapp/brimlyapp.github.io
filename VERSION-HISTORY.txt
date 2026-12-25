@@ -10,6 +10,23 @@ notes, so a change may sit one build earlier or later than it actually
 shipped.
 
 ==============================================================================
+App 2026.12.23-82 to 2026.12.24-96   |   Function -34, reminders 2   |   Setup version 19 to 21
+  - Activity replaces Lifting (-84, -85): gym and outdoors, 132 exercises with
+    a Planet Fitness filter, kg or lb per exercise, "How many days a week?",
+    and a schedule you can postpone, skip or change. Brimlet offers to adjust.
+  - Workouts can be started over or discarded (-87). Rest timer in the theme
+    with a louder chime (-86).
+  - Supplement reminders see logged meals and checked-off items (-93), sent by
+    their own function (setup section 20). "Later" comes back in an hour, or
+    at bedtime (-96, section 21).
+  - Setup is 9 or 10 screens, 18 and over (-92).
+  - Goals are celebrated at 100%; reviews count calories from 90% to 105%
+    (-83), from 85% when losing weight (-95).
+  - My Day is simpler: no workout card (-89) or food chips (-90); your usuals
+    are a slim row in My Foods (-91). Saved goals show mid-screen (-94).
+  - Send feedback in the Menu (-82, section 19).
+
+==============================================================================
 App 2026.12.22-67 to 2026.12.23-81   |   Function -34, supp-barcode -2   |   Setup version 17 to 18
   - My Foods rebuilt (-78): scans are saved and editable, one search, your
     usuals, what fits today, a meal builder, and 26 recipe ideas with numbers
