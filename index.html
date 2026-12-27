@@ -561,6 +561,7 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
+.moremeals{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.moremeals:empty{display:none}.moremeals button{min-height:44px;padding:0 14px;background:none;color:var(--link);font-size:14px;font-weight:600}
 .fold>.row:first-child{justify-content:space-between;align-items:center!important;gap:10px;margin:-18px -20px;padding:18px 20px;cursor:pointer}.fold>.row:first-child .mute{flex:1;min-width:0;text-align:right;font-size:13px;white-space:nowrap}
 .fold>.row:first-child::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-135deg);margin:6px 3px 0 2px;transition:transform .2s}
 .fold.shut>.row:first-child::after{transform:rotate(45deg);margin-top:-4px}.fold.shut>:not(:first-child){display:none!important}
@@ -1091,6 +1092,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section id="supNow" class="brimcard" aria-label="Supplement reminder" hidden></section>
   <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
   <div id="meals" class="stack" style="gap:14px"></div>
+  <div id="moreMeals" class="moremeals" role="group" aria-label="Add to another meal"></div>
   </div>
   <div class="tcol tright">
   <div class="tsum">
@@ -1606,7 +1608,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.25-100";
+const APP_VERSION = "2026.12.27-101";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -5029,9 +5031,11 @@ function renderToday() {
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
   $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, mealTxt(m))));
+  const addTo = m => { S.meal = m; renderAdding(); scrollTo(0, 0); $("q").focus(); };
+  // Meals that aren't among your usual ones: one tap adds to it for this day only, your usual meals stay as they are.
+  $("moreMeals").replaceChildren(...MEALS.filter(m => !shown.includes(m)).map(m => h("button", { type: "button", "aria-label": `Add to ${mealTxt(m)}`, onclick: () => addTo(m) }, `+ ${mealTxt(m)}`)));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
-    const goAdd = () => { S.meal = m; renderAdding(); scrollTo(0, 0); $("q").focus(); };
     const mac = (c, l, v) => h("span", {}, h("i", { style: `background:${c}` }), `${l} ${fmt(v)}`);
     const left = rows.length
       ? h("button", { type: "button", class: "mtoggle", "aria-expanded": open, "aria-label": `${mealTxt(m)}, ${fmt(k)} kilocalories, ${rows.length} items. ${open ? "Hide" : "Show"} items`,
@@ -5043,7 +5047,7 @@ function renderToday() {
       : h("div", { class: "mtoggle static" }, h("span", { class: "mname" }, mealTxt(m)), h("span", { class: "msum" }, "Nothing yet"));
     const head = h("div", { class: "mhead" }, left, h("div", { class: "acts" },
       rows.length ? null : h("button", { type: "button", class: "copy", title: "Copy from yesterday", "aria-label": `Copy ${mealTxt(m)} from yesterday`, onclick: () => copyYesterday(m) }, ic(ICON.copy)),
-      h("button", { type: "button", class: "plus", "aria-label": `Add to ${mealTxt(m)}`, onclick: goAdd }, ic(ICON.plus))));
+      h("button", { type: "button", class: "plus", "aria-label": `Add to ${mealTxt(m)}`, onclick: () => addTo(m) }, ic(ICON.plus))));
     return h("section", { class: "mcard" + (open ? " open" : ""), "aria-label": mealTxt(m) }, head, ...(open ? [...rows.map(entryRow),
       h("div", { class: "msave" }, h("button", { type: "button", onclick: () => saveMealFrom(m) }, rows.length > 1 ? "Save these as a meal" : "Save as a meal"))] : []));
   }));
