@@ -333,7 +333,7 @@ html.desk .panel{border-radius:24px;max-height:86vh;padding:20px}
 html.desk #parseSheet .panel{max-width:640px}
 html.desk button:not(:disabled),html.desk summary,html.desk label.switch{cursor:pointer}
 html.desk .results li button:hover,html.desk .entry .emain:hover,html.desk .mbtn:hover,html.desk .item:hover{background:var(--tint)}
-html.desk .chip:hover,html.desk .mchip:hover{outline:2px solid var(--line)}
+html.desk .chip:hover{outline:2px solid var(--line)}
 html.desk .btn:hover{filter:brightness(1.06)}
 html.desk .kbd{display:inline}
 .kbd{display:none;font-size:12px;color:var(--mute)}
@@ -560,8 +560,9 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nrow .nv{color:var(--mute);white-space:nowrap}
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mchips{display:flex;flex-wrap:wrap;gap:8px}
-.moremeals{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.moremeals:empty{display:none}.moremeals button{min-height:44px;padding:0 14px;background:none;color:var(--link);font-size:14px;font-weight:600}
+.editmeals{align-self:center;min-height:44px;padding:0 18px;background:none;color:var(--link);font-size:14px;font-weight:600}
+.mhead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .2s}.mhead.held{transform:scale(.97)}
+#dmRows .switch{min-height:52px;border-bottom:1px solid var(--line)}#dmRows .switch:last-child{border:0}#dmRows small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .fold>.row:first-child{justify-content:space-between;align-items:center!important;gap:10px;margin:-18px -20px;padding:18px 20px;cursor:pointer}.fold>.row:first-child .mute{flex:1;min-width:0;text-align:right;font-size:13px;white-space:nowrap}
 .fold>.row:first-child::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-135deg);margin:6px 3px 0 2px;transition:transform .2s}
 .fold.shut>.row:first-child::after{transform:rotate(45deg);margin-top:-4px}.fold.shut>:not(:first-child){display:none!important}
@@ -600,8 +601,6 @@ html:not(.desk) .ncard:not([open]) .ntop{flex-direction:row;flex-wrap:wrap;align
 html:not(.desk) .ncard[open] .ntop{font-size:16px}
 html:not(.desk) .ncard .nchev{width:8px;height:8px}
 html:not(.desk) .tcol.tright{gap:8px}
-.mchip{height:36px;padding:0 14px;border-radius:18px;background:var(--card);color:var(--mute);font-weight:500;font-size:14px;border:2px solid transparent}
-.mchip[aria-pressed=true]{background:var(--tint);color:var(--link);font-weight:700;border-color:var(--link)}
 .mtoggle{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:2px 0;border-radius:10px}
 .mtoggle.static{cursor:default}
 .mname{font:600 19px Outfit,sans-serif;display:flex;align-items:center;gap:6px}
@@ -1092,7 +1091,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section id="supNow" class="brimcard" aria-label="Supplement reminder" hidden></section>
   <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
   <div id="meals" class="stack" style="gap:14px"></div>
-  <div id="moreMeals" class="moremeals" role="group" aria-label="Add to another meal"></div>
+  <button type="button" class="editmeals" id="editMeals">Edit meals</button>
   </div>
   <div class="tcol tright">
   <div class="tsum">
@@ -1346,10 +1345,6 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <p class="mute" id="tWaterHint" style="margin:-4px 0 0;font-size:13px"></p>
     <p class="mute" style="margin:0">Daily Values are what the % on food labels uses. The men's and women's options use the National Academies' recommended daily amounts, which fit you more closely (for example, iron is 8 mg for men and 18 mg for women). Sodium, saturated fat and added sugars are limits to stay under.</p>
   </section>
-  <section class="card" aria-label="Meals on My Day"><h2 style="font-size:19px">Meals on My Day</h2>
-    <p class="mute" style="margin:0">Tap to show or hide a meal. One with food in it always shows.</p>
-    <div id="mealChips" class="mchips" role="group" aria-label="Show or hide meals"></div>
-  </section>
   <details class="card barcard" id="xBox">
     <summary><span class="ntop"><b>Calculate my targets</b><span class="msum">Based on your body, daily movement and training</span></span><span class="nchev" aria-hidden="true"></span></summary>
     <form id="xForm" class="stack xform">
@@ -1522,6 +1517,11 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section class="dsec" style="margin-top:14px"><h3>Note for the day</h3><span class="mute" id="noteSum" hidden></span>
     <textarea id="dayNote" rows="3" placeholder="How you felt, training, anything unusual" aria-label="Note for the day" style="width:100%"></textarea></section>
 </div></div>
+<div class="sheet" id="dayMeals" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dmTitle" style="margin:0">Your meals</h2><button type="button" class="round" data-close="dayMeals" aria-label="Close">✕</button></div>
+  <p class="smsg" role="status"></p><p class="mute" style="margin:0">Switch on the meals you want on My Day.</p><div id="dmRows"></div>
+  <button type="button" class="btn" data-close="dayMeals">Done</button>
+</div></div>
 <div class="sheet" id="fluSheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="fluTitle">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="fluTitle" style="margin:0">Hydration</h2><button type="button" class="round" data-close="fluSheet" aria-label="Close">✕</button></div>
   <p class="smsg" role="status"></p><div id="fluGoalBox" class="stack" style="gap:6px"></div><div class="flbody" id="fluBody"></div>
@@ -1608,7 +1608,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.27-101";
+const APP_VERSION = "2026.12.27-102";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -5030,10 +5030,8 @@ function renderToday() {
   if (!$("daySheet").hidden) renderDaySummary();
   if (S.range === "day" && S.tab === "progress") renderProgress(); queueClassify(); queueFill(); if (typeof renderWeekBanner === "function") renderWeekBanner();
   const shown = MEALS.filter(m => S.meals.includes(m) || e.some(x => mealOf(x) === m));
-  $("mealChips").replaceChildren(...MEALS.map(m => h("button", { type: "button", class: "mchip", "aria-pressed": shown.includes(m), onclick: () => toggleMeal(m) }, mealTxt(m))));
+  if (!$("dayMeals").hidden) renderDayMeals();
   const addTo = m => { S.meal = m; renderAdding(); scrollTo(0, 0); $("q").focus(); };
-  // Meals that aren't among your usual ones: one tap adds to it for this day only, your usual meals stay as they are.
-  $("moreMeals").replaceChildren(...MEALS.filter(m => !shown.includes(m)).map(m => h("button", { type: "button", "aria-label": `Add to ${mealTxt(m)}`, onclick: () => addTo(m) }, `+ ${mealTxt(m)}`)));
   $("meals").replaceChildren(...shown.map(m => {
     const rows = e.filter(x => mealOf(x) === m), k = sum(rows, "calories"), open = S.open.has(m);
     const mac = (c, l, v) => h("span", {}, h("i", { style: `background:${c}` }), `${l} ${fmt(v)}`);
@@ -5570,17 +5568,27 @@ function renderNutrients() {
       return h("div", {}, r, info); })() : row(n, n[3], true)),
     h("p", { class: "mute", style: "margin:0;font-size:12px" }, "Tap a nutrient to see which foods it came from.")].filter(Boolean));
 }
+// Which meals My Day shows. A meal with food in it always shows that day, even when switched off here.
 function toggleMeal(m) {
-  if (S.meals.includes(m)) {
-    if (S.entries.some(x => mealOf(x) === m)) return say(`${mealTxt(m)} has something logged today. Remove it first to hide it.`);
-    S.meals = S.meals.filter(x => x !== m);
-  } else S.meals = MEALS.filter(x => x === m || S.meals.includes(x));
-  if (!S.meals.length) S.meals = ["Breakfast"];
-  if (!S.meals.includes(S.meal)) S.meal = mealFor(S.meals);
+  const next = MEALS.filter(x => x === m ? !S.meals.includes(m) : S.meals.includes(x));
+  if (!next.length) { renderDayMeals(); return say("Keep at least one meal on."); }
+  S.meals = next; if (!S.meals.includes(S.meal)) S.meal = mealFor(S.meals);
   try { localStorage.setItem("brimly.meals", JSON.stringify(S.meals)); } catch {}
   db.from("profiles").upsert({ user_id: S.uid, meals: S.meals }, { onConflict: "user_id" }).then(() => {}, () => {});
   renderToday();
 }
+const renderDayMeals = () => $("dmRows").replaceChildren(...MEALS.map(m => { const on = S.meals.includes(m), food = S.entries.some(x => mealOf(x) === m);
+  return h("label", { class: "switch" }, h("span", {}, mealTxt(m), !on && food ? h("small", {}, "Has food, so it still shows for this day") : null), h("input", { type: "checkbox", role: "switch", checked: on, onchange: () => toggleMeal(m) }), h("span", { class: "tog", "aria-hidden": "true" })); }));
+const openDayMeals = () => { openSheet("dayMeals"); renderDayMeals(); };
+$("editMeals").onclick = openDayMeals;
+// Press and hold a meal for half a second to open the same menu.
+{ let t = 0, x = 0, y = 0, el = null, held = false; const box = $("meals"), stop = () => { clearTimeout(t); el?.classList.remove("held"); el = null; };
+  box.addEventListener("pointerdown", e => { held = false; stop(); if (e.button) return; el = e.target.closest(".mhead"); if (!el || e.target.closest(".acts")) return void (el = null); x = e.clientX; y = e.clientY;
+    el.classList.add("held"); t = setTimeout(() => { held = true; stop(); try { navigator.vibrate?.(15); } catch {} openDayMeals(); }, 500); });
+  box.addEventListener("pointermove", e => { if (el && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => box.addEventListener(n, stop));
+  addEventListener("click", e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true); // the lift after a hold isn't a tap
+  box.addEventListener("contextmenu", e => { if (e.target.closest(".mhead")) e.preventDefault(); }); }
 function splitEntry(raw) {
   let name = String(raw || ""), amt = "", brand = "", m;
   if ((m = name.match(/^(.*?),\s*([\d.]+\s[^,()]*\([\d.]+\s?g\))$/))) { name = m[1]; amt = m[2]; }
