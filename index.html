@@ -561,7 +561,7 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .nrow .nv{color:var(--mute);white-space:nowrap}
 .nhead{font:600 14px Outfit,sans-serif;color:var(--mute);margin:4px 0 -4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.editmeals{align-self:center;min-height:44px;padding:0 18px;background:none;color:var(--link);font-size:14px;font-weight:600}
+.editmeals{align-self:flex-start;min-height:44px;margin-bottom:-10px;padding:0 4px;background:none;color:var(--link);font-size:14px;font-weight:600}
 .mhead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .2s}.mhead.held{transform:scale(.97)}
 #dmRows .switch{min-height:52px;border-bottom:1px solid var(--line)}#dmRows .switch:last-child{border:0}#dmRows small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .fold>.row:first-child{justify-content:space-between;align-items:center!important;gap:10px;margin:-18px -20px;padding:18px 20px;cursor:pointer}.fold>.row:first-child .mute{flex:1;min-width:0;text-align:right;font-size:13px;white-space:nowrap}
@@ -1091,8 +1091,8 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
   <section id="brimCard" class="brimcard" aria-label="Brimlet" hidden></section>
   <section id="supNow" class="brimcard" aria-label="Supplement reminder" hidden></section>
   <section id="weighCard" class="brimcard" aria-label="Weigh-in reminder" hidden></section>
-  <div id="meals" class="stack" style="gap:14px"></div>
   <button type="button" class="editmeals" id="editMeals">Edit meals</button>
+  <div id="meals" class="stack" style="gap:14px"></div>
   </div>
   <div class="tcol tright">
   <div class="tsum">
@@ -1644,7 +1644,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.29-103";
+const APP_VERSION = "2026.12.29-104";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2421,7 +2421,7 @@ async function loadRecent() {
   S.recent = overlay(out, "entries", r => r.eaten_on >= cut); renderProgress();
 }
 async function loadFoods() { const { data, error } = await readOr(db.from("foods").select("*").order("name"), d => C.foods = d, () => C.foods); if (error) return fail("Couldn’t load My Foods", error); S.foods = overlay(data, "foods"); if (!error) importScans(); renderFoods(); }
-async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); }
+async function loadRecipes() { const { data, error } = await readOr(db.from("recipes").select("*").order("name"), d => C.recipes = d, () => C.recipes); if (error) return fail("Couldn’t load recipes", error); S.recipes = data; renderFoods(); completeRecipes(); }
 async function loadWeights() { const { data, error } = await readOr(db.from("weights").select("*").gte("weighed_on", addDays(todayStr(), -120)).order("weighed_on"), d => C.weights = d, () => C.weights); if (error) return fail("Couldn’t load weights", error); S.weights = overlay(data, "weights", () => true, "weighed_on").sort((a, b) => a.weighed_on < b.weighed_on ? -1 : 1); renderProgress(); renderWeight(); renderWeigh(); }
 async function loadTargets() {
   const { data, error } = await readOr(db.from("profiles").select("*"), d => C.profiles = d, () => C.profiles);
@@ -4730,7 +4730,34 @@ const customToFood = c => {
 };
 const ingTotals = ings => ({ calories: sum(ings, "calories"), protein: sum(ings, "protein"), carbs: sum(ings, "carbs"), fat: sum(ings, "fat") });
 function recipePer(r) { const t = ingTotals(r.ingredients || []), s = num(r.servings) || 1; return { calories: r1(t.calories / s), protein: r1(t.protein / s), carbs: r1(t.carbs / s), fat: r1(t.fat / s) }; }
-const recipeToFood = r => { const p = recipePer(r), mt = addMicros(r.ingredients || []); return { name: r.name, unit: "serving", denom: 1, serving: r.serving ? `1 serving (${r.serving})` : "1 serving", amount: 1, tag: "Recipe", per: p, micro: hasMicro(mt) ? scaleMicro(mt, 1 / (num(r.servings) || 1)) : null, sub: servingLine("1 serving", p, 1) }; };
+// A recipe's nutrients only count when every ingredient has them. A partial sum would pass for the whole recipe
+// (a shake with espresso showed only the espresso's water), so until then the logged entry is looked up as one item.
+const ingDone = i => i.micros?.filled === true || ["potassium", "calcium", "water"].every(k => i.micros?.[k] !== undefined);
+let ingBusy = false; const ingTried = new Set();
+async function completeRecipes() { // look up each ingredient that is missing data, once per visit, and keep it with the recipe
+  if (ingBusy || !navigator.onLine || !S.uid) return;
+  ingBusy = true;
+  try {
+    for (const r of S.recipes || []) {
+      const was = JSON.stringify(r.ingredients || []), ings = JSON.parse(was), todo = ings.filter(i => !ingDone(i)).slice(0, 20);
+      if (!todo.length || ingTried.has(r.id + was)) continue;
+      ingTried.add(r.id + was);
+      const { data, error } = await db.functions.invoke("food-search", { body: { fill: todo.map(i => ({ name: i.name, calories: num(i.calories), protein: num(i.protein), carbs: num(i.carbs), fat: num(i.fat), grams: num(i.grams) || gramsIn(i.name) || mlIn(i.name) })) } });
+      if (error || !Array.isArray(data?.items)) break;
+      for (const x of data.items) {
+        const i = todo[x.i]; if (!i) continue;
+        const m = { ...(i.micros || {}) }, est = [];
+        for (const [k, v] of Object.entries(x.est || {})) if (m[k] === undefined) { m[k] = v; if (x.src?.[k] !== "usda") est.push(k); }
+        if (est.length) m.est = [...new Set([...(m.est || []), ...est])];
+        m.filled = true; i.micros = m;
+      }
+      if (JSON.stringify(S.recipes.find(y => y.id === r.id)?.ingredients || []) !== was) continue; // edited meanwhile
+      const saved = await db.from("recipes").update({ ingredients: ings }).eq("id", r.id);
+      if (!saved.error) { r.ingredients = ings; delete r._s; }
+    }
+  } catch {} finally { ingBusy = false; }
+}
+const recipeToFood = r => { const p = recipePer(r), mt = (r.ingredients || []).every(ingDone) ? addMicros(r.ingredients || []) : {}; return { name: r.name, unit: "serving", denom: 1, serving: r.serving ? `1 serving (${r.serving})` : "1 serving", amount: 1, tag: "Recipe", per: p, micro: hasMicro(mt) ? scaleMicro(mt, 1 / (num(r.servings) || 1)) : null, sub: servingLine("1 serving", p, 1) }; };
 
 /* ---------- search (shared by Today and the recipe builder) ---------- */
 function renderResults(list, items, onPick, limit = 5, tail = null) {
