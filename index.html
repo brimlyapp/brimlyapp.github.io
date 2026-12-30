@@ -118,6 +118,7 @@ html.desk.signedin #scene .sc-item.corner{left:220px!important}
 .clrange button{height:40px;padding:0 14px;border-radius:20px;background:var(--tint);color:var(--ink);font-weight:500}
 .clrange button[aria-pressed=true]{background:var(--err);color:#fff;font-weight:700}
 .btn.danger{background:var(--err);color:#fff}
+.about p{margin:0;line-height:1.5}.about p+b{margin-top:6px}.about a{color:var(--link)}
 .sc-glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:glowdrift 28s ease-in-out infinite}
 .sc-glow.g1{width:60vw;height:40vh;left:-10vw;top:10vh;background:var(--g1)}
 .sc-glow.g2{width:55vw;height:45vh;right:-15vw;top:45vh;background:var(--g2);animation-duration:36s;animation-direction:reverse}
@@ -1410,6 +1411,41 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
     <p class="mute" style="margin:0;font-size:13px">This can’t be undone. A backup can be restored from Menu → Backup and export.</p>
   </section>
 </section>
+<section id="s-delete" class="screen" data-screen hidden>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Delete account</h1></div>
+  <section class="card">
+    <p style="margin:0">This permanently deletes your account and everything in it: food log, water, notes, weigh-ins, supplements, foods, recipes, reviews, goals, reminders and feedback.</p>
+    <p class="mute" style="margin:0">It can’t be undone. If you only want a fresh start, use Clear logged data instead.</p>
+    <button type="button" class="btn alt" id="delBackup">Download a backup first</button>
+  </section>
+  <section class="card" id="delForm">
+    <label>Type DELETE to confirm<input id="delWord" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button type="button" class="btn danger dim" id="delGo" disabled>Delete my account</button>
+    <p style="margin:0" id="delMsg" role="status"></p>
+  </section>
+  <section class="card" id="delOwner" hidden><p style="margin:0">You’re the owner, so your account can’t be deleted from here. Brimly needs an owner for invites and feedback.</p></section>
+</section>
+<section id="s-about" class="screen" data-screen hidden>
+  <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">About and credits</h1></div>
+  <section class="card about">
+    <b>Your health</b>
+    <p>Brimly helps you keep track. It isn’t medical advice and doesn’t diagnose or treat anything. Check with a doctor or dietitian before changing how you eat, especially if you’re pregnant or breastfeeding, manage a condition, take medicine, or have had an eating disorder.</p>
+    <b>About the numbers</b>
+    <p>Nutrition values come from food databases, product labels and your own entries, and some are wrong or out of date. Includes AI estimates. If you have an allergy, always go by the package.</p>
+  </section>
+  <section class="card about">
+    <b>Food data</b>
+    <p><a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a>, U.S. Department of Agriculture.</p>
+    <p><a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.</p>
+    <p><a href="https://www.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret</a>.</p>
+    <p><a href="https://dsld.od.nih.gov" target="_blank" rel="noopener">Dietary Supplement Label Database</a>, National Institutes of Health.</p>
+  </section>
+  <section class="card about">
+    <b>Open-source software</b>
+    <p>Supabase, ZXing and html5-qrcode, and the Outfit typeface. Thank you to the people who make them.</p>
+  </section>
+  <p class="ver" data-ver></p>
+</section>
 <section id="s-backup" class="screen" data-screen hidden>
   <div class="row"><button type="button" class="backbtn" data-go="menu" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button><h1 style="font-size:26px">Backup and export</h1></div>
   <div class="card">
@@ -1608,7 +1644,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.27-102";
+const APP_VERSION = "2026.12.29-103";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -1963,6 +1999,7 @@ function h(tag, props, ...kids) {
 const svg = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
 const ic = p => svg(`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`);
 const ICON = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>', trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
   check:'<path d="M20 6L9 17l-5-5"/>',
   erase:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.6-1-2.6 1-1.4 2-1.4h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
@@ -3017,7 +3054,7 @@ function buildReview() {
 function reviewStats(R) {
   return { score: R.score, band: R.band, goal: R.goal.label, day_balance_kcal: R.goal.bal, week_lb_per_week: R.goal.wk.perWeek != null ? r1(R.goal.wk.perWeek) : null,
     parts: R.parts.map(p => `${p.label} ${Math.round(p.s * 100)}%`), macros: R.macros.map(m => `${m[0]} ${m[1]} / ${m[2]} (${m[3][1]})`),
-    hydration_pct: R.hydration.pct, low_nutrients: R.micros?.low || [], foods: S.entries.slice(0, 30).map(x => `${splitEntry(x.name).name} ${Math.round(num(x.calories))} kcal`), note: S.dayRow?.note || null };
+    hydration_pct: R.hydration.pct, low_nutrients: R.micros?.low || [], foods: S.entries.slice(0, 30).map(x => `${splitEntry(x.name).name} ${Math.round(num(x.calories))} kcal`) }; // your day note is private: it never goes to the AI
 }
 const chip = c => h("span", { class: `rvchip ${c[0]}` }, c[1]);
 function renderReview() {
@@ -4599,11 +4636,12 @@ function show(id) {
   if (S.tab !== "menu" && S.tab !== "feedback") S.lastTab = S.tab; // where you were before Menu, sent with feedback
   S.tab = id;
   document.querySelectorAll("[data-screen]").forEach(s => s.hidden = s.id !== "s-" + id);
-  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "health", "invite", "supps", "quiz", "feedback"].includes(id) ? "menu" : id === "liftplan" ? "lift" : id;
+  const hi = ["targets", "nutr", "backup", "weight", "theme", "clear", "delete", "about", "health", "invite", "supps", "quiz", "feedback"].includes(id) ? "menu" : id === "liftplan" ? "lift" : id;
   if (id === "supps") renderSuppScreen();
   if (id === "foods") { S.ftab ||= "all"; loadIdeas(); renderFoods(); } else if (S.scanTo) { stopScan(); scanHome(); }
   id === "quiz" ? qzHome() : fxStop();
   if (id === "nutr") renderNutrScreen();
+  if (id === "delete") openDelete();
   if (id === "health") { runHealth(); $("libCard").hidden = S.role === "member"; if (S.role !== "member") libStatusShow(); }
   if (id === "invite") renderInvite();
   if (id === "feedback") renderFeedback();
@@ -4760,11 +4798,12 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const loc2 = local(q), seen2 = new Set(loc2.map(f => f.name.toLowerCase()));
     const all = [...loc2, ...foods.filter(f => !seen2.has(f.name.toLowerCase()))];
     say(all.length ? (foods.warn ? `Food database hiccup (${foods.warn}); showing what the other sources found.` : "") : foods.warn ? `No matches. The USDA database had a problem (${foods.warn}). Try again in a moment.` : `No matches for “${q}”.`);
-    const hasFs = foods.some(f => f.fs);
+    const hasFs = foods.some(f => f.fs), hasOff = foods.some(f => f.tag === "Store item" || f.tag === "Scanned");
     const tail = onMissing ? () => [
       h("li", { class: "miss" }, h("button", { type: "button", onclick: () => estimateMeal(q) }, `✨ Estimate “${q}” with AI`, h("small", {}, "For restaurant meals and dishes with no label. You review it before logging."))),
       h("li", { class: "miss" }, h("button", { type: "button", onclick: () => onMissing(q) }, `Can’t find it? Add “${q}” from the label`, h("small", {}, "Saved to My Foods, so it shows up in search next time."))),
-      hasFs ? h("li", { class: "fsattr" }, h("a", { href: "https://www.fatsecret.com", target: "_blank", rel: "noopener" }, "Powered by fatsecret")) : null] : null;
+      hasFs ? h("li", { class: "fsattr" }, h("a", { href: "https://www.fatsecret.com", target: "_blank", rel: "noopener" }, "Powered by fatsecret")) : null,
+      hasOff ? h("li", { class: "fsattr" }, h("a", { href: "https://world.openfoodfacts.org", target: "_blank", rel: "noopener" }, "Store items: Open Food Facts")) : null] : null;
     renderResults(list, all, onPick, 5, tail);
     if (foods.brands?.length) list.prepend(h("li", { class: "brands" }, h("span", {}, "Brands"),
       ...foods.brands.map(b => h("button", { type: "button", onclick: () => { input.value = `${b} ${q}`; input.focus(); run(input.value.trim()); } }, b))));
@@ -6722,7 +6761,7 @@ const grp = (t, ...b) => h("section", { class: "mgroup" }, h("h2", {}, t), h("di
 $("menuBox").replaceChildren(
   grp("Plan", mbtn("target", "Targets and goals", { go: () => show("targets") }), mbtn("scale", "Weight check", { go: () => { show("weight"); $("wIn").focus(); } }), Object.assign(mbtn("move", "Activity plan", { go: () => show("liftplan") }), { id: "liftMenu" })),
   grp("Library", mbtn("bowl", "My Foods", { go: () => { S.ftab = "all"; show("foods"); } }), mbtn("book", "Recipes and saved meals", { go: () => { S.ftab = "recipes"; show("foods"); } }), mbtn("pill", "Supplements", { go: () => show("supps") })),
-  grp("Help", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback })),
+  grp("Help", mbtn("home", "Show me around", { go: () => startTour() }), mbtn("brimlet", "Quiz with Brimlet", { go: () => show("quiz") }), mbtn("chat", "Send feedback", { go: openFeedback }), mbtn("info", "About and credits", { go: () => show("about") })),
   grp("Settings", mbtn("palette", "Appearance", { go: () => show("theme") }), mbtn("refresh", h("span", {}, "Check for updates", h("span", { class: "mute", style: "display:block;font-size:12px" }, `Brimly ${APP_RELEASE} · build ${APP_VERSION}`)), { go: menuCheckUpdate }),
     mswitch("moon", "Dark mode", "darkToggle", brimlyTheme().dark, e => saveThemePrefs({ ...themePrefs(), mode: e.target.checked ? "dark" : "light" })),
     mswitch("clip", "Review prompts", "revToggle", revPromptOn(), e => { try { localStorage.setItem("brimly.revPrompt", e.target.checked ? "on" : "off"); } catch {} renderWeekBanner(); renderRevPrompt(); say(e.target.checked ? "You’ll be offered a review in the evening, and a weekly one on Sundays." : "Review prompts are off. You can still review any day from its Summary."); }),
@@ -6732,11 +6771,33 @@ $("menuBox").replaceChildren(
   grp("Account", mbtn("save", "Backup and export", { go: () => show("backup") }), mbtn("erase", "Clear logged data", { go: () => show("clear") }), mbtn("out", "Sign out", { go: async () => {
     if (Q.length && !await askOk(`${Q.length} offline ${Q.length === 1 ? "change hasn’t" : "changes haven’t"} synced yet. Signing out now keeps them on this device until you sign in again. Sign out?`, "Sign out")) return;
     signingOut = true; try { localStorage.removeItem("brimly.last"); } catch {} db.auth.signOut().finally(() => signingOut = false);
-  } })),
+  } }), mbtn("trash", "Delete account", { go: () => show("delete") })),
   // Only the owner sees this group (renderRole)
   Object.assign(grp("Owner", Object.assign(mbtn("users", "Invite family and friends", { go: () => show("invite") }), { id: "invMenu" }), Object.assign(mbtn("clip", h("span", {}, "Read feedback ", h("span", { class: "btag", id: "fbNew", hidden: true })), { go: () => show("feedback") }), { id: "fbMenu", hidden: true }), mbtn("check", "Check connections", { go: () => show("health") }),
     mswitch("lift", h("span", {}, "Activity", h("span", { class: "btag" }, "BETA")), "liftToggle", liftOn(), e => setLift(e.target.checked)),
     h("p", { class: "mute", style: "margin:0;padding:0 0 12px;font-size:13px" }, "Gym and outdoor activities, for a later release. This switch is for this device; turning it off only hides them.")), { id: "ownMenu", hidden: true }));
+
+/* ---------- Delete account ---------- */
+// The database function removes the sign-in and, with it, every row that belongs to it. Then this device forgets everything too.
+function openDelete() {
+  const own = S.role === "owner"; $("delForm").hidden = own; $("delOwner").hidden = !own;
+  $("delWord").value = ""; $("delMsg").textContent = ""; $("delWord").oninput();
+}
+$("delWord").oninput = () => { const ok = $("delWord").value.trim().toUpperCase() === "DELETE"; $("delGo").disabled = !ok; $("delGo").classList.toggle("dim", !ok); };
+$("delBackup").onclick = () => $("bJson").click();
+$("delGo").onclick = async () => {
+  const msg = t => { $("delMsg").textContent = t; };
+  if (!navigator.onLine) return msg("You’re offline. Deleting needs a connection. Nothing was deleted.");
+  $("delGo").disabled = true; msg("Deleting…");
+  const { error } = await db.rpc("delete_my_account").then(r => r, e => ({ error: e }));
+  if (error) { $("delGo").disabled = false; return msg(isNet(error) ? "The connection dropped. Check your signal and try again." : `Your account wasn’t deleted: ${error.message}`); }
+  signingOut = true;
+  try { const p = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription(); await p?.unsubscribe(); } catch {}
+  try { await db.auth.signOut({ scope: "local" }); } catch {}
+  try { localStorage.clear(); sessionStorage.setItem("brimly.gone", "1"); } catch {}
+  location.replace(location.pathname);
+};
+try { if (sessionStorage.getItem("brimly.gone")) { sessionStorage.removeItem("brimly.gone"); $("authHint").textContent = "Your account and everything in it have been deleted. Thank you for trying Brimly."; } } catch {}
 
 /* ---------- Targets and TDEE ---------- */
 const tNetHint = () => { $("tNet").value = netOn() ? "1" : ""; $("tNetHint").textContent = netOn() ? `Your goal shows as ${fmt(carbGoal())} g net, to match. Your carb target above and the food editor stay in total carbs. Sugar alcohols and allulose aren’t subtracted, so a package may show a lower net number.` : "Net carbs are mostly used on keto and low-carb diets. If you manage blood sugar, ask your care team which one to follow."; };
