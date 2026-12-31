@@ -722,6 +722,7 @@ html:has(.sheet:not([hidden])){overflow:hidden}
 #mfScanAt:empty,#mfRes:empty{display:none}
 .mfr>button:first-child{padding:0;height:auto;flex:1;min-width:0;text-align:left;line-height:1.35}.mfr b{display:block;font-size:15.5px;font-weight:600}.mfr small{font-weight:500;display:block;font-size:13px;color:var(--mute)}
 .mfr .mflog{height:40px;padding:0 15px;flex:none}
+.holds{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .mfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mfi{background:var(--card);border-radius:18px;padding:12px;text-align:left;display:grid;gap:5px;align-content:start;line-height:1.3;height:auto}.mfi i{font-style:normal;font-size:24px;line-height:1}.mfi b{font-size:15px;font-weight:600}.mfi small{font-weight:500;font-size:12.5px;color:var(--mute)}
 .chipwrap{display:flex;flex-wrap:wrap;gap:8px}#mbLogList{padding:2px 0 12px}.chipwrap .chip[aria-pressed=true]{background:var(--green);color:var(--on)}
@@ -1644,7 +1645,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.29-104";
+const APP_VERSION = "2026.12.31-105";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -3567,8 +3568,26 @@ function saveMealFrom(m) {
   const rows = S.entries.filter(x => mealOf(x) === m); if (!rows.length) return;
   openMeal(null, { name: `My ${MEAL_TXT[m] ? mealTxt(m) + " usual" : m.toLowerCase()}`, items: rows.map(mealItem) });
 }
-async function logSavedMeal(sm) {
-  const m = S.meal, rows = (sm.items || []).map(i => ({ ...i, id: uuid(), meal: m, eaten_on: S.day }));
+// Tap logs a saved meal to the current meal; press and hold asks which meal first.
+let holdClick = false;
+addEventListener("pointerdown", () => { holdClick = false; }, true);
+addEventListener("click", e => { if (holdClick) { holdClick = false; e.preventDefault(); e.stopPropagation(); } }, true); // the lift after a hold isn't a tap
+function onHold(el, go) {
+  let t = 0, x = 0, y = 0; const stop = () => clearTimeout(t);
+  el.classList.add("holds");
+  el.addEventListener("pointerdown", e => { stop(); if (e.button) return; x = e.clientX; y = e.clientY;
+    t = setTimeout(() => { holdClick = true; try { navigator.vibrate?.(15); } catch {} go(); }, 500); });
+  el.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => el.addEventListener(n, stop));
+  el.addEventListener("contextmenu", e => { e.preventDefault(); if (e.button === 2) go(); });
+  return el;
+}
+async function chooseMealFor(sm) {
+  const m = await askBox(`Log ${sm.name} to which meal?`, done => [h("div", { class: "chipwrap" }, ...S.meals.map(x => h("button", { type: "button", class: "chip", "aria-pressed": String(x === S.meal), ...(x === S.meal ? { "data-first": "1" } : {}), onclick: () => done(x) }, mealTxt(x)))), h("button", { type: "button", class: "btn alt", onclick: () => done(null) }, "Cancel")]);
+  if (m) await logSavedMeal(sm, m);
+}
+async function logSavedMeal(sm, m = S.meal) {
+  const rows = (sm.items || []).map(i => ({ ...i, id: uuid(), meal: m, eaten_on: S.day }));
   const { error } = await write({ t: "entries", op: "insert", row: rows });
   if (error) return fail("Not saved", error);
   S.open.delete(m); await Promise.all([loadEntries(), loadRecent()]);
@@ -4762,7 +4781,7 @@ const recipeToFood = r => { const p = recipePer(r), mt = (r.ingredients || []).e
 /* ---------- search (shared by Today and the recipe builder) ---------- */
 function renderResults(list, items, onPick, limit = 5, tail = null) {
   const more = items.length - limit;
-  const lis = items.slice(0, limit).map(f => h("li", {}, h("button", { type: "button", onclick: () => onPick(f) }, f.name, f.tag ? h("span", { class: "tag" }, f.tag) : null, h("small", {}, f.sub))));
+  const lis = items.slice(0, limit).map(f => h("li", {}, (b => f.meal ? onHold(b, () => chooseMealFor(f.meal)) : b)(h("button", { type: "button", onclick: () => onPick(f) }, f.name, f.tag ? h("span", { class: "tag" }, f.tag) : null, h("small", {}, f.sub)))));
   if (more > 0) lis.push(h("li", {}, h("button", { type: "button", onclick: () => renderResults(list, items, onPick, items.length, tail) }, `Show ${more} more`)));
   if (tail) lis.push(...[].concat(tail()).filter(Boolean));
   list.replaceChildren(...lis);
@@ -4789,7 +4808,9 @@ function makeSearcher(input, list, onPick, onMissing = null) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = n => words.every(w => n.toLowerCase().includes(w));
     const mine = [...S.foods.filter(f => hit(f.name)).map(customToFood), ...S.recipes.filter(r => hit(r.name)).map(recipeToFood)];
     const seen = new Set(mine.map(f => f.name.toLowerCase()));
-    return [...mine, ...HIST.filter(x => hit(x.k) && !seen.has(x.k)).slice(0, 4).map(histFood)];
+    // Saved meals lead the My Day search only (the one that can add a missing food); meal and recipe builders take single foods.
+    const meals = onMissing ? (S.savedMeals || []).filter(m => hit([m.name, ...(m.items || []).map(i => i.name)].join(" "))).map(m => ({ meal: m, name: m.name, tag: "Meal", sub: `${fmt(Math.round(mealTotals(m).calories))} kcal · tap to log to ${mealTxt(S.meal)}, hold to choose` })) : [];
+    return [...meals, ...mine, ...HIST.filter(x => hit(x.k) && !seen.has(x.k)).slice(0, 4).map(histFood)];
   };
   async function run(q) {
     // "Estimate: …" or "Est: …" goes straight to AI (on Enter or tap, not on every letter)
@@ -4822,7 +4843,7 @@ function makeSearcher(input, list, onPick, onMissing = null) {
       if (!data.warn) { cache.set(key, foods); lsPut(key, data); } else foods.warn = data.warn;
     }
     if (mine !== seq) return;
-    const loc2 = local(q), seen2 = new Set(loc2.map(f => f.name.toLowerCase()));
+    const loc2 = local(q), seen2 = new Set(loc2.filter(f => !f.meal).map(f => f.name.toLowerCase()));
     const all = [...loc2, ...foods.filter(f => !seen2.has(f.name.toLowerCase()))];
     say(all.length ? (foods.warn ? `Food database hiccup (${foods.warn}); showing what the other sources found.` : "") : foods.warn ? `No matches. The USDA database had a problem (${foods.warn}). Try again in a moment.` : `No matches for “${q}”.`);
     const hasFs = foods.some(f => f.fs), hasOff = foods.some(f => f.tag === "Store item" || f.tag === "Scanned");
@@ -5052,7 +5073,7 @@ $("eFav").onclick = () => {
   else { const mi = currentMicros(); FAVS = [{ name, calories: num($("eCal").value), protein: num($("eP").value), carbs: num($("eC").value), fat: num($("eF").value), ...(mi ? { micros: mi } : {}) }, ...FAVS].slice(0, 20); say(`★ ${name} is a favorite. Find it at the top of My Foods.`); }
   saveFavs(); favLabel();
 };
-const pickFood = f => openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async row => { remember(f); const ok = await addToLog(row); if (ok && f.scan) saveScan(f); return ok; } });
+const pickFood = f => f.meal ? (todaySearch.clear(), say(), logSavedMeal(f.meal)) : openEntry({ title: "Add food", meal: S.meal, name: f.name, food: f, onSave: async row => { remember(f); const ok = await addToLog(row); if (ok && f.scan) saveScan(f); return ok; } });
 const editEntry = e => openEntry({
   title: "Edit entry", meal: mealOf(e), name: e.name, macros: e, entry: e, saveLabel: "Save changes", deleteLabel: "Delete entry", favable: true,
   onSave: async row => { const { error } = await write({ t: "entries", op: "update", id: e.id, row }); if (error) { fail("Not saved", error); return false; } await Promise.all([loadEntries(), loadRecent()]); return true; },
@@ -5914,10 +5935,11 @@ async function loadIdeas() {
 }
 const ideaStats = r => r._s ||= (() => { const p = recipePer(r), f = Math.round(num(addMicros(r.ingredients).fiber) / num(r.servings)); return { ...p, fiber: f, tags: [p.protein >= 30 && "protein", f >= 8 && "fiber", r.minutes <= 20 && "quick"].filter(Boolean) }; })();
 const ideaCard = r => { const p = ideaStats(r); return h("button", { type: "button", class: "mfi", onclick: () => openIdea(r) }, h("i", { "aria-hidden": "true" }, r.icon || "🍽"), h("b", {}, r.name), h("small", {}, `${fmt(Math.round(p.calories))} kcal · P ${Math.round(p.protein)} · fiber ${p.fiber}`), h("small", {}, `${r.minutes} min`)); };
-const mfRow = o => h("div", { class: "mfr" }, h("button", { type: "button", onclick: o.open, "aria-label": `${o.name}: open` }, h("b", {}, o.name), o.sub ? h("small", {}, o.sub) : null, h("small", {}, o.nums)), h("button", { type: "button", class: "btn soft mflog", onclick: o.log, "aria-label": `Log ${o.name}` }, "Log"));
+const mfRow = o => h("div", { class: "mfr" }, h("button", { type: "button", onclick: o.open, "aria-label": `${o.name}: open` }, h("b", {}, o.name), o.sub ? h("small", {}, o.sub) : null, h("small", {}, o.nums)), (b => o.hold ? onHold(b, o.hold) : b)(h("button", { type: "button", class: "btn soft mflog", onclick: o.log, "aria-label": `Log ${o.name}` }, "Log")));
 const foodRow = c => { const f = customToFood(c); return mfRow({ name: c.name, sub: [c.serving || "1 serving", f.usual && `usually ${usualTxt(f.usual)}`].filter(Boolean).join(" · "), nums: macroLine(c), open: () => openFood(c), log: () => logFood(f) }); };
 const recipeRow = r => mfRow({ name: r.name, sub: `Makes ${num(r.servings)}${r.serving ? ` · 1 serving = ${r.serving}` : ""}`, nums: macroLine(recipePer(r)), open: () => openRecipe(r), log: () => logFood(recipeToFood(r)) });
-const mealRow = sm => mfRow({ name: sm.name, sub: (sm.items || []).map(i => splitEntry(i.name).name).join(", "), nums: macroLine(mealTotals(sm)), open: () => openMeal(sm), log: () => logSavedMeal(sm) });
+const mealRow = sm => mfRow({ name: sm.name, sub: (sm.items || []).map(i => splitEntry(i.name).name).join(", "), nums: macroLine(mealTotals(sm)), open: () => openMeal(sm), log: () => logSavedMeal(sm), hold: () => chooseMealFor(sm) });
+const holdTip = () => h("p", { class: "mute", style: "margin:-6px 0 0;font-size:13px" }, "Hold Log to choose a meal.");
 // What still fits today: ranked by how much of the missing protein (and fiber) one serving covers, without going over your calories.
 function fitsToday() {
   const T = S.targets, now = (S.recent || []).filter(r => r.eaten_on === todayStr()), left = num(T?.calories) - sum(now, "calories"), pLeft = Math.max(0, num(T?.protein) - sum(now, "protein"));
@@ -5939,12 +5961,12 @@ function renderFoods() {
   const list = (rows, one) => h("div", { class: "mfc" }, ...rows.map(one)), empty = (t, ...btns) => h("div", { class: "mfe" }, h("p", { class: "mute" }, t), ...btns), btn = (t, go) => h("button", { type: "button", class: "btn soft", onclick: go }, t);
   const grid = rs => h("div", { class: "mfg" }, ...rs.map(ideaCard)), newFood = () => openFood(null, ""), newRecipe = () => openRecipe(), newMeal = () => openMeal();
   if (q) {
-    const out = [foods.length && sec("Foods", null, list(foods, foodRow)), recipes.length && sec("Recipes", null, list(recipes, recipeRow)), meals.length && sec("Meals", null, list(meals, mealRow)), ideas.length && sec("Ideas", null, grid(ideas))].filter(Boolean);
+    const out = [foods.length && sec("Foods", null, list(foods, foodRow)), recipes.length && sec("Recipes", null, list(recipes, recipeRow)), meals.length && sec("Meals", null, holdTip(), list(meals, mealRow)), ideas.length && sec("Ideas", null, grid(ideas))].filter(Boolean);
     return box.replaceChildren(...(out.length ? out : [empty(`Nothing here matches “${q}”. To look in the food database, search on My Day.`, btn("Add it as a food", () => openFood(null, "", { name: $("mfQ").value.trim() })))]));
   }
   if (tab === "foods") return box.replaceChildren(sec(foods.length ? `${foods.length} ${foods.length === 1 ? "food" : "foods"}` : "Foods", ["+ New food", newFood], foods.length ? list(foods, foodRow) : empty("Everything you scan lands here, ready to edit. Your version is the one Brimly uses the next time you scan it.", btn("Scan something", () => $("mfScan").click()))));
   if (tab === "recipes") return box.replaceChildren(sec(recipes.length ? `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}` : "Recipes", ["+ New recipe", newRecipe], recipes.length ? list(recipes, recipeRow) : empty("Paste a recipe and Brimly works out one serving, or save one from Ideas.", btn("See ideas", () => mfGo("ideas")))));
-  if (tab === "meals") return box.replaceChildren(sec(meals.length ? `${meals.length} ${meals.length === 1 ? "meal" : "meals"}` : "Meals", ["+ New meal", newMeal], meals.length ? list(meals, mealRow) : empty("Things you eat together, logged in one tap. Pick them from your day, or search for them.", btn("Build a meal", newMeal))));
+  if (tab === "meals") return box.replaceChildren(sec(meals.length ? `${meals.length} ${meals.length === 1 ? "meal" : "meals"}` : "Meals", ["+ New meal", newMeal], meals.length ? holdTip() : null, meals.length ? list(meals, mealRow) : empty("Things you eat together, logged in one tap. Pick them from your day, or search for them.", btn("Build a meal", newMeal))));
   if (tab === "ideas") return box.replaceChildren(h("section", {}, h("div", { class: "chipwrap" }, ...IDEA_TAGS.map(([k, l]) => h("button", { type: "button", class: "chip", "aria-pressed": String(S.ideaTag === k), onclick: () => { S.ideaTag = S.ideaTag === k ? "" : k; renderFoods(); } }, l))),
     ideas.length ? grid(ideas) : empty(S.ideas ? "Nothing fits that filter yet." : navigator.onLine ? "Loading ideas…" : "Ideas need a connection the first time.")));
   // All: what you use most, then a bit of everything
