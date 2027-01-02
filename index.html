@@ -546,7 +546,7 @@ html.desk .xlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));alig
 .chip.smeal::before{content:"🍽 "}
 .msave{display:flex;justify-content:flex-end;padding:4px 0 12px}
 .msave button{color:var(--link);font-weight:600;font-size:14px}
-#dayNote{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;background:var(--bg)}
+.rvnote,#dayNote{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;background:var(--bg)}
 .ncard{background:var(--card);border-radius:22px;padding:0 16px}
 .ncard summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;list-style:none}
 .ncard summary::-webkit-details-marker{display:none}
@@ -1645,7 +1645,7 @@ html.desk ::-webkit-scrollbar-thumb{background:var(--track);border-radius:5px;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = "2026.12.31-105";
+const APP_VERSION = "2027.01.01-106";
 const APP_RELEASE = "2.0"; // major releases; APP_VERSION is the build used for update checks
 const APP_VERSION_NOTE = "Light (Snowy or Beach) and dark (Midnight), sun/moon switch";
 document.querySelectorAll("[data-ver]").forEach(p => p.textContent = `Brimly ${APP_RELEASE} · build ${APP_VERSION}`);
@@ -2914,6 +2914,7 @@ const GRADE_LITE = {
   toward: [[400, 1], [1000, 0.35]], away: [[800, 0.1]], // kcal from plan; "away" starts where the on-target range ends (calPts)
   protein: [[0.3, 0.2], [0.5, 0.5], [0.65, 0.8], [0.8, 1]], fiber: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.7, 1]], fluids: [[0, 0.1], [0.3, 0.35], [0.5, 0.7], [0.75, 1]],
   proteinShare: 0.4,
+  over: { at: 1.2, cap: 49 }, // more than 20% over the calorie target: "Needs attention", whatever else went well
   micros: 0.65, // share of a nutrient's target that earns full points
   rate: { kcal: [[0.9, 1.05], [0.8, 1.15], [0.65, 1.3]], protein: [0.9, 0.75, 0.5], fiber: [0.9, 0.65, 0.4], fluids: [0.9, 0.7, 0.4], cap: [1.3, 1.8], micros: [0.6, 0.4, 0.25] }, // Great, Good, Fair
   onTrack: { day: 150, week: 0.35 }, suggest: { protein: 0.85, fiber: 0.8, fluids: 0.7, kcal: 400 },
@@ -2977,8 +2978,9 @@ function buildReview() {
   if (t.sodium !== undefined) { qn++; if (na.flag) q -= 1; }
   if (qn) parts.push({ k: "quality", label: "Food quality", w: 10, s: Math.max(0, q) / 10 });
   if (vits.length >= 3) parts.push({ k: "micros", label: "Vitamins and minerals", w: 10, s: vits.reduce((a, n) => a + Math.min(1, num(t[n[0]]) / (nutTarget(n) * GR.micros)), 0) / vits.length });
-  const W = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.w * p.s, 0) / W * 100);
-  const band = REV_BANDS.find(b => score >= b[0])[1];
+  const W = parts.reduce((a, p) => a + p.w, 0), earned = Math.round(parts.reduce((a, p) => a + p.w * p.s, 0) / W * 100);
+  const heavy = num(T.calories) > 0 && kcal > num(T.calories) * GR.over.at, score = heavy ? Math.min(earned, GR.over.cap) : earned;
+  const band = heavy ? "Needs attention" : REV_BANDS.find(b => score >= b[0])[1];
   // --- goal block
   const wk = weekBalance(g.maint), diff = g.diff, lose = g.word === "lose", gain = g.word === "gain";
   const under = underBy(kcal, num(T.calories)), deep = lose && kcal < num(T.calories) * calLo(num(T.calories));
@@ -3043,13 +3045,21 @@ function buildReview() {
       src.length ? `Good sources: ${listOr(src)}.` : null,
       mine ? `From what you already eat: ${mine.name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} gives about ${nfmt(mine.per)}${u} a serving.` : null].filter(Boolean) };
   });
+  const noted = !!S.dayRow?.note?.trim();
+  if (heavy) { // calories lead "Going forward", without asking anyone to make up for it
+    const i = forward.findIndex(f => f.t === "Calories"); if (i >= 0) forward.splice(i, 1);
+    forward.unshift({ t: "Calories", x: [`Go back to your usual ${fmt(kc)} tomorrow; no need to make up for it. Your weekly average matters most.`] }); forward.splice(3);
+  }
   // --- the verdict line: goal status, then what helped or held the day back
   const gp = parts[0], rest = parts.slice(1), weak = [...rest].sort((a, b) => a.s - b.s)[0], strong = [...rest].sort((a, b) => b.s - a.s)[0];
   const near = hitCal(kcal, kc) || Math.abs(g.diff) <= GR.onTrack.day || (toward && Math.abs(g.diff) <= 600); // generous scoring never turns an off-plan day into "on track"
   const goalBit = under >= 100 ? `${fmt(under)} calories under your goal: extra progress today.` : deep ? "Well under your goal today. Eating enough helps you keep muscle and energy." : near ? "On track for your goal." : lose && g.bal > 0 ? "A higher-calorie day. Your week is what counts." : `${g.pace[0].toUpperCase() + g.pace.slice(1)} today.`;
   const restBit = !weak ? "" : weak.s >= 0.9 ? " Every area hit its mark." : weak.s >= 0.7 ? ` ${weak.label} was a little short.` : ` Next to build on: ${weak.label.toLowerCase()}.`;
   const plus = !near && strong && strong.s >= 0.95 ? ` ${strong.label} was strong.` : "";
-  return { v: 2, score, band, verdict: goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
+  const wins = [pc && (pTop || hitUp(P, pc)) && "protein", fibT && hitUp(fib, fibT) && "fiber", fx.goal && hitUp(fx.total, fx.goal) && "hydration"].filter(Boolean);
+  const winBit = wins.length ? `${wins.length < 2 ? wins[0] : `${wins.slice(0, -1).join(", ")} and ${wins.at(-1)}`} hit. `.replace(/^./, c => c.toUpperCase()) : "";
+  const heavyBit = `${winBit}Calories were about ${fmt(Math.round(kcal - kc))} over your goal.${noted ? " Thanks for noting why. Carry on as usual." : ""}`;
+  return { v: 2, score, band, heavy, verdict: heavy ? heavyBit : goalBit + (plus || restBit), parts, goal, macros, hydration, micros, forward };
 }
 // Kept for the AI line: a compact set of numbers to look for patterns in.
 function reviewStats(R) {
@@ -3066,7 +3076,7 @@ function renderReview() {
   const C = 2 * Math.PI * 27, col = R.score >= 65 ? "var(--green)" : R.score >= 50 ? "var(--lemon)" : "var(--peach)";
   const canFx = R.band === "Excellent" || R.band === "Good";
   const ring = h("div", { class: "rvring", role: canFx ? "button" : "img", tabindex: canFx ? "0" : null, "aria-label": `Day score ${R.score} of 100, ${R.band}${canFx ? ". Tap to replay the celebration" : ""}`, onclick: canFx ? () => revFx(R.band) : null, onkeydown: canFx ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revFx(R.band); } } : null },
-    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${goalVals().every(goalNear) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
+    svg(`<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" class="${!R.heavy && goalVals().every(goalNear) ? "allhit" : ""}"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * R.score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`), h("b", {}, String(R.score)));
   const row = (a, b, c) => h("div", { class: "rvrow" }, h("span", {}, a), h("span", { class: "rvval" }, b, c ? chip(c) : null));
   const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}`;
   const row2 = (a, sub, c) => h("div", { class: "rvrow" }, h("span", {}, a, h("small", { class: "mute rvsub" }, sub)), c ? chip(c) : null);
@@ -3088,15 +3098,22 @@ function renderReview() {
     M.low.length ? h("p", { class: "mute rvsmall" }, `Under 50%: ${M.low.join(", ")}.`) : null) : null;
   const fwd = h("section", { class: "dsec rvfwd" }, h("h3", {}, "Going forward"),
     ...(R.forward.length ? R.forward.map(f => h("div", { class: "rvitem" }, h("h4", {}, f.t), ...f.x.map(l => h("p", { class: "rvtext" }, l)))) : [h("p", { class: "rvtext" }, "No gaps worth chasing. Keep this pattern.")]));
-  const ins = fin && saved?.insight && saved.sig === revSig() ? h("p", { class: "rvins" }, saved.insight) : null;
+  const ins = !R.heavy && fin && saved?.insight && saved.sig === revSig() ? h("p", { class: "rvins" }, saved.insight) : null;
   $("rvBody").replaceChildren(...[
     h("div", { class: "rvtop" }, ring, h("div", {}, h("div", { class: "rvband" }, R.band), h("p", { class: "rvverd" }, R.verdict))),
+    R.heavy && !S.dayRow?.note?.trim() ? reviewNote() : null,
     ins, goalSec, macSec, hydSec, micSec, fwd,
     h("details", { class: "rvparts" }, h("summary", {}, "How the score works"),
       ...R.parts.map(p => row(`${p.label} (${p.w})`, `${Math.round(p.w * p.s)} of ${p.w}`)),
-      h("p", { class: "mute rvsmall" }, "80+ Excellent · 65–79 Good · 50–64 Fair · 35–49 Getting there · under 35 Tough day. Parts without data are left out and the rest scaled to 100.")),
+      h("p", { class: "mute rvsmall" }, "80+ Excellent · 65–79 Good · 50–64 Fair · 35–49 Getting there · under 35 Tough day. Parts without data are left out and the rest scaled to 100. More than 20% over your calorie target caps the score at 49: Needs attention.")),
     fin ? h("p", { class: "mute rvsmall" }, S.day === todayStr() ? "Added something after this? It’s included as soon as you log it." : "Includes everything logged for this day.")
       : h("div", { class: "rvwrap" }, h("p", { class: "mute rvsmall" }, "This moves with every log. When you’re finished for the day, wrap it up."), h("button", { type: "button", class: "btn", onclick: wrapDay }, "That’s everything for today"))].filter(Boolean));
+}
+// On a day well over target: room to say why (a celebration, someone to remember). It's the same note as on My Day, and optional.
+function reviewNote() {
+  const box = h("textarea", { rows: "2", class: "rvnote", "aria-label": "Note for the day", placeholder: "Birthday, holiday, a hard day…" });
+  return h("div", { class: "stack", style: "gap:8px" }, h("p", { class: "rvtext" }, "Celebration or something else going on? Add a note, if you like."), box,
+    h("button", { type: "button", class: "btn soft", onclick: () => { const v = box.value.trim(); if (!v || !S.dayRow) return box.focus(); S.dayRow.note = v; $("dayNote").value = v; renderDay(); saveDay(); renderReview(); } }, "Save note"));
 }
 // Today's review is "your day so far" until it's wrapped up: by you, or by the day ending. Nothing is saved or celebrated before that.
 // The numbers always come from the logs, so anything added later is included. What's saved: { v: 3, done, at, score, band, sig, insight }.
